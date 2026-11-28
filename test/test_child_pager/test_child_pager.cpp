@@ -11,6 +11,7 @@
 #include <mishmesh/core/AppletHost.h>
 #include <mishmesh/core/Canvas.h>
 #include <mishmesh/core/LocationSharing.h>
+#include <mishmesh/core/RemoteLocationSharing.h>
 #include "FakeMessagesService.h"
 #include "FakeDisplayDriver.h"
 #include <array>
@@ -139,6 +140,84 @@ TEST(LocationSharing, ChangingRecipientStopsSessionAndRebootStaysOff) {
   rebooted.begin(storage, 0);
   EXPECT_EQ(0, memcmp(other, rebooted.recipient(), 32));
   EXPECT_FALSE(rebooted.active());
+}
+
+TEST(LocationSharing, RemotelySetValuesPersistAndInvalidValuesLeaveSettingsUnchanged) {
+  Storage storage;
+  LocationSharing sharing;
+  sharing.begin(storage, 1000);
+  ASSERT_TRUE(sharing.set(LocationSharing::Advert, 300, 2000));
+  ASSERT_TRUE(sharing.set(LocationSharing::Movement, 100, 2000));
+  EXPECT_FALSE(sharing.set(LocationSharing::Advert, 45, 3000));
+  EXPECT_TRUE(sharing.set(LocationSharing::Advert, 300, 4000));
+  EXPECT_FALSE(sharing.advertDue(301999));
+  EXPECT_TRUE(sharing.advertDue(302000));  // Repeating an unchanged setting keeps the schedule.
+  LocationSharing rebooted;
+  rebooted.begin(storage, 5);
+  EXPECT_EQ(300, rebooted.setting(LocationSharing::Advert));
+  EXPECT_EQ(100, rebooted.setting(LocationSharing::Movement));
+  EXPECT_FALSE(rebooted.advertDue(300004));
+  EXPECT_TRUE(rebooted.advertDue(300005));
+}
+
+TEST(LocationSharing, RemoteSessionPinsTheExactRecipientAndKeepsLocalDefaults) {
+  Storage storage;
+  LocationSharing sharing;
+  uint8_t firstAdmin[32] = {1}, secondAdmin[32] = {1}, saved[32] = {2};
+  secondAdmin[31] = 1;
+  sharing.begin(storage, 0);
+  ASSERT_TRUE(sharing.selectRecipient(saved));
+  ASSERT_TRUE(sharing.startRemote(firstAdmin, 2, 1000));
+  EXPECT_EQ(7200u, sharing.remainingSeconds(1000));
+  EXPECT_TRUE(sharing.remoteSession());
+  EXPECT_EQ(0, memcmp(firstAdmin, sharing.activeRecipient(), 32));
+  EXPECT_FALSE(sharing.startRemote(secondAdmin, 2, 1001));
+  EXPECT_EQ(0, memcmp(firstAdmin, sharing.activeRecipient(), 32));
+  EXPECT_EQ(0, memcmp(saved, sharing.recipient(), 32));
+  EXPECT_EQ(1, sharing.setting(LocationSharing::Duration));
+  EXPECT_FALSE(sharing.checkLiveShare(7201000));
+  EXPECT_FALSE(sharing.remoteSession());
+  ASSERT_TRUE(sharing.startRemote(secondAdmin, 4, 7201000));
+  ASSERT_TRUE(sharing.selectRecipient(saved));
+  EXPECT_FALSE(sharing.active());
+
+  ASSERT_TRUE(sharing.startRemote(firstAdmin, 2, 7300000));
+  LocationSharing rebooted;
+  rebooted.begin(storage, 0);
+  EXPECT_FALSE(rebooted.active());
+  EXPECT_EQ(0, memcmp(saved, rebooted.recipient(), 32));
+}
+
+TEST(LocationSharing, ParsesRemoteSettingsUsingOnlySupportedValuesAndUnits) {
+  using remote::ShareRequest;
+  ShareRequest request;
+  const struct {
+    const char* text; ShareRequest::Action action; LocationSharing::Setting field; uint16_t value;
+  } examples[] = {
+    {" status \t", ShareRequest::Status, LocationSharing::Advert, 0},
+    {"public on", ShareRequest::PublicGps, LocationSharing::Advert, 1},
+    {"public off", ShareRequest::PublicGps, LocationSharing::Advert, 0},
+    {"live on", ShareRequest::Start, LocationSharing::Duration, 0},
+    {"live 2h", ShareRequest::Start, LocationSharing::Duration, 2},
+    {"live off", ShareRequest::Stop, LocationSharing::Advert, 0},
+    {"advert 1h", ShareRequest::Configure, LocationSharing::Advert, 3600},
+    {"advert off", ShareRequest::Configure, LocationSharing::Advert, 0},
+    {"duration 8h", ShareRequest::Configure, LocationSharing::Duration, 8},
+    {"movement 100m", ShareRequest::Configure, LocationSharing::Movement, 100},
+    {"interval 30s", ShareRequest::Configure, LocationSharing::Interval, 30},
+    {"heartbeat 15m", ShareRequest::Configure, LocationSharing::Heartbeat, 900},
+    {"heartbeat off", ShareRequest::Configure, LocationSharing::Heartbeat, 0},
+  };
+  for (const auto& example : examples) {
+    ASSERT_TRUE(remote::parseShareRequest(example.text, request)) << example.text;
+    EXPECT_EQ(example.action, request.action);
+    EXPECT_EQ(example.field, request.field);
+    EXPECT_EQ(example.value, request.value);
+  }
+  for (const char* text : {"status now", "public", "public yes", "live 0h", "live 3h",
+                           "live 2h other", "live 5m", "advert 55s", "advert 5",
+                           "advert 65536h", "interval off", "movement 100s", "heartbeat 1m"})
+    EXPECT_FALSE(remote::parseShareRequest(text, request)) << text;
 }
 
 TEST(ContactNavigation, ParsesSoloSharesAndRejectsInvalidCoordinates) {

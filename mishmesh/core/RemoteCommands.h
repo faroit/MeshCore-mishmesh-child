@@ -3,7 +3,7 @@
 namespace mishmesh {
 namespace remote {
 
-enum Command { Child, Parent, Pin, Timezone, Preset, Name, Retry, Gps, Sound, Brightness, Alarm, Timer, Time, Help, Count };
+enum Command { Child, Parent, Pin, Timezone, Preset, Name, Retry, Gps, Sound, Brightness, Alarm, Timer, Time, Share, Help, Count };
 
 struct CommandHelp {
   const char* name;
@@ -26,6 +26,8 @@ constexpr CommandHelp commands[] = {
               "Days: daily, weekdays, weekends, or mon,wed,fri."},
   {"!timer",  "!timer stop\n%%%Please come in | 5m (start immediately)"},
   {"!time",   "!time (read the pager clock)"},
+  {"!share",  "!share status\n!share live on|<hours>h|off\n!share advert <time>|off\n!share public on|off\n"
+              "!share duration|movement|interval|heartbeat <value>"},
   {"!help",   "!help [command] (e.g. !help alarm)"},
 };
 

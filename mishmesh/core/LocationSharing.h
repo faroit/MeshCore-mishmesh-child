@@ -37,21 +37,31 @@ public:
   }
 
   uint16_t setting(Setting field) const { return options(field).values[_config.index[field]]; }
+  static int optionIndex(Setting field, uint16_t value) {
+    const auto choices = options(field);
+    for (uint8_t i = 0; i < choices.count; ++i)
+      if (choices.values[i] == value) return i;
+    return -1;
+  }
+  bool set(Setting field, uint16_t value, uint32_t now) {
+    const int index = optionIndex(field, value);
+    return index >= 0 && setIndex(field, index, now);
+  }
   bool cycle(Setting field, int direction, uint32_t now) {
-    Record next = _config;
     const int count = options(field).count;
-    next.index[field] = (next.index[field] + count + direction) % count;
-    if (!save(next)) return false;
-    if (field == Advert) _advertAt = now;
-    return true;
+    return setIndex(field, (_config.index[field] + count + direction) % count, now);
   }
   const uint8_t* recipient() const { return _config.key; }
+  const uint8_t* activeRecipient() const { return _remote ? _remoteKey : _config.key; }
+  bool remoteSession() const { return _active && _remote; }
   bool selectRecipient(const uint8_t* key) {
-    if (memcmp(key, recipient(), sizeof(_config.key)) == 0) return true;
-    Record next = _config;
-    memcpy(next.key, key, sizeof(next.key));
-    if (!save(next)) return false;
-    stop();
+    const bool changedActiveRecipient = memcmp(key, activeRecipient(), sizeof(_config.key)) != 0;
+    if (memcmp(key, recipient(), sizeof(_config.key)) != 0) {
+      Record next = _config;
+      memcpy(next.key, key, sizeof(next.key));
+      if (!save(next)) return false;
+    }
+    if (changedActiveRecipient) stop();
     return true;
   }
 
@@ -63,13 +73,18 @@ public:
   }
 
   void start(uint32_t now) {
-    _active = true;
-    _sent = false;
-    _startedAt = now;
-    _length = setting(Duration) * 3600000UL;
-    _checkAt = now;
+    startSession(setting(Duration), now);
+    _remote = false;
   }
-  void stop() { _active = false; }
+  bool startRemote(const uint8_t* key, uint16_t hours, uint32_t now) {
+    if (optionIndex(Duration, hours) < 0) return false;
+    if (remainingSeconds(now) && memcmp(key, activeRecipient(), sizeof(_remoteKey)) != 0) return false;
+    memcpy(_remoteKey, key, sizeof(_remoteKey));
+    startSession(hours, now);
+    _remote = true;
+    return true;
+  }
+  void stop() { _active = _remote = false; }
   bool active() const { return _active; }
   uint32_t remainingSeconds(uint32_t now) const {
     const uint32_t elapsed = now - _startedAt;
@@ -81,6 +96,7 @@ public:
     _checkAt = now + 2000;
     return true;
   }
+
   bool shouldSend(GpsPosition position, uint32_t now) const {
     if (!validGpsPosition(position)) return false;
     if (!_sent) return true;
@@ -97,6 +113,21 @@ public:
   }
 
 private:
+  void startSession(uint16_t hours, uint32_t now) {
+    _active = true;
+    _sent = false;
+    _startedAt = now;
+    _length = hours * 3600000UL;
+    _checkAt = now;
+  }
+  bool setIndex(Setting field, uint8_t index, uint32_t now) {
+    if (_config.index[field] == index) return true;
+    Record next = _config;
+    next.index[field] = index;
+    if (!save(next)) return false;
+    if (field == Advert) _advertAt = now;
+    return true;
+  }
   struct Record {
     uint8_t version = 1;
     uint8_t index[SettingCount] = {};
@@ -111,7 +142,8 @@ private:
 
   AppletStorage* _storage = nullptr;
   GpsPosition _last{};
-  bool _active = false, _sent = false;
+  uint8_t _remoteKey[32] = {};
+  bool _active = false, _sent = false, _remote = false;
   uint32_t _advertAt = 0, _startedAt = 0, _length = 0, _checkAt = 0, _sentAt = 0;
 };
 

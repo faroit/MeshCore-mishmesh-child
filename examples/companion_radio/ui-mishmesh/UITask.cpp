@@ -14,6 +14,7 @@
 #include <mishmesh/applets/ClockAlertApplet.h>
 #include <mishmesh/core/ClockService.h>
 #include <mishmesh/core/RemoteCommands.h>
+#include <mishmesh/core/RemoteLocationSharing.h>
 #include <mishmesh/core/TimeFormat.h>
 #include <mishmesh/core/QuickReplyStore.h>
 #include <mishmesh/core/UiPrefs.h>
@@ -485,6 +486,79 @@ bool UITask::applyGpsEnabled(bool on) {
   return the_mesh.savePrefs();
 }
 
+bool UITask::applyAdvertPositionSharing(bool on) {
+  NodePrefs* prefs = the_mesh.getNodePrefs();
+  if (!prefs) return false;
+  const uint8_t previous = prefs->advert_loc_policy;
+  prefs->advert_loc_policy = on ? ADVERT_LOC_SHARE : ADVERT_LOC_NONE;
+  if (prefs->advert_loc_policy == previous || the_mesh.savePrefs()) return true;
+  prefs->advert_loc_policy = previous;
+  return false;
+}
+
+void UITask::applyRemoteShare(const ContactInfo& from, const mishmesh::remote::ShareRequest& request,
+                            char* reply, size_t capacity) {
+  using Settings = mishmesh::LocationSharing;
+  using Request = mishmesh::remote::ShareRequest;
+  const uint32_t now = millis();
+  const char* message = nullptr;
+  switch (request.action) {
+    case Request::Status: {
+      const uint32_t left = _locationSharing.remainingSeconds(now);
+      const auto advert = _locationSharing.setting(Settings::Advert);
+      const auto heartbeat = _locationSharing.setting(Settings::Heartbeat);
+      snprintf(reply, capacity, "GPS %s. Advert %us, public GPS %s. Live %lus. "
+               "Default %uh, movement %um, min %us, heartbeat %us. 0 = off.",
+               gpsEnabled() ? "on" : "off", unsigned(advert),
+               shareLocationInAdvert() ? "on" : "off", (unsigned long)left,
+               unsigned(_locationSharing.setting(Settings::Duration)),
+               unsigned(_locationSharing.setting(Settings::Movement)),
+               unsigned(_locationSharing.setting(Settings::Interval)), unsigned(heartbeat));
+      return;
+    }
+    case Request::Configure:
+      if (!_locationSharing.set(request.field, request.value, now)) {
+        message = "Location sharing setting could not be saved.";
+      } else if (request.field == Settings::Advert && request.value && shareLocationInAdvert()) {
+        message = gpsEnabled() ? "Auto-advert saved. Coordinates go out publicly when GPS has a fix."
+                               : "Auto-advert saved. GPS is off. Coordinates go out publicly once GPS has a fix.";
+      } else {
+        message = "Location sharing setting saved. Send !share status to check.";
+      }
+      break;
+    case Request::PublicGps:
+      if (request.value && !gpsSupported()) {
+        message = "GPS receiver unavailable.";
+      } else if (!applyAdvertPositionSharing(request.value != 0)) {
+        message = "Public GPS setting could not be saved.";
+      } else if (!request.value) {
+        message = "Public GPS off. Adverts omit coordinates.";
+      } else {
+        message = gpsEnabled() ? "Public GPS on. Anyone receiving a GPS advert can read the coordinates."
+                               : "Public GPS on, but GPS is off. Coordinates are shared publicly once GPS has a fix.";
+      }
+      break;
+    case Request::Start: {
+      const auto hours = request.value ? request.value : _locationSharing.setting(Settings::Duration);
+      if (!gpsSupported()) message = "GPS receiver unavailable.";
+      else if (!gpsEnabled()) message = "GPS is off. Send !gps on before starting Live Share.";
+      else if (!liveShareRecipientName(from.id.pub_key)) message = "Live Share recipient unavailable.";
+      else if (!_locationSharing.startRemote(from.id.pub_key, hours, now))
+        message = "Live Share is active for another contact. Send !share live off first.";
+      else {
+        snprintf(reply, capacity, "Live Share to you for %uh. First update when GPS has a fix.", unsigned(hours));
+        return;
+      }
+      break;
+    }
+    case Request::Stop:
+      _locationSharing.stop();
+      message = "Live Share off.";
+      break;
+  }
+  snprintf(reply, capacity, "%s", message);
+}
+
 void UITask::replyToParent(const ContactInfo& from, const char* text) {
   // Keep Admin command results out of local inbox previews and history.
   uint8_t scope[16];
@@ -542,6 +616,7 @@ bool UITask::onParentCommand(const ContactInfo& from, uint32_t timestamp, const 
   unsigned level = 0;
   uint8_t alarmHour = 0, alarmMinute = 0;
   uint8_t alarmDays = 0;
+  ShareRequest shareRequest;
   const bool alarmDaysOnly = command == Alarm && wordLength == 4 && strncasecmp(args, "days", 4) == 0;
   bool enabled = false;
   bool valid = true;
@@ -614,6 +689,9 @@ bool UITask::onParentCommand(const ContactInfo& from, uint32_t timestamp, const 
       break;
     case Time:
       valid = wordLength == 0;
+      break;
+    case Share:
+      valid = parseShareRequest(args, shareRequest);
       break;
     case Help:
       valid = oneWord;
@@ -761,6 +839,9 @@ bool UITask::onParentCommand(const ContactInfo& from, uint32_t timestamp, const 
                unsigned(local.hour), unsigned(local.minute), unsigned(local.second), zone);
       break;
     }
+    case Share:
+      applyRemoteShare(from, shareRequest, reply, sizeof(reply));
+      break;
     case Help:
       if (wordLength == 0) {
         size_t used = snprintf(reply, sizeof(reply), "Commands. Send !help <command> for usage.\n");
@@ -1811,7 +1892,9 @@ const char* UITask::liveShareRecipientName(const uint8_t* key) const {
 void UITask::tickLocationSharing(uint32_t now) {
   const bool advert = _locationSharing.advertDue(now);
   bool live = _locationSharing.checkLiveShare(now);
-  if (live && (!gpsEnabled() || !liveShareRecipientName(_locationSharing.recipient()))) {
+  const auto* key = _locationSharing.activeRecipient();
+  if (live && (!gpsEnabled() || !liveShareRecipientName(key) ||
+               (_locationSharing.remoteSession() && !the_mesh.messageAccess().isRemoteParent(key)))) {
     _locationSharing.stop();
     live = false;
   }
@@ -1825,7 +1908,6 @@ void UITask::tickLocationSharing(uint32_t now) {
   if (live && hasFix && _locationSharing.shouldSend(fix, now)) {
     char text[32];
     mishmesh::formatLocationShare(text, sizeof(text), fix);
-    const auto* key = _locationSharing.recipient();
     uint8_t scope[16];
     const bool scoped = resolveRegionScope(_msgSvc, mishmesh::directKey(key), scope);
     if (the_mesh.sendUnloggedDirectMessage(key, text, scoped ? scope : nullptr))

@@ -96,7 +96,7 @@ const char* LocationSharingPanel::value(int row) const {
       return _text;
     }
     case Recipient: {
-      const char* name = _app->liveShareRecipientName(_sharing->recipient());
+      const char* name = _app->liveShareRecipientName(_sharing->activeRecipient());
       return name ? name : L10N("None");
     }
     case Duration: number = _sharing->setting(Share::Duration); unit = "h"; break;

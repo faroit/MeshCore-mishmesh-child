@@ -98,6 +98,7 @@ On the pager, **Apps → Help** shows the command syntax.
 | `!name <name>` | Changes the remote parent's local contact name on the pager. |
 | `!retry on` / `!retry off` | Controls automatic direct message retries. |
 | `!gps on` / `!gps off` | Controls the GPS receiver. The local GPS toggle is unavailable while restrictions are active. |
+| `!share status` / `!help share` | Checks automatic location sharing or shows its command syntax. See [remote location sharing](#remote-location-sharing). |
 | `!sound low\|mid\|high\|mute` | Sets system volume, including call bells and message timers. Send one level, for example `!sound low`. The child can also adjust volume locally. |
 | `!brightness low\|mid\|high` | Sets and saves the display brightness. On the Wio Tracker L1 OLED, open the top settings panel from Home and select the sun tile to cycle Low, Medium, and High. The tile shows one, two, or three marks beneath the sun. |
 
@@ -214,6 +215,30 @@ Location sharing**. Use OK or Left/Right to cycle interval and duration choices.
   recipient is changed or becomes unavailable, or the device reboots.
   Settings and the selected recipient are saved. Choose a new duration
   before starting the next session.
+
+### Remote location sharing
+
+Send these as direct messages from a contact with **Admin access**. For private
+updates from the pager, send `!gps on`, then `!share live 2h`. The pager
+sends the first update once it has a GPS fix. Send `!share live off` to stop.
+
+| Message | Effect |
+| --- | --- |
+| `!share status` | Reports GPS power, the advert interval, public coordinates, Live Share time remaining, and the saved defaults. A zero interval or countdown means off. |
+| `!share live 2h` | Starts private updates to the Admin who sent the command. Use `1h`, `2h`, `4h`, `8h`, or `12h`. |
+| `!share live on` | Starts a private session with the saved default duration. |
+| `!share live off` | Stops the current private session. |
+| `!share advert 5m` | Schedules public adverts. Use `30s`, `1m`, `2m`, `5m`, `10m`, `30m`, `1h`, or `off`. |
+| `!share public on` / `!share public off` | Controls whether adverts include GPS coordinates when a fix is available. Anyone receiving a GPS advert can read the coordinates. |
+| `!share duration 2h` | Saves the default session duration. Use `1h`, `2h`, `4h`, `8h`, or `12h`. |
+| `!share movement 100m` | Sets how far the pager must move to send another update. Use `50m`, `100m`, `250m`, or `500m`. |
+| `!share interval 1m` | Sets the minimum time between updates. Use `30s`, `1m`, `2m`, or `5m`. |
+| `!share heartbeat 5m` | Sends a periodic update while stationary. Use `5m`, `15m`, or `off`. |
+
+A remote session keeps the pager's saved local recipient and default duration
+for future sessions. If another contact already has an active session, an Admin
+can stop it before starting a new one. Turning off GPS, rebooting, or revoking
+the recipient's Admin access ends a remotely started session.
 
 ## Delivery
 

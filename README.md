@@ -59,7 +59,10 @@ private Live Share.
 - **Location sharing:** configure **Auto-advert** and private **Live Share** in
   **Settings → Location sharing** or the PIN-protected **Parent controls**.
   Auto-advert can broadcast GPS when **Public GPS** is enabled. Live Share
-  sends timed `[LOC]` updates to one chat contact.
+  sends timed `[LOC]` updates to one chat contact. From an Admin contact,
+  send `!share status` to check settings, `!share live 2h` to receive private
+  updates for two hours, or `!share live off` to stop. See all
+  [remote location commands](docs/child-pager.md#remote-location-sharing).
 - **Brain Training:** open **Apps → Brain Training** (**Gehirnjogging** in
   German), including in Child mode. Play unlimited rounds of 20 timed problems
   from [Gehirnjogging](https://github.com/faroit/gehirnjogging) mixing addition,
@@ -102,7 +105,8 @@ For automatic updates, start **Live Share** on the parent's device if it
 supports private `[LOC]` messages, then open the first share on the pager.
 The guide shows when the latest share arrived. If the pager's GPS is off, a
 parent can turn it on under **Apps → Parent controls → GPS**. An Admin contact
-can also send `!gps on`.
+can also send `!gps on`, then `!share live 2h` to receive position updates
+from the pager.
 
 ### Screens
 

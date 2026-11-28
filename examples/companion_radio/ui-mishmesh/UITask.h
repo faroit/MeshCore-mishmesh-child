@@ -46,6 +46,12 @@
 #include <mishmesh/core/ExtraFsMsgBackend.h>
 #include <mishmesh/applets/OnboardingApplet.h>
 
+namespace mishmesh {
+namespace remote {
+struct ShareRequest;
+}
+}
+
 extern float mishmeshBatteryCalFactor;   // defined in WioTrackerL1Board.cpp
 
 class UITask : public AbstractUITask, public mishmesh::AppServices, public mishmesh::ContactsService {
@@ -267,10 +273,7 @@ public:
   void setShareLocationInAdvert(bool on) override {
     const auto& access = the_mesh.messageAccess();
     if (access.restricted() && !access.unlocked(millis())) return;
-    NodePrefs* p = the_mesh.getNodePrefs();
-    if (!p) return;
-    p->advert_loc_policy = on ? ADVERT_LOC_SHARE : ADVERT_LOC_NONE;
-    the_mesh.savePrefs();
+    applyAdvertPositionSharing(on);
   }
   uint8_t pathHashMode() const override {
     NodePrefs* p = the_mesh.getNodePrefs();
@@ -553,6 +556,9 @@ private:
   bool applySoundVolume(uint8_t level);
   bool applyScreenBrightness(uint8_t idx);
   bool applyGpsEnabled(bool on);
+  bool applyAdvertPositionSharing(bool on);
+  void applyRemoteShare(const ContactInfo& from, const mishmesh::remote::ShareRequest& request,
+                        char* reply, size_t capacity);
   void replyToParent(const ContactInfo& from, const char* text);
   bool applyTzOffsetMinutes(int16_t m) {
     NodePrefs* p = the_mesh.getNodePrefs();

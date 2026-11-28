@@ -1,3 +1,3 @@
 #pragma once
 
-#define MISHMESH_CHILD_VERSION "v0.4.0"
+#define MISHMESH_CHILD_VERSION "v0.4.1"
