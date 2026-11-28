@@ -24,6 +24,11 @@ public:
     virtual long satellitesCount() = 0;
     virtual bool isValid() = 0;
     virtual bool hasRecentFix(uint32_t) { return isValid(); }
+    virtual bool getRecentSatellites(long& count, uint32_t maxAgeMs) {
+        if (!hasRecentFix(maxAgeMs)) return false;
+        count = satellitesCount();
+        return count >= 0;
+    }
     virtual bool getRecentAltitude(long&, uint32_t) { return false; }  // millimetres
     virtual bool getRecentMotion(long&, long&, uint32_t) { return false; }  // milliknots, millidegrees (-1 if unknown)
     virtual long getTimestamp() = 0;

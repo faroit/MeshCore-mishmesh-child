@@ -17,6 +17,7 @@ struct FakeApp : AppServices {
   bool repeater = false;
   bool brightnessSupported = false;
   uint8_t brightness = 2;
+  GpsDetails gpsDetails{};
   const char* nodeName() const override { return "alice"; }
   uint16_t batteryMillivolts() const override { return 4000; }
   uint32_t epochSeconds() const override { return 13 * 3600 + 37 * 60; }
@@ -26,6 +27,7 @@ struct FakeApp : AppServices {
   bool gpsSupported() const override { return true; }
   bool gpsEnabled() const override { return gps; }
   bool gpsHasFix() const override { return fix; }
+  GpsDetails currentGpsDetails() const override { return gpsDetails; }
   bool currentGpsPosition(int32_t& lat, int32_t& lon) const override {
     if (!fix) return false;
     lat = 50203786;
@@ -226,7 +228,14 @@ TEST(HomeApplet, ShowsCoordinatesBelowTheDateOnlyWithGpsEnabledAndFixed) {
   EXPECT_FALSE(rendered());
   app.gps = true;
   EXPECT_TRUE(rendered());
+  app.gpsDetails.satellites = 12;
+  EXPECT_TRUE(rendered());  // The typical GPS coordinate pair still fits on the OLED.
+  expected.fills.clear();
+  reference.drawText(fontCaption(), 124, 43, "12 sat", DisplayDriver::LIGHT, TextAlign::Right);
+  EXPECT_TRUE(rendered());
   app.fix = false;
+  EXPECT_TRUE(rendered());
+  app.gps = false;
   EXPECT_FALSE(rendered());
 }
 

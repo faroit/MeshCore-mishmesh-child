@@ -179,14 +179,18 @@ guide is open, newer `[LOC]` messages from the same contact update the target
 automatically. For a fixed meetup spot, send `[WAY]52.52000,13.40500 Gate`.
 
 With a GPS fix, start walking to establish a heading. The arrow is relative to
-your direction of travel. It points straight toward the shared point, so keep
+your direction of travel. The guide uses recent GPS points to steady the arrow
+and keeps the last reliable heading when you stop. The screen stays awake
+while the guide is open. The arrow points straight toward the shared point, so keep
 following paths you can safely walk. After you have been getting closer for
 about 15 seconds, the guide shows a rough arrival time. Within about 25 m, it
 shows **You're close**. You can use the received time to tell how recent the
 contact's position is.
 When GPS is enabled, **Apps → GPS location** shows the pager's coordinates and
 elevation when available. While moving, it also shows speed and direction of
-travel. The coordinates also appear on Home.
+travel. The coordinates also appear on Home. Home, the navigation guide, and
+the GPS app show the number of satellites the receiver is using when recent
+data is available, including while it searches for a fix.
 Use the quick settings drawer or **Parent controls → GPS** to control GPS
 power. In Child mode, an Admin can also use `!gps on` and `!gps off`.
 

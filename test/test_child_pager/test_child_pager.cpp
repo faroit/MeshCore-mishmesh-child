@@ -53,6 +53,7 @@ struct NavigationDevice : AppServices {
   mutable int positionReads = 0;
   mutable int detailReads = 0;
   GpsDetails gpsDetails{};
+  GpsPosition position{52345000, 13001000};
   const char* nodeName() const override { return "Pager"; }
   uint16_t batteryMillivolts() const override { return 3900; }
   uint32_t epochSeconds() const override { return 1234; }
@@ -61,8 +62,8 @@ struct NavigationDevice : AppServices {
   bool currentGpsPosition(int32_t& lat, int32_t& lon) const override {
     ++positionReads;
     if (!fixed) return false;
-    lat = 52345000;
-    lon = 13001000;
+    lat = position.lat;
+    lon = position.lon;
     return true;
   }
   GpsDetails currentGpsDetails() const override {
@@ -253,7 +254,7 @@ TEST(ContactNavigation, ParsesPlainDecimalCoordinatesAsTheEntireMessage) {
     EXPECT_FALSE(parseLocationShare(invalid, position)) << invalid;
 }
 
-TEST(ContactNavigation, EstablishesCourseAfterMovementAndClearsItAfterAFixGap) {
+TEST(ContactNavigation, KeepsTheLastHeadingButDropsOldPositionsAfterAFixGap) {
   NavigationCourse course;
   for (unsigned second = 0; second < 6; ++second)
     course.sample({52000000, 13000000}, second * 1000);
@@ -262,8 +263,73 @@ TEST(ContactNavigation, EstablishesCourseAfterMovementAndClearsItAfterAFixGap) {
     course.sample({52000000 + static_cast<int>(second - 5) * 9, 13000000}, second * 1000);
   EXPECT_EQ(0, course.bearing());
   EXPECT_EQ(90, navigationBearing({52000000, 13000000}, {52000000, 13001000}));
-  course.sample({52000200, 13000000}, 50000);
+  const auto reacquired = course.sample({52000200, 13000000}, 50000);
+  EXPECT_EQ(52000200, reacquired.lat);
+  EXPECT_EQ(0, course.bearing());
+  for (unsigned second = 51; second <= 65; ++second)
+    course.sample({52000200, 13000000 + static_cast<int>(second - 50) * 14}, second * 1000);
+  EXPECT_EQ(90, course.bearing());
+}
+
+TEST(ContactNavigation, SmoothsPositionAcrossRecentFixesAndRejectsJumps) {
+  NavigationCourse course;
+  course.sample({100, 179999988}, 1000);
+  course.sample({100, 179999998}, 2000);
+  const auto averaged = course.sample({112, -179999998}, 3000);
+  EXPECT_EQ(106, averaged.lat);
+  EXPECT_EQ(179999999, averaged.lon);
+  const auto rejected = course.sample({10000000, 0}, 4000);
+  EXPECT_EQ(averaged.lat, rejected.lat);
+  EXPECT_EQ(averaged.lon, rejected.lon);
   EXPECT_EQ(-1, course.bearing());
+  EXPECT_EQ(5, navigationTurn(2, 357));
+  EXPECT_EQ(-5, navigationTurn(357, 2));
+}
+
+TEST(ContactNavigation, KeepsDisplayAwakeAndRestoresArrowAfterExplicitSleep) {
+  Messages messages;
+  receive(messages, dad, "[LOC]52.35000,13.00100");
+  NavigationDevice device;
+  FakeDisplayDriver display;
+  AppletContext ctx; ctx.app = &device; ctx.messages = &messages;
+  AppletHost host(&display, ctx);
+  NavigationApplet applet;
+  TestRoot root;
+  host.setRoot(&root);
+  host.setAutoOffMillis(3000);
+  applet.setTarget(dad, "Dad", {{52350000, 13001000}, 123, 123, false});
+  host.push(&applet);
+  ASSERT_EQ(&applet, host.foreground());
+  auto arrowVisible = [&]() {
+    return std::any_of(display.litPixels.begin(), display.litPixels.end(), [](const auto& px) {
+      return px.first >= 90 && px.second >= 22 && px.second <= 44;
+    });
+  };
+  host.loop(1);
+  EXPECT_TRUE(display.isOn());
+  EXPECT_FALSE(arrowVisible());
+  for (uint32_t i = 1; i <= 17; ++i) {
+    device.position.lat += 9;
+    display.litPixels.clear();
+    host.loop(1 + i * 1000);
+  }
+  EXPECT_TRUE(display.isOn());
+  ASSERT_TRUE(arrowVisible());
+
+  host.requestSleep();
+  host.loop(18001);
+  EXPECT_FALSE(display.isOn());
+  host.loop(40001);
+  host.wakeDisplay();
+  display.litPixels.clear();
+  host.loop(40002);
+  EXPECT_EQ(&applet, host.foreground());
+  EXPECT_TRUE(arrowVisible());
+
+  host.dispatch(InputEvent::Back);
+  EXPECT_EQ(&root, host.foreground());
+  host.loop(44002);
+  EXPECT_FALSE(display.isOn());
 }
 
 TEST(ContactNavigation, EstimatesArrivalOnlyWhileClosingTheGap) {
@@ -372,15 +438,22 @@ TEST(ContactNavigation, DisplaysLiveLocationOnlyWithGpsEnabled) {
   display.fills.clear();
   location.onRender(canvas);
   const auto searching = display.fills.size();
-  EXPECT_EQ(0, device.detailReads);
+  EXPECT_EQ(1, device.detailReads);
+  device.gpsDetails.satellites = 0;
+  display.fills.clear();
+  location.onRender(canvas);
+  EXPECT_NE(searching, display.fills.size());
   device.fixed = true;
   display.fills.clear();
   location.onRender(canvas);
-  EXPECT_EQ(2, device.positionReads);
-  EXPECT_EQ(1, device.detailReads);
+  EXPECT_EQ(3, device.positionReads);
+  EXPECT_EQ(3, device.detailReads);
   EXPECT_NE(searching, display.fills.size());
   EXPECT_LE(canvas.textWidth(fontCaption(), "-90.000000, -180.000000"), canvas.width());
 
+  device.gpsDetails.satellites = -1;
+  display.fills.clear();
+  location.onRender(canvas);
   const auto positionOnly = display.fills.size();
   device.gpsDetails = {0, 300, 45000};   // Sea level; speed below the motion threshold.
   display.fills.clear();
@@ -397,6 +470,29 @@ TEST(ContactNavigation, DisplaysLiveLocationOnlyWithGpsEnabled) {
   location.onRender(canvas);
   EXPECT_GT(display.fills.size(), withAltitude);
   EXPECT_LT(display.fills.size(), withCourse);
+}
+
+TEST(ContactNavigation, ShowsSatellitesWithoutReplacingTheLocationAge) {
+  Messages messages;
+  receive(messages, dad, "[LOC]52.35000,13.00100");
+  NavigationDevice device;
+  device.gpsDetails.satellites = 12;
+  FakeDisplayDriver display, expected;
+  Canvas canvas(&display), reference(&expected);
+  AppletContext ctx; ctx.app = &device; ctx.messages = &messages;
+  NavigationApplet location;
+  location.setTarget(dad, "Dad", {{52350000, 13001000}, 123, 123, false});
+  location.onStart(ctx);
+  location.onRender(canvas);
+  const int y = canvas.height() - canvas.lineHeight(fontCaption());
+  reference.drawText(fontCaption(), canvas.width() - 2, y, "12 sat", DisplayDriver::LIGHT, TextAlign::Right);
+  EXPECT_TRUE(std::search(display.fills.begin(), display.fills.end(), expected.fills.begin(),
+                          expected.fills.end(), [](const auto& a, const auto& b) {
+    return a.x == b.x && a.y == b.y && a.w == b.w && a.h == b.h;
+  }) != display.fills.end());
+  EXPECT_TRUE(std::any_of(display.fills.begin(), display.fills.end(), [y](const auto& fill) {
+    return fill.y >= y && fill.x < 10;
+  }));
 }
 
 TEST(Questions, ParseTrimsAndPreservesUtf8) {

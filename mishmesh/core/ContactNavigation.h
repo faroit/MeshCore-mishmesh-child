@@ -76,6 +76,12 @@ inline void formatGpsCoordinates(char* out, size_t size, GpsPosition p) {
   snprintf(out, size, "%.6f, %.6f", p.lat / 1e6, p.lon / 1e6);
 }
 
+inline void formatGpsSatellites(char* out, size_t size, int satellites) {
+  if (!size) return;
+  if (satellites < 0) out[0] = 0;
+  else snprintf(out, size, "%u sat", unsigned(satellites));
+}
+
 inline float navigationDistanceKm(GpsPosition from, GpsPosition to) {
   return geoDistanceKm(from.lat, from.lon, to.lat, to.lon);
 }
@@ -134,8 +140,12 @@ public:
   }
 };
 
-// GPS course over ground from a rolling window. A straight enough stretch of
-// 12 m gives a direction, while the midpoint check filters some stationary jitter.
+inline int navigationTurn(int target, int course) {
+  return (target - course + 540) % 360 - 180;
+}
+
+// A rolling window of GPS fixes gives both a stable position for the target
+// bearing and a course over the shortest consistent stretch of at least 12 m.
 class NavigationCourse {
   static constexpr unsigned CAPACITY = 30;
   struct Fix { GpsPosition pos; uint32_t ms; };
@@ -148,15 +158,16 @@ class NavigationCourse {
     return _fixes[(_next + CAPACITY - 1 - back) % CAPACITY];
   }
 
+  static int32_t longitudeDelta(int32_t a, int32_t b) {
+    const int32_t delta = b - a;
+    if (delta > 180000000) return delta - 360000000;
+    if (delta < -180000000) return delta + 360000000;
+    return delta;
+  }
+
   static bool onTheWay(GpsPosition from, GpsPosition middle, GpsPosition to) {
     constexpr float microDegreesToRadians = 3.14159265358979323846f / 180e6f;
     const float scale = cosf(from.lat * microDegreesToRadians);
-    auto longitudeDelta = [](int32_t a, int32_t b) {
-      const int32_t delta = b - a;
-      if (delta > 180000000) return delta - 360000000;
-      if (delta < -180000000) return delta + 360000000;
-      return delta;
-    };
     const float dx = longitudeDelta(from.lon, to.lon) * scale;
     const float dy = to.lat - from.lat;
     const float mx = longitudeDelta(from.lon, middle.lon) * scale;
@@ -165,29 +176,54 @@ class NavigationCourse {
     return progress >= 0.25f && progress <= 0.75f;
   }
 
+  // A short, weighted average reduces target-arrow jitter without making the
+  // position lag more than a few fixes behind a turn.
+  GpsPosition position() const {
+    const auto latest = previous(0).pos;
+    int32_t lat = 0, lon = 0;
+    int weight = 0;
+    for (unsigned i = 0; i < _count && i < 3; ++i) {
+      const auto& point = previous(i).pos;
+      const int w = 3 - i;
+      lat += (point.lat - latest.lat) * w;
+      lon += longitudeDelta(latest.lon, point.lon) * w;
+      weight += w;
+    }
+    lon = latest.lon + lon / weight;
+    if (lon > 180000000) lon -= 360000000;
+    if (lon < -180000000) lon += 360000000;
+    return {latest.lat + lat / weight, lon};
+  }
+
 public:
   void reset() { _next = _count = 0; _bearing = -1; }
   int bearing() const { return _bearing; }
 
-  void sample(GpsPosition position, uint32_t now) {
+  GpsPosition sample(GpsPosition fix, uint32_t now) {
     if (_count) {
       const Fix& last = previous(0);
       const uint32_t elapsed = now - last.ms;
-      if (elapsed < 1000) return;
-      if (elapsed > 15000) reset();
-      else if (navigationDistanceKm(last.pos, position) * 1e6f > 50.0f * elapsed) return;
+      if (elapsed < 1000) return position();
+      // Drop old positions after a fix gap, retaining the last reliable
+      // heading until new movement establishes another.
+      if (elapsed > 15000) _next = _count = 0;
+      else if (navigationDistanceKm(last.pos, fix) * 1e6f > 50.0f * elapsed) return position();
     }
-    _fixes[_next] = {position, now};
+    _fixes[_next] = {fix, now};
     _next = (_next + 1) % CAPACITY;
     if (_count < CAPACITY) ++_count;
 
     for (unsigned i = 2; i < _count; ++i) {
       const GpsPosition start = previous(i).pos;
-      if (navigationDistanceKm(start, position) < 0.012f) continue;
-      if (onTheWay(start, previous(i / 2).pos, position))
-        _bearing = navigationBearing(start, position);
+      if (navigationDistanceKm(start, fix) < 0.012f) continue;
+      if (!onTheWay(start, previous(i / 2).pos, fix)) break;
+      const int next = navigationBearing(start, fix);
+      const int turn = _bearing < 0 ? 0 : navigationTurn(next, _bearing);
+      // Respond to real turns promptly, damping smaller heading fluctuations.
+      _bearing = _bearing < 0 || abs(turn) >= 45 ? next : (_bearing + turn / 2 + 360) % 360;
       break;
     }
+    return position();
   }
 };
 

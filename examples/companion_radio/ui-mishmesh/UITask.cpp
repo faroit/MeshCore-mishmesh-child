@@ -1300,7 +1300,11 @@ bool UITask::currentGpsPosition(int32_t& lat, int32_t& lon) const {
 mishmesh::GpsDetails UITask::currentGpsDetails() const {
   mishmesh::GpsDetails details;
   LocationProvider* provider = _sensors ? _sensors->getLocationProvider() : nullptr;
-  if (!provider || !gpsEnabled() || !provider->hasRecentFix(GPS_FIX_MAX_AGE_MS)) return details;
+  if (!provider || !gpsEnabled()) return details;
+  long satellites;
+  if (provider->getRecentSatellites(satellites, GPS_FIX_MAX_AGE_MS) && satellites >= 0 && satellites <= 255)
+    details.satellites = satellites;
+  if (!provider->hasRecentFix(GPS_FIX_MAX_AGE_MS)) return details;
   long altitude, speed, course;
   if (provider->getRecentAltitude(altitude, GPS_FIX_MAX_AGE_MS)) details.altitudeMm = altitude;
   if (provider->getRecentMotion(speed, course, GPS_FIX_MAX_AGE_MS)) {

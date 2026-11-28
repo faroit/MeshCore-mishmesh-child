@@ -74,9 +74,11 @@ class MicroNMEALocationProvider : public LocationProvider {
     unsigned long _last_fix_ms = 0;
     unsigned long _last_altitude_ms = 0;
     unsigned long _last_motion_ms = 0;
+    unsigned long _last_satellites_ms = 0;
     bool _uart_seen = false;
     bool _nmea_seen = false;
     bool _fix_seen = false;
+    bool _satellites_seen = false;
     bool _altitude_seen = false, _speed_seen = false, _course_seen = false;
 
     static const char* fieldAt(const char* sentence, int index) {
@@ -133,6 +135,7 @@ public :
     void begin() override {
         _begin_calls++;
         _fix_seen = false;
+        _satellites_seen = false;
         _altitude_seen = _speed_seen = _course_seen = false;
         claim();
         if (_pin_en != -1) {
@@ -179,6 +182,7 @@ public :
 
     void syncTime() override {
         nmea.clear();
+        _satellites_seen = false;
         _altitude_seen = _speed_seen = _course_seen = false;
         LocationProvider::syncTime();
     }
@@ -193,6 +197,11 @@ public :
     bool isValid() override { return nmea.isValid(); }
     bool hasRecentFix(uint32_t maxAgeMs) override {
         return _fix_seen && isValid() && ageMs(_last_fix_ms) <= maxAgeMs;
+    }
+    bool getRecentSatellites(long& count, uint32_t maxAgeMs) override {
+        if (!_satellites_seen || ageMs(_last_satellites_ms) > maxAgeMs) return false;
+        count = satellitesCount();
+        return true;
     }
     bool getRecentAltitude(long& altitude, uint32_t maxAgeMs) override {
         return _altitude_seen && ageMs(_last_altitude_ms) <= maxAgeMs &&
@@ -270,6 +279,8 @@ public :
                     // MicroNMEA parses an empty numeric field as zero. Treat
                     // it as missing, while allowing real zero altitude/course.
                     if (gga) {
+                        _satellites_seen = parsed && hasNumericField(fieldAt(nmea.getSentence(), 7));
+                        if (_satellites_seen) _last_satellites_ms = _last_nmea_ms;
                         _altitude_seen = fixed && hasNumericField(fieldAt(nmea.getSentence(), 9));
                         if (_altitude_seen) _last_altitude_ms = _last_nmea_ms;
                     } else if (rmc) {

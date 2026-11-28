@@ -152,14 +152,28 @@ int HomeApplet::onRender(Canvas& c) {
   if (_app && _app->gpsEnabled()) {
     GpsPosition fix{};
     char coordinates[28];
+    char satellites[12];
+    formatGpsSatellites(satellites, sizeof(satellites), _app->currentGpsDetails().satellites);
     const char* text = L10N("GPS - searching");
     if (_app->currentGpsPosition(fix.lat, fix.lon) && validGpsPosition(fix)) {
       formatGpsCoordinates(coordinates, sizeof(coordinates), fix);
       text = coordinates;
     }
     const int available = w - gpsX - MARGIN;
-    const Font* font = c.textWidth(footerFont, text) <= available ? footerFont : fontCaption();
-    if (c.textWidth(font, text) <= available) {
+    const Font* font = *satellites || c.textWidth(footerFont, text) > available ? fontCaption() : footerFont;
+    const int satelliteWidth = *satellites ? c.textWidth(font, satellites) : 0;
+    const bool countFits = satelliteWidth && satelliteWidth <= available;
+    const int textWidth = c.textWidth(font, text);
+    if (countFits) {
+      const int y = uy + (gpsX > MARGIN ? (12 - c.fontHeight(font)) / 2 : 0);
+      if (y + c.fontHeight(font) <= footerTop) {
+        c.drawText(font, w - MARGIN, y, satellites, DisplayDriver::LIGHT, TextAlign::Right);
+        if (textWidth + satelliteWidth + 4 <= available)
+          c.drawText(font, gpsX, y, text, DisplayDriver::LIGHT);
+        else if (uy + 13 + c.fontHeight(font) <= footerTop && textWidth <= w - 2 * MARGIN)
+          c.drawText(font, MARGIN, uy + 13, text, DisplayDriver::LIGHT);
+      }
+    } else if (textWidth <= available) {
       const int y = uy + (unread && gpsX > MARGIN ? (12 - c.fontHeight(font)) / 2 : 0);
       if (y + c.fontHeight(font) <= footerTop)
         c.drawText(font, gpsX, y, text, DisplayDriver::LIGHT);

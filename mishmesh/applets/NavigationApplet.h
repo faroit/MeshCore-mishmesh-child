@@ -22,9 +22,9 @@ public:
   void setTarget(const ConvoKey& key, const char* name, const NavigationTarget& target);
   bool updateLiveTarget(const ConvoKey& key, const char* text, uint32_t sent, uint32_t received);
   void onStart(AppletContext& ctx) override;
-  void onStop() override { _hasTarget = false; }
-  void onSleep() override { _course.reset(); _approach.reset(); }
+  void onStop() override { _hasTarget = _targetVisible = false; }
   bool keepOnWake() const override { return true; }
+  bool blocksSleep() const override { return _targetVisible; }
   int onRender(Canvas& c) override;
 
 private:
@@ -34,6 +34,7 @@ private:
   NavigationCourse _course;
   NavigationApproach _approach;
   bool _hasTarget = false;
+  bool _targetVisible = false;
   ConvoKey _key{};
   char _name[40]{};
   NavigationTarget _target{};

@@ -20,6 +20,7 @@ struct GpsDetails {
   int32_t altitudeMm = INT32_MIN;
   int32_t speedMilliKnots = -1;
   int32_t courseMilliDegrees = -1;
+  int16_t satellites = -1;   // satellites in use, -1 when unavailable
 };
 
 // Snapshot of device health for the System stats screen. Plain integers so the

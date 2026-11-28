@@ -45,8 +45,9 @@ bool navigationTargetFromMessage(const ConvoKey& key, const MessageView& message
 }
 
 void NavigationApplet::setTarget(const ConvoKey& key, const char* name, const NavigationTarget& target) {
-  onSleep();
-  _hasTarget = true;
+  _course.reset();
+  _approach.reset();
+  _hasTarget = _targetVisible = true;
   _key = key;
   copyStr(_name, sizeof(_name), name);
   _target = target;
@@ -68,33 +69,44 @@ bool NavigationApplet::updateLiveTarget(const ConvoKey& key, const char* text, u
 void NavigationApplet::onStart(AppletContext& ctx) {
   _app = ctx.app;
   _messages = ctx.messages;
-  onSleep();
 }
 
 int NavigationApplet::onRender(Canvas& c) {
   // Reapply the message store's visibility filter if Child mode was switched
   // on remotely while this screen was open.
-  const bool targetVisible = _hasTarget && _messages && _messages->messageCount(_key) > 0;
-  const char* title = targetVisible ? _name : L10N("GPS location");
+  _targetVisible = _hasTarget && _messages && _messages->messageCount(_key) > 0;
+  const char* title = _targetVisible ? _name : L10N("GPS location");
   const int top = drawTopBar(c, _bar, title, _app, c.width()) + 1;
   const int height = c.height() - top;
   const auto drawStatus = [&](const char* text) {
     c.drawTextCentered(fontBody(), 0, top, c.width(), height, text, INK);
   };
 
-  if (_hasTarget && !targetVisible) {
+  if (_hasTarget && !_targetVisible) {
     drawStatus(L10N("Location unavailable"));
     return 1000;
   }
   if (!_app || !_app->gpsEnabled()) {
-    onSleep();
+    _course.reset();
+    _approach.reset();
     drawStatus(L10N("GPS - off"));
     return 1000;
   }
+  const GpsDetails details = _app->currentGpsDetails();
+  char satellites[12];
+  formatGpsSatellites(satellites, sizeof(satellites), details.satellites);
   GpsPosition own;
   if (!_app->currentGpsPosition(own.lat, own.lon) || !validGpsPosition(own)) {
-    onSleep();
-    drawStatus(L10N("GPS - searching"));
+    _approach.reset();
+    if (*satellites) {
+      const int captionHeight = c.lineHeight(fontCaption());
+      c.drawTextCentered(fontBody(), 0, top, c.width(), height - captionHeight,
+                         L10N("GPS - searching"), INK);
+      c.drawTextCentered(fontCaption(), 0, c.height() - captionHeight, c.width(),
+                         captionHeight, satellites, INK);
+    } else {
+      drawStatus(L10N("GPS - searching"));
+    }
     return 1000;
   }
 
@@ -102,12 +114,13 @@ int NavigationApplet::onRender(Canvas& c) {
     char location[28];
     formatGpsCoordinates(location, sizeof(location), own);
     const auto* font = c.textWidth(fontBody(), location) <= c.width() ? fontBody() : fontCaption();
-    const GpsDetails details = _app->currentGpsDetails();
     const bool showAltitude = details.altitudeMm != INT32_MIN;
     const double speedKmh = details.speedMilliKnots * 0.001852;
     const bool showMotion = speedKmh >= 1.0;   // ignore stationary GPS drift
-    const int step = c.lineHeight(fontBody()) + 3;
-    int y = top + (height - step * (1 + showAltitude + showMotion)) / 2;
+    const int rows = 1 + showAltitude + showMotion + (*satellites != 0);
+    const int naturalStep = c.lineHeight(fontBody()) + 3;
+    const int step = height / rows < naturalStep ? height / rows : naturalStep;
+    int y = top + (height - step * rows) / 2;
     const int center = c.width() / 2;
     c.drawText(font, center, y, location, INK, TextAlign::Center);
     y += step;
@@ -125,11 +138,13 @@ int NavigationApplet::onRender(Canvas& c) {
         snprintf(detail, sizeof(detail), "%.1f km/h", speedKmh);
       }
       c.drawText(fontBody(), center, y, detail, INK, TextAlign::Center);
+      y += step;
     }
+    if (*satellites) c.drawText(fontCaption(), center, y, satellites, INK, TextAlign::Center);
     return 1000;
   }
 
-  _course.sample(own, c.now());
+  own = _course.sample(own, c.now());
   const float distance = navigationDistanceKm(own, _target.position);
   const unsigned etaMinutes = _approach.sample(distance * 1000.0f, c.now());
   const int course = _course.bearing();
@@ -151,7 +166,9 @@ int NavigationApplet::onRender(Canvas& c) {
     status = L10N("Walk a little");
   } else {
     const int targetBearing = navigationBearing(own, _target.position);
-    drawArrow(c, (leftWidth + c.width()) / 2, top + body / 2, targetBearing - course);
+    const int turn = navigationTurn(targetBearing, course);
+    // Like Solo's turn dial, point straight ahead when the goal is nearly aligned.
+    drawArrow(c, (leftWidth + c.width()) / 2, top + body / 2, abs(turn) <= 10 ? 0 : turn);
     // TRANSLATORS: OLED max 76 px (Caption)
     status = L10N("Follow arrow");
   }
@@ -170,7 +187,10 @@ int NavigationApplet::onRender(Canvas& c) {
     snprintf(value, sizeof(value), L10N("Received %s ago"), age);
     ageText = value;
   }
-  c.drawTextEllipsized(fontCaption(), 2, footer, c.width() - 4, ageText, INK);
+  const auto* caption = fontCaption();
+  const int satelliteWidth = *satellites ? c.textWidth(caption, satellites) + 4 : 0;
+  c.drawTextEllipsized(caption, 2, footer, c.width() - 4 - satelliteWidth, ageText, INK);
+  if (*satellites) c.drawText(caption, c.width() - 2, footer, satellites, INK, TextAlign::Right);
   return 1000;
 }
 
