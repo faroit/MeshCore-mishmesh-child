@@ -192,19 +192,26 @@ the display catalog.
 
 ### Install
 
-Download the `MishmeshChild-v*_WioTrackerL1_companion_radio_*_mishmesh-child_*.uf2`
-for your connection type from [Releases](../../releases), or build it from source.
+Choose a firmware ZIP from [Releases](../../releases) for your display language
+(`en`, `de`, `fr`, `pt`, or `es`) and companion connection. Choose `ble` for
+Bluetooth or `usb` for wired serial. Both builds run as standalone pagers.
+
+Use the ZIP as an application update in a compatible Nordic DFU tool. For
+USB drag-and-drop, build the UF2 from source or convert the downloaded ZIP
+using the converter included in this repository. From the repository root,
+replace `firmware.zip` with the path to the downloaded ZIP.
+
+```sh
+unzip -p firmware.zip firmware.bin > firmware.bin
+python3 bin/uf2conv/uf2conv.py firmware.bin -c -b 0x27000 -f 0xADA52840 -o MishmeshChild.uf2
+```
 
 1. Plug the board into USB.
-2. Double-tap reset. It mounts as a USB drive.
-3. Drop the `.uf2` onto it. It reboots into MishmeshChild.
+2. Double-tap reset to mount the bootloader drive.
+3. Copy the UF2 to the mounted drive. The board reboots into MishmeshChild.
 
-Choose `ble` to pair with the companion app over Bluetooth, or `usb` to use
-USB serial. Both builds run standalone and use the same USB bootloader steps
-above. The UF2 files update the application and preserve existing settings,
-contacts, and messages.
-
-Or [build it yourself](#building-from-source).
+The firmware updates the application and preserves existing settings, contacts,
+and messages.
 
 ### Building from source
 
@@ -249,13 +256,14 @@ can be restored by flashing the multilingual image again.
 
 MishmeshChild uses its own version from `mishmesh/ChildVersion.h`. The boot
 splash and About screen identify the fork and its Mishmesh base. The firmware
-filename includes all three versions and the build commit.
+filename includes the MishmeshChild, Mishmesh, and MeshCore versions, plus the
+connection type and display language.
 
 Keep the fork's `upstream` branch at the selected unmodified Mishmesh release.
 Fetch new releases from [upstream Mishmesh](https://github.com/burakcan/MeshCore-mishmesh),
 fast-forward `upstream` to the chosen tag, and merge that branch into the
-fork's `main`. Build the BLE child target before tagging the next MishmeshChild
-release as `child-vX.Y.Z`. Attach the packaged firmware from `out/` when
+fork's `main`. Build the five languages for BLE and USB before tagging the next
+MishmeshChild release as `child-vX.Y.Z`. Attach the packaged DFU ZIPs from `out/` when
 creating the GitHub release and record the exact upstream tag and commit
 in its notes. The v0.1.0 base is Mishmesh `mishmesh-v1.7.0` (`1809e674`).
 

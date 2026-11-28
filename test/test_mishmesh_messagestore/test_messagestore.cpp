@@ -885,6 +885,7 @@ TEST(BootSettle, FailedRotationLeavesIndexMatchingLog) {
   MessageStore s2; s2.begin(&backend);            // reconcile finds nothing to repair
   EXPECT_EQ(PER_CHAT_CAP + 1, s2.messageCount(dm("ALICE!")));
   EXPECT_EQ(s.totalUnread(), s2.totalUnread());
+}
 
 TEST_F(MSFix, VisibilityFilterHidesHistoryUnreadAndRetryTextWithoutDeletingIt) {
   const auto allowed = dm("ALICE!");

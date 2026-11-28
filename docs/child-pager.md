@@ -104,7 +104,8 @@ On the pager, **Apps → Help** shows the command syntax.
 The pager sends setting confirmations, status replies, and command errors
 privately to the sender. These replies stay out of the pager's inbox and chat
 history. Named timer updates such as `Timer started: Please come in` still
-appear in the conversation.
+appear in the conversation. Administrative replies are sent once. If a reply
+doesn't arrive, send the command again from the parent device.
 
 Use `daily`, `weekdays` (Monday to Friday), `weekends`, or a comma-separated
 list such as `mon,wed,fri` with no spaces. On the pager, open **Clock → Alarm →
