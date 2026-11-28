@@ -1,3 +1,4 @@
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/applets/TimezonePickerApplet.h>
 #include <mishmesh/applets/AppletChrome.h>
 #include <mishmesh/core/AppletHost.h>
@@ -14,7 +15,7 @@ int TimezonePickerApplet::count() const { return worldCityCount(); }
 
 const char* TimezonePickerApplet::label(int i) const {
   if (i < 0 || i >= worldCityCount()) return "";
-  return worldCity(i).name;
+  return translate(worldCity(i).name);
 }
 
 const char* TimezonePickerApplet::value(int i) const {
@@ -37,7 +38,7 @@ void TimezonePickerApplet::onStart(AppletContext& ctx) {
 
 int TimezonePickerApplet::onRender(Canvas& c) {
   int w = c.width(), h = c.height();
-  int barH = drawTopBar(c, _bar, "Time zone", _app, w);   // title + battery
+  int barH = drawTopBar(c, _bar, L10N("Time zone"), _app, w);   // title + battery
   _list.draw(c, 0, barH + 1, w, h - barH - 1);
   return _list.needsAnimation() ? ListMenu::TICK_MS : 500;
 }

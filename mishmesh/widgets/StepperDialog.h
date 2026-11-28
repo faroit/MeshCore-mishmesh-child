@@ -17,6 +17,7 @@ class StepperDialog : public Widget {
   const char*     _title;
   int             _value, _min, _max;
   StepperFormatFn _fmt;
+  uint16_t        _icon = 0;
   StepperResult   _result;
 public:
   StepperDialog()
@@ -24,11 +25,12 @@ public:
       _result(StepperResult::None) {}
 
   void configure(const char* title, int value, int minV, int maxV,
-                 StepperFormatFn fmt = nullptr) {
+                 StepperFormatFn fmt = nullptr, uint16_t icon = 0) {
     _title = title ? title : "";
     _min = minV; _max = maxV;
     _value = value < minV ? minV : value > maxV ? maxV : value;
     _fmt = fmt;
+    _icon = icon;
     _result = StepperResult::None;
   }
   int value() const { return _value; }

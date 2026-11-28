@@ -1,3 +1,4 @@
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/applets/SoundPickerApplet.h>
 #include <mishmesh/core/StrUtil.h>
 #include <mishmesh/core/AppletHost.h>
@@ -18,17 +19,17 @@ SoundPickerApplet::SoundPickerApplet() : Applet("Sound") {}
 
 void SoundPickerApplet::setGlobal(bool channel, const char* title) {
   _perChat = false; _clock = false; _channel = channel;
-  copyStr(_title, sizeof(_title), title ? title : "Sound");
+  copyStr(_title, sizeof(_title), title ? title : L10N("Sound"));
 }
 
 void SoundPickerApplet::setChat(const ConvoKey& key, const char* title) {
   _perChat = true; _clock = false; _key = key; _channel = (key.type == 1);
-  copyStr(_title, sizeof(_title), title ? title : "Sound");
+  copyStr(_title, sizeof(_title), title ? title : L10N("Sound"));
 }
 
 void SoundPickerApplet::setClock(bool alarm, const char* title) {
   _perChat = false; _clock = true; _channel = alarm;
-  copyStr(_title, sizeof(_title), title ? title : "Sound");
+  copyStr(_title, sizeof(_title), title ? title : L10N("Sound"));
 }
 
 uint8_t SoundPickerApplet::currentByte() const {
@@ -75,8 +76,8 @@ int SoundPickerApplet::rowForEncoded(uint8_t e) const {
 const char* SoundPickerApplet::label(int i) const {
   if (_clock) return sound::clockToneName(i);
   uint8_t e = encodedForRow(i);
-  if (e == sound::NOTIFY_TONE_DEFAULT && _perChat) return "Default";
-  if (e == sound::NOTIFY_TONE_SILENT) return "Silent";
+  if (e == sound::NOTIFY_TONE_DEFAULT && _perChat) return L10N("Default");
+  if (e == sound::NOTIFY_TONE_SILENT) return L10N("Silent");
   return notifyToneName((int)e - sound::NOTIFY_TONE_BASE);
 }
 

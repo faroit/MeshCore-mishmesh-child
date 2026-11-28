@@ -9,6 +9,8 @@
 
 namespace mishmesh {
 
+class TimerRequestApplet;
+
 // The root shell, watch-face style: top bar (node name + exceptional-state
 // icons + battery), left-aligned clock/date, unread line, and a persistent
 // gesture hint bar. Select opens the injected app menu; NavLeft/NavRight
@@ -19,6 +21,7 @@ class HomeApplet : public Applet {
   QuickDrawer _drawer;
   Applet* _menu;
   Applet* _lock = nullptr;
+  TimerRequestApplet* _remoteTimer = nullptr;
   AppletHost* _host;
   AppServices* _app;
   sound::SoundEngine* _sound = nullptr;
@@ -37,11 +40,14 @@ class HomeApplet : public Applet {
   // closed - otherwise the first tap of the lock gesture would blank the screen
   // out from under the next two. Armed on a Back, cleared by the third one.
   bool     _sleepArmed = false;
+  int drawClockFace(Canvas& c);
+  int drawRemoteTimer(Canvas& c, const char* name);
 public:
   HomeApplet() : Applet("Home"), _menu(nullptr), _host(nullptr), _app(nullptr) {}
 
   void setMenu(Applet* m) { _menu = m; }
   void setLock(Applet* l) { _lock = l; }
+  void setRemoteTimer(TimerRequestApplet* timer) { _remoteTimer = timer; }
 
   // First 4 chars of a registry label, for the hint bar. out must hold 5.
   static void hintLabel(const char* label, char out[5]);

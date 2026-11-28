@@ -1,4 +1,5 @@
 // mishmesh/applets/MessagePathApplet.cpp
+#include <mishmesh/locale/Locale.h>
 #include "MessagePathApplet.h"
 #include <mishmesh/core/Canvas.h>
 #include <mishmesh/core/Metrics.h>
@@ -34,13 +35,13 @@ void MessagePathApplet::rebuild() {
   if (!_svc->getMessage(_key, _idx, m)) return;
 
   if (m.kind == KIND_OUT_CHAN) {
-    if (m.heardCount == 0)      snprintf(_title, sizeof(_title), "Heard repeats");
-    else if (m.heardCount == 1) snprintf(_title, sizeof(_title), "Heard 1 time");
-    else                        snprintf(_title, sizeof(_title), "Heard %u times", (unsigned)m.heardCount);
+    if (m.heardCount == 0)      snprintf(_title, sizeof(_title), L10N("Heard repeats"));
+    else if (m.heardCount == 1) snprintf(_title, sizeof(_title), L10N("Heard 1 time"));
+    else                        snprintf(_title, sizeof(_title), L10N("Heard %u times"), (unsigned)m.heardCount);
     _bar.setTitle(_title);
     int rc = _svc->repeatCount(_key, _idx);
     if (rc == 0) {
-      _text.addLine(m.heardCount ? "Details not available" : "Not heard yet");
+      _text.addLine(m.heardCount ? L10N("Details not available") : L10N("Not heard yet"));
       return;
     }
     for (int r = 0; r < rc; r++) {
@@ -55,15 +56,15 @@ void MessagePathApplet::rebuild() {
         char lbl[34]; hopLabel(rv.path + (rv.hops - 1) * size, size, lbl, sizeof(lbl));
         _text.addf("  %s", lbl);
       } else {
-        _text.addLine("  (direct)");
+        _text.addLine(L10N("  (direct)"));
       }
       _rows++;
     }
   } else {
     // inbound (or outbound DM with no path): the flood relay chain
-    if (m.hops == 0)      snprintf(_title, sizeof(_title), "Direct");
-    else if (m.hops == 1) snprintf(_title, sizeof(_title), "Path: 1 hop");
-    else                  snprintf(_title, sizeof(_title), "Path: %u hops", (unsigned)m.hops);
+    if (m.hops == 0)      snprintf(_title, sizeof(_title), L10N("Direct"));
+    else if (m.hops == 1) snprintf(_title, sizeof(_title), L10N("Path: 1 hop"));
+    else                  snprintf(_title, sizeof(_title), L10N("Path: %u hops"), (unsigned)m.hops);
     _bar.setTitle(_title);
     uint8_t size = pathHashSize(m.pathLen);
     for (int h = 0; h < m.hops; h++) {
@@ -71,7 +72,7 @@ void MessagePathApplet::rebuild() {
       _text.addf("%d  %s", h + 1, lbl);
       _rows++;
     }
-    if (m.hops == 0) _text.addLine("Direct (no path)");
+    if (m.hops == 0) _text.addLine(L10N("Direct (no path)"));
   }
 }
 

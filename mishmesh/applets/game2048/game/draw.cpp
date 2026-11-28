@@ -1,5 +1,6 @@
 /* Helper functions to unclutter main file
  */
+#include <mishmesh/locale/Locale.h>
 #include "defines.h"
 #include "draw.h"
 #include "platform.h"
@@ -25,9 +26,9 @@ void InitScreen() {
 
   Platform::Clear();
 
-  Text::DrawString(U8"Score", SCORE_X, SCORE_LINE * FONT_STEP);
-  Text::DrawString(U8"HiSco", SCORE_X, HIGHSCORE_LINE * FONT_STEP);
-  Text::DrawString(U8"Max", SCORE_X, MAX_LINE * FONT_STEP);
+  Text::DrawString(U8 L10N("Score"), SCORE_X, SCORE_LINE * FONT_STEP);
+  Text::DrawString(U8 L10N("HiSco"), SCORE_X, HIGHSCORE_LINE * FONT_STEP);
+  Text::DrawString(U8 L10N("Max"), SCORE_X, MAX_LINE * FONT_STEP);
 }
 
 void EraseRect(int16_t x, int16_t y, uint8_t w, uint8_t h) {

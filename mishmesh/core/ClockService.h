@@ -6,7 +6,8 @@ namespace mishmesh {
 
 struct AppletStorage;
 extern const char* const ALARM_DAY_NAMES[7];  // Sunday first, like LocalTime::weekday
-void formatAlarmDays(char* out, uint16_t cap, uint8_t days);
+// Use English for replies sent over the mesh. Only on-device labels pass localized=true.
+void formatAlarmDays(char* out, uint16_t cap, uint8_t days, bool localized = false);
 
 // What tick() just fired; also the ringing state the alert screen displays.
 enum class ClockEvent : uint8_t { None = 0, TimerDone, AlarmDue,

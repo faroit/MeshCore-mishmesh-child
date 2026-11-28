@@ -1,4 +1,5 @@
 // mishmesh/applets/RepeaterActionsPanel.cpp
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/applets/RepeaterActionsPanel.h>
 #include <mishmesh/applets/AppletChrome.h>
 #include <mishmesh/core/AppletHost.h>
@@ -11,7 +12,7 @@
 
 namespace mishmesh {
 
-static const char* const ACTIONS_LABELS[] = {"Send advert", "Sync clock", "Reboot"};
+static const char* const ACTIONS_LABELS[] = {L10N_MARK("Send advert"), L10N_MARK("Sync clock"), L10N_MARK("Reboot")};
 static StaticListModel s_actionsModel(ACTIONS_LABELS, 3);
 
 void RepeaterActionsPanel::setTarget(const uint8_t* pubKey, const char* name) {
@@ -47,7 +48,7 @@ void RepeaterActionsPanel::fireSync() {
 
 void RepeaterActionsPanel::fireReboot() {
   if (_svc) _svc->sendCliCommand(_pub, "reboot");   // no reply; session drops
-  if (_host) { _host->postToast("Rebooting..."); _host->pop(); }
+  if (_host) { _host->postToast(L10N("Rebooting...")); _host->pop(); }
 }
 
 int RepeaterActionsPanel::onRender(Canvas& c) {
@@ -55,10 +56,10 @@ int RepeaterActionsPanel::onRender(Canvas& c) {
     bool ok = false; const char* resp = nullptr;
     CliPoll st = cliPoll(_svc, _req, _pub, _startSeq, c.now(), ok, resp);
     if (st == CliPoll::Ready) {
-      if (_host) _host->postToast(resp ? resp : "Done");
+      if (_host) _host->postToast(resp ? resp : L10N("Done"));
       _phase = Phase::Idle;
     } else if (st == CliPoll::TimedOut) {
-      if (_host) _host->postToast("[no response]");
+      if (_host) _host->postToast(L10N("[no response]"));
       _phase = Phase::Idle;
     }
   }
@@ -66,10 +67,10 @@ int RepeaterActionsPanel::onRender(Canvas& c) {
   const int w = c.width(), h = c.height();
   const Font* cap = fontCaption();
   int caph = c.lineHeight(cap);
-  int bh = drawTopBar(c, _bar, _name[0] ? _name : "Actions", _app, w);
+  int bh = drawTopBar(c, _bar, _name[0] ? _name : L10N("Actions"), _app, w);
   int top = bh + 1, bottom = h - caph - 1;
   _menu.draw(c, 0, top, w, bottom - top);
-  const char* status = (_phase == Phase::Busy) ? "Working..." : "";
+  const char* status = (_phase == Phase::Busy) ? L10N("Working...") : "";
   if (status[0]) c.drawText(cap, 2, bottom, status, DisplayDriver::LIGHT, TextAlign::Left);
   if (_confirming) _confirm.draw(c, 0, 0, w, h);
   if (_phase == Phase::Busy) return 150;
@@ -91,7 +92,7 @@ bool RepeaterActionsPanel::onInput(InputEvent ev) {
     switch (_menu.selected()) {
       case ROW_ADVERT: fireAdvert(); return true;
       case ROW_SYNC:   fireSync();   return true;
-      default:         _confirm.configure("Reboot repeater?"); _confirming = true; return true;
+      default:         _confirm.configure(L10N("Reboot repeater?")); _confirming = true; return true;
     }
   }
   return false;   // Back bubbles

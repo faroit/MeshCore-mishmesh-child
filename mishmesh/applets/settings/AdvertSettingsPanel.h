@@ -1,6 +1,8 @@
 #pragma once
 
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/core/SettingsPanel.h>
+#include <mishmesh/widgets/ConfirmDialog.h>
 #include <mishmesh/widgets/ListMenu.h>
 
 namespace mishmesh {
@@ -12,10 +14,12 @@ class AppletHost;
 // truth is AppServices (persisted by the adapter).
 class AdvertSettingsPanel : public SettingsPanel {
 public:
-  const char* title() const override { return "Advert"; }
+  const char* title() const override { return L10N("Advert"); }
   void begin(AppletContext& ctx) override;
   int  renderBody(Canvas& c, int x, int y, int w, int h) override;
   bool onInput(InputEvent ev) override;
+  void onHide() override { _confirmShare = false; }
+  bool modalActive() const override { return _confirmShare; }
 
   // Test seams (mirror TimeSettingsPanel::rowCountForTest).
   int rowCountForTest() const { return _model.count(); }
@@ -30,7 +34,7 @@ private:
     void bind(AppServices* app) { _app = app; }
     int count() const override { return ROW_COUNT; }
     const char* label(int i) const override {
-      return i == DeviceName ? "Device name" : "Share position";
+      return i == DeviceName ? L10N("Device name") : L10N("Share position");
     }
     bool isToggle(int i) const override { return i == SharePosition; }
     bool toggleState(int i) const override {
@@ -46,6 +50,8 @@ private:
   char _nameBuf[32];                       // keypad scratch; applied only if valid
   static void onNameDone(void* ctx, const char* text);   // keypad confirm
   ListMenu     _list;
+  ConfirmDialog _confirm;
+  bool _confirmShare = false;
 };
 
 AdvertSettingsPanel& advertSettings();   // shared singleton

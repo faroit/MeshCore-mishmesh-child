@@ -1,3 +1,4 @@
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/applets/settings/RadioFormat.h>
 #include <mishmesh/core/Applet.h>
 #include <stdio.h>
@@ -29,7 +30,7 @@ const char* formatTxPower(char* buf, size_t cap, int setting, const TxPaTable* p
   if (!pa) {
     snprintf(buf, cap, "%d dBm", setting);
   } else if (!txPaOutputDeciDbm(pa, setting, out)) {
-    snprintf(buf, cap, "%d dBm chip", setting);
+    snprintf(buf, cap, L10N("%d dBm chip"), setting);
   } else if (out % 10 == 0) {
     snprintf(buf, cap, "%d -> ~%d dBm", setting, out / 10);
   } else {

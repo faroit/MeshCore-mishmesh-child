@@ -1,4 +1,5 @@
 // mishmesh/applets/RepeaterNeighborsApplet.cpp
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/applets/RepeaterNeighborsApplet.h>
 #include <mishmesh/applets/AppletChrome.h>
 #include <mishmesh/core/AppletHost.h>
@@ -29,10 +30,10 @@ void RepeaterNeighborsApplet::onStart(AppletContext& ctx) {
   _host = ctx.host; _svc = ctx.contacts; _app = ctx.app;
   _view.setWrap(true);
   _view.clear();
-  _view.addLine("Loading...");
+  _view.addLine(L10N("Loading..."));
   _pending = false;
   if (_svc) {
-    _startSeq = cliFire(_svc, _req, _pub, "neighbors", _host ? _host->nowMs() : 0, 20000);
+    _startSeq = cliFire(_svc, _req, _pub, L10N("neighbors"), _host ? _host->nowMs() : 0, 20000);
     _pending = true;
   }
   if (_host) _host->requestRender();
@@ -47,11 +48,11 @@ int RepeaterNeighborsApplet::onRender(Canvas& c) {
     if (s == CliPoll::Ready) {
       _view.clear(); appendMultiline(resp); _pending = false;
     } else if (s == CliPoll::TimedOut) {
-      _view.clear(); _view.addLine("[no response]"); _pending = false;
+      _view.clear(); _view.addLine(L10N("[no response]")); _pending = false;
     }
   }
 
-  int bh = drawTopBar(c, _bar, _name[0] ? _name : "Neighbors", _app, w);
+  int bh = drawTopBar(c, _bar, _name[0] ? _name : L10N("Neighbors"), _app, w);
   int top = bh + 1;
   _view.draw(c, 0, top, w, h - top);
 

@@ -1,5 +1,6 @@
 // mishmesh/applets/MessageThreadApplet.h
 #pragma once
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/core/Applet.h>
 #include <mishmesh/core/MessagesService.h>
 #include <mishmesh/widgets/ListMenu.h>
@@ -16,7 +17,9 @@ public:
   MessageThreadApplet() : Applet("Thread") {}
   void setTarget(const ConvoKey& k, const char* fallbackName = nullptr);
   void composeOnOpen() { _composeOnOpen = true; }   // one-shot: open focused on the Write button
-  void focusNewestUnreadOnOpen() { _newestUnreadOnOpen = true; }
+  void focusNewestUnreadOnOpen() { _openFocus = OpenFocus::NewestUnread; }
+  void focusLatestOnOpen() { _openFocus = OpenFocus::Latest; }
+  bool shows(const ConvoKey& key) const { return _key.equals(key); }
   void onStart(AppletContext&) override;
   void onForeground() override;
   void onBackground() override;
@@ -105,23 +108,26 @@ private:
     bool hasPath = false;
     bool repeats = false;     // outbound channel -> "Heard Repeats" instead of "View Path"
     bool canResend = false;   // failed DM / 0-heard channel -> offer "Resend"
-    enum Action : uint8_t { Reply, Resend, Delete, Path };
-    // Visible order: Reply, [Resend], Delete, [Path].
+    bool canNavigate = false;
+    enum Action : uint8_t { Navigate, Reply, Resend, Delete, Path };
+    // Visible order: [Navigate], Reply, [Resend], Delete, [Path].
     Action actionAt(int i) const {
-      Action seq[4]; int n = 0;
+      Action seq[5]; int n = 0;
+      if (canNavigate) seq[n++] = Navigate;
       seq[n++] = Reply;
       if (canResend) seq[n++] = Resend;
       seq[n++] = Delete;
       if (hasPath) seq[n++] = Path;
       return (i >= 0 && i < n) ? seq[i] : Delete;
     }
-    int count() const override { return 1 + (canResend ? 1 : 0) + 1 + (hasPath ? 1 : 0); }
+    int count() const override { return 2 + canResend + hasPath + canNavigate; }
     const char* label(int i) const override {
       switch (actionAt(i)) {
-        case Reply:  return "Reply";
-        case Resend: return "Resend";
-        case Delete: return "Delete";
-        default:     return repeats ? "Heard Repeats" : "View Path";
+        case Navigate: return L10N("Navigate");
+        case Reply:  return L10N("Reply");
+        case Resend: return L10N("Resend");
+        case Delete: return L10N("Delete");
+        default:     return repeats ? L10N("Heard Repeats") : L10N("View Path");
       }
     }
   } _msgMenu;
@@ -133,7 +139,8 @@ private:
   bool openQuestion(int index);
   bool _questionOnOpen = false;
   int       _barRow = -1;     // -1 = on a message; 0 = Write; 1 = Quick
-  bool      _newestUnreadOnOpen = false;
+  enum class OpenFocus { Configured, NewestUnread, Latest };
+  OpenFocus _openFocus = OpenFocus::Configured;
   bool      _composeOnOpen = false;   // one-shot: focus the Write button on next onStart
   Button    _btn;             // reused to draw each stacked action button in turn
   char _composeBuf[KeypadApplet::KP_MAX + 1];   // backs keypad text during compose

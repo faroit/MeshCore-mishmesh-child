@@ -1,4 +1,5 @@
 // mishmesh/applets/CommandLineApplet.cpp
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/applets/CommandLineApplet.h>
 #include <mishmesh/core/StrUtil.h>
 #include <mishmesh/applets/AppletChrome.h>
@@ -83,10 +84,10 @@ void CommandLineApplet::submitCommand(const char* cmd) {
       _req.begin(_cliStartSeq, _host ? _host->nowMs() : 0);
       _pending = true;
     } else {
-      pushLine("[send failed]");
+      pushLine(L10N("[send failed]"));
     }
   } else {
-    pushLine("[send failed]");
+    pushLine(L10N("[send failed]"));
   }
   syncView();
   // State changed outside onRender: force the next loop to render (start polling
@@ -115,13 +116,13 @@ int CommandLineApplet::renderBody(Canvas& c, int x, int y, int w, int h) {
         _req.rearm(_svc->cliSeq());
       }
     } else if (s == PendingRequest::State::TimedOut) {
-      pushLine("[no response]");
+      pushLine(L10N("[no response]"));
       _pending = false;
       syncView();
     }
   }
 
-  const char* hint = _pending ? "Waiting reply..." : "Select: command";
+  const char* hint = _pending ? L10N("Waiting reply...") : L10N("Select: command");
   int bottom = y + h - caph - 1;
   _view.draw(c, x, y, w, bottom - y);
   c.drawText(cap, x + 2, bottom, hint, DisplayDriver::LIGHT, TextAlign::Left);
@@ -135,11 +136,11 @@ bool CommandLineApplet::onInput(InputEvent ev) {
   if (_view.onInput(ev)) return true;        // NavUp/Down scroll the log
   if (ev == InputEvent::Select) {
     if (_pending) {                         // one in-flight request at a time
-      if (_host) _host->postToast("Waiting reply...");
+      if (_host) _host->postToast(L10N("Waiting reply..."));
       return true;
     }
     _cmdBuf[0] = 0;
-    keypadApplet().configure(_cmdBuf, sizeof(_cmdBuf) - 1, "Command",
+    keypadApplet().configure(_cmdBuf, sizeof(_cmdBuf) - 1, L10N("Command"),
                              &CommandLineApplet::onCmdDone, this);
     if (_host) _host->push(&keypadApplet());
     return true;

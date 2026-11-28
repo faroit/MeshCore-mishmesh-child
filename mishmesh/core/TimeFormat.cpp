@@ -1,3 +1,4 @@
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/core/TimeFormat.h>
 #include <stdio.h>
 
@@ -72,8 +73,8 @@ void formatClock(char* out, uint16_t cap, const LocalTime& lt, bool fmt12h) {
   snprintf(out, cap, "%u:%02u %s", h, lt.minute, lt.hour < 12 ? "AM" : "PM");
 }
 
-const char* const MONTHS[12] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun",
-                                "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
+const char* const MONTHS[12] = {L10N_MARK("Jan"), L10N_MARK("Feb"), L10N_MARK("Mar"), L10N_MARK("Apr"), L10N_MARK("May"), L10N_MARK("Jun"),
+                                L10N_MARK("Jul"), L10N_MARK("Aug"), L10N_MARK("Sep"), L10N_MARK("Oct"), L10N_MARK("Nov"), L10N_MARK("Dec")};
 
 void formatDate(char* out, uint16_t cap, const LocalTime& lt, DateFormat fmt) {
   switch (fmt) {
@@ -81,7 +82,7 @@ void formatDate(char* out, uint16_t cap, const LocalTime& lt, DateFormat fmt) {
       snprintf(out, cap, "%02u/%02u/%u", lt.month, lt.day, lt.year);
       break;
     case DateFormat::DMonY: {
-      const char* mo = (lt.month >= 1 && lt.month <= 12) ? MONTHS[lt.month - 1] : "";
+      const char* mo = (lt.month >= 1 && lt.month <= 12) ? translate(MONTHS[lt.month - 1]) : "";
       snprintf(out, cap, "%u %s %u", lt.day, mo, lt.year);
       break;
     }
@@ -92,8 +93,8 @@ void formatDate(char* out, uint16_t cap, const LocalTime& lt, DateFormat fmt) {
 }
 
 void formatShortDate(char* out, uint16_t cap, const LocalTime& lt, DateFormat fmt) {
-  static const char* WD[] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
-  const char* wd = lt.weekday < 7 ? WD[lt.weekday] : "";
+  static const char* WD[] = {L10N_MARK("Sun"), L10N_MARK("Mon"), L10N_MARK("Tue"), L10N_MARK("Wed"), L10N_MARK("Thu"), L10N_MARK("Fri"), L10N_MARK("Sat")};
+  const char* wd = lt.weekday < 7 ? translate(WD[lt.weekday]) : "";
   char d[24];
   formatDate(d, sizeof(d), lt, fmt);
   snprintf(out, cap, "%s %s", wd, d);
@@ -112,7 +113,7 @@ void formatStamp(char* out, uint16_t cap, uint32_t tUtc, uint32_t nowUtc,
     sameDay = (nl.year == lt.year && nl.month == lt.month && nl.day == lt.day);
   }
   if (sameDay) { snprintf(out, cap, "%s", clk); return; }
-  const char* mo = (lt.month >= 1 && lt.month <= 12) ? MONTHS[lt.month - 1] : "";
+  const char* mo = (lt.month >= 1 && lt.month <= 12) ? translate(MONTHS[lt.month - 1]) : "";
   snprintf(out, cap, "%u %s %s", lt.day, mo, clk);
 }
 

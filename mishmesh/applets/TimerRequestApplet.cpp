@@ -1,3 +1,4 @@
+#include <mishmesh/locale/Locale.h>
 #include "TimerRequestApplet.h"
 
 #include <mishmesh/core/AppletHost.h>
@@ -10,23 +11,31 @@
 #include <string.h>
 
 namespace mishmesh {
-bool TimerRequestApplet::enqueue(const ConvoKey& key, uint32_t senderTime, const char* text) {
+bool TimerRequestApplet::enqueue(const ConvoKey& key, uint32_t senderTime, const char* text, bool admin) {
   if (key.type != 0 || !text || *text != '%') return false;
+  const bool immediate = strncmp(text, "%%%", 3) == 0;
+  if (immediate && !admin) return false;
   for (int i = 0; i < _count; ++i)
     if (_requests[i].key.equals(key) && _requests[i].senderTime == senderTime) return true;
-  if (_count == 4) return false;
-  Request& request = _requests[_count];
-  if (!parseTimerRequest(text, request.prompt, request.seconds, &request.alert)) return false;
+  if (!immediate && _count == 4) return false;
+  Request& request = immediate ? _automatic : _requests[_count];
+  if (!parseTimerRequest(text, request.prompt, request.seconds, &request.alert,
+                         &request.mode)) return false;
   request.key = key;
   request.senderTime = senderTime;
-  ++_count;
+  if (immediate) _automaticQueued = true;
+  else ++_count;
   return true;
 }
 
-void TimerRequestApplet::onStart(AppletContext& ctx) {
+void TimerRequestApplet::bind(AppletContext& ctx) {
   _host = ctx.host;
   _messages = ctx.messages;
   _sound = ctx.sound;
+}
+
+void TimerRequestApplet::onStart(AppletContext& ctx) {
+  bind(ctx);
   _open = true;
 }
 
@@ -73,7 +82,7 @@ void TimerRequestApplet::sendStatus(const ConvoKey& key, const char* name, const
 
   if (!_replyCount && _messages->sendText(key, text)) return;
   if (_replyCount == static_cast<int>(sizeof(_replies) / sizeof(_replies[0]))) {
-    _host->postToast("Timer reply queue full");
+    _host->postToast(L10N("Timer reply queue full"));
     return;
   }
   if (!_replyCount) _nextReplyAttempt = now + 1000;
@@ -100,18 +109,77 @@ void TimerRequestApplet::retryStatusReplies(uint32_t now) {
 
 bool TimerRequestApplet::tick(uint32_t now) {
   retryStatusReplies(now);
-  if (_state != State::Running || int32_t(now - _deadline) < 0) return false;
-  _state = State::Done;
-  sendStatus(_timerSender, _timerName, "finished", now);
-  _ringed = false;
+  bool wake = false;
+  if (_state == State::Running && int32_t(now - _deadline) >= 0) {
+    _state = State::Done;
+    sendStatus(_timerSender, _timerName, "finished", now);
+    _ringed = false;
+    _prompt.reset();
+    wake = true;
+  }
+  if (_automaticQueued) {
+    if (_state == State::Running) sendStatus(_timerSender, _timerName, "stopped", now);
+    stopAlarm();
+    startCountdown(_automatic, now);
+    if (_sound && _automatic.alert.volume != 0) _sound->play(sound::SoundId::MsgChime);
+    _automaticQueued = false;
+    _showRunning = !_open;
+    _host->requestRender();
+    wake = true;
+  }
+  return wake;
+}
+
+void TimerRequestApplet::startCountdown(const Request& request, uint32_t now) {
+  _timerSender = request.key;
+  memcpy(_timerName, request.prompt, sizeof(_timerName));
+  _timerSound = request.alert;
+  _deadline = now + request.seconds * 1000u;
+  _state = State::Running;
   _prompt.reset();
+  sendStatus(_timerSender, _timerName, "started", now);
+}
+
+void TimerRequestApplet::stopAlarm() {
+  if (_sound && _state == State::Done && _ringed && _host->foreground() == this) _sound->stop();
+  _ringed = false;
+}
+
+bool TimerRequestApplet::stopRemote(const ConvoKey& admin, uint32_t now) {
+  const auto stopped = [&](const ConvoKey& sender, const char* name) {
+    sendStatus(admin, name, "stopped", now);
+    if (!sender.equals(admin)) sendStatus(sender, name, "stopped", now);
+  };
+  if (_state != State::Idle) {
+    stopped(_timerSender, _timerName);
+    stopAlarm();
+    _state = State::Idle;
+    _showRunning = false;
+    _prompt.reset();
+  } else if (_automaticQueued) {
+    stopped(_automatic.key, _automatic.prompt);
+    _automaticQueued = false;
+  } else if (_count) {
+    stopped(_requests[0].key, _requests[0].prompt);
+    removeRequest();
+  } else {
+    return false;
+  }
+  _host->requestRender();
   return true;
+}
+
+uint32_t TimerRequestApplet::remainingSeconds(uint32_t now) const {
+  if (_state != State::Running) return 0;
+  const int32_t remaining = int32_t(_deadline - now);
+  return remaining > 0 ? (uint32_t(remaining) + 999) / 1000 : 0;
 }
 
 int TimerRequestApplet::onRender(Canvas& c) {
   const uint32_t now = c.now();
   const char* name = _timerName;
-  const char* footer = "Back: hide timer";
+  // TRANSLATORS: OLED max 124 px (Caption).
+  const char* footer = L10N("Back: hide timer");
   uint32_t seconds = 0;
   if (_state == State::Idle) {
     if (!available()) {
@@ -124,12 +192,16 @@ int TimerRequestApplet::onRender(Canvas& c) {
     }
     name = _requests[0].prompt;
     seconds = _requests[0].seconds;
-    footer = "OK Accept / Back Dismiss";
+    footer = _requests[0].mode == TimerRequestMode::Required
+                 // TRANSLATORS: OLED max 124 px (Caption).
+                 ? L10N("OK: start")
+                 // TRANSLATORS: OLED max 124 px (Caption).
+                 : L10N("OK Accept / Back Dismiss");
   } else if (_state == State::Running) {
-    const int32_t remaining = int32_t(_deadline - now);
-    if (remaining > 0) seconds = (uint32_t(remaining) + 999) / 1000;
+    seconds = remainingSeconds(now);
   } else {
-    footer = "OK or Back: dismiss";
+    // TRANSLATORS: OLED max 124 px (Caption).
+    footer = L10N("OK or Back: dismiss");
     if (_sound && _host->foreground() == this && !_sound->isPlaying() &&
         (!_ringed || (now - _ringStarted < 60000 && now - _lastRing >= 4000))) {
       if (!_ringed) _ringStarted = now;
@@ -141,13 +213,19 @@ int TimerRequestApplet::onRender(Canvas& c) {
 
   const int center = c.width() / 2;
   const bool scrollable = _prompt.draw(c, 2, 2, c.width() - 4, 15, name);
-  if (scrollable && _state == State::Idle) footer = "Up/Dn scroll  OK start  Back";
+  if (scrollable && _state == State::Idle) {
+    footer = _requests[0].mode == TimerRequestMode::Required
+                 // TRANSLATORS: OLED max 124 px (Caption).
+                 ? L10N("↑/↓ scroll  OK start")
+                 // TRANSLATORS: OLED max 124 px (Caption).
+                 : L10N("↑/↓ scroll  OK start  Back");
+  }
 
   const auto* font = _state == State::Done ? fontSubtitle() : fontNum();
   char time[12];
   snprintf(time, sizeof(time), "%lu:%02lu", (unsigned long)(seconds / 60),
            (unsigned long)(seconds % 60));
-  const char* headline = _state == State::Done ? "Time's up!" : time;
+  const char* headline = _state == State::Done ? L10N("Time's up!") : time;
   const int bottom = c.height() - c.fontHeight(fontCaption()) - 2;
   const int maxScale = bottom - 18 >= c.fontHeightScaled(font, 2) ? 2 : 1;
   const int scale = c.fitScale(font, headline, c.width() - 4, maxScale);
@@ -166,7 +244,7 @@ bool TimerRequestApplet::onInput(InputEvent ev) {
   }
   if (_state == State::Done) {
     if (ev == InputEvent::Select || ev == InputEvent::Back) {
-      if (_sound && _ringed) _sound->stop();
+      stopAlarm();
       _state = State::Idle;
       _prompt.reset();
       _host->pop();
@@ -174,19 +252,14 @@ bool TimerRequestApplet::onInput(InputEvent ev) {
     return true;
   }
   if (ev == InputEvent::Back || ev == InputEvent::Cancel || ev == InputEvent::NavLeft) {
-    if (available())
+    if (available()) {
+      if (_requests[0].mode == TimerRequestMode::Required) return true;
       sendStatus(_requests[0].key, _requests[0].prompt, "dismissed", _host->nowMs());
+    }
     advance();
   } else if (ev == InputEvent::Select) {
     if (!available()) { advance(); return true; }
-    const Request& request = _requests[0];
-    const uint32_t now = _host->nowMs();
-    _timerSender = request.key;
-    memcpy(_timerName, request.prompt, sizeof(_timerName));
-    _timerSound = request.alert;
-    _deadline = now + request.seconds * 1000u;
-    _state = State::Running;
-    sendStatus(_timerSender, _timerName, "started", now);
+    startCountdown(_requests[0], _host->nowMs());
     removeRequest();
     _host->requestRender();
   }

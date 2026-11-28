@@ -1,4 +1,5 @@
 // mishmesh/applets/AboutApplet.cpp
+#include <mishmesh/locale/Locale.h>
 #include "AboutApplet.h"
 #include <mishmesh/ChildVersion.h>
 #include <mishmesh/applets/onboarding_logo.h>   // MISHMESH_LOGO wordmark
@@ -54,7 +55,7 @@ int AboutApplet::onRender(Canvas& c) {
   const bool stacked = h > w;
   const int side = stacked ? w : h;
   if (_qr.valid()) _qr.draw(c, 0, 0, side, side);
-  else c.drawTextCentered(fontBody(), 0, 0, side, side, "QR too big", DisplayDriver::LIGHT);
+  else c.drawTextCentered(fontBody(), 0, 0, side, side, L10N("QR too big"), DisplayDriver::LIGHT);
 
   const int rx = stacked ? 0 : side + 4;
   const int ry = stacked ? side + 4 : 0;
@@ -71,7 +72,7 @@ int AboutApplet::onRender(Canvas& c) {
     const int lh = r.fontHeight(f) + 1;
 
     int y = 2 + MISHMESH_LOGO_H + 3;
-    y = r.drawTextWrapped(f, 0, y, rw, "Support development", DisplayDriver::LIGHT) + 2;
+    y = r.drawTextWrapped(f, 0, y, rw, L10N("Support development"), DisplayDriver::LIGHT) + 2;
     r.drawText(f, 0, y, "ko-fi.com/", DisplayDriver::LIGHT); y += lh;
     r.drawText(f, 0, y, "burak_can", DisplayDriver::LIGHT);
 
@@ -94,7 +95,7 @@ AboutApplet& aboutApplet() {
   return a;
 }
 
-MISHMESH_REGISTER_APPLET_ICON(&aboutApplet(), Placement::AppMenu, "About", 10,
+MISHMESH_REGISTER_APPLET_ICON(&aboutApplet(), Placement::AppMenu, L10N_MARK("About"), 10,
                               (uint16_t)Icon::Coffee);   // coffee cup = support
 
 }  // namespace mishmesh

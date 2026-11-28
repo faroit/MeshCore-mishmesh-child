@@ -1,3 +1,4 @@
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/applets/ContactsApplet.h>
 #include <mishmesh/applets/ContactDetailApplet.h>
 #include <mishmesh/applets/DiscoverApplet.h>   // discoverApplet()
@@ -67,7 +68,7 @@ uint16_t FavouritesListModel::icon(int i) const {
 }
 
 const char* DiscoverListModel::label(int i) const {
-  if (i == 0) return "Discover nodes";
+  if (i == 0) return L10N("Discover nodes");
   static ContactView v;
   static char buf[44];
   if (!_svc || !_svc->getDiscovered(i - 1, v)) return "";
@@ -88,17 +89,17 @@ ContactsApplet::ContactsApplet()
 
 static const char* emptyLabel(ContactKind k) {
   switch (k) {
-    case ContactKind::Chat:     return "No contacts";
-    case ContactKind::Repeater: return "No repeaters";
-    case ContactKind::Room:     return "No rooms";
-    default:                    return "No sensors";
+    case ContactKind::Chat:     return L10N("No contacts");
+    case ContactKind::Repeater: return L10N("No repeaters");
+    case ContactKind::Room:     return L10N("No rooms");
+    default:                    return L10N("No sensors");
   }
 }
 
 void ContactsApplet::syncListToTab() {
   const TabSlot& s = currentSlot();
   switch (s.kind) {
-    case TabKind::Favourites: _list.setModel(&_favs); _list.setEmptyText("No favourites"); break;
+    case TabKind::Favourites: _list.setModel(&_favs); _list.setEmptyText(L10N("No favourites")); break;
     case TabKind::Discovered: _list.setModel(&_discover); _list.setEmptyText(nullptr); break;   // row 0 action row -> never empty
     case TabKind::Settings:   _list.setEmptyText(nullptr); break;   // rendered by contactsSettings()
     default:                  _list.setModel(&_models[(int)s.contactKind - 1]);          // kinds are 1-based
@@ -116,23 +117,23 @@ void ContactsApplet::rebuildTabs() {
   _slotCount = 0;
   int favCount = _pickMode ? _favs.count() : (_svc ? _svc->countFavourites() : 0);
   if (favCount > 0) {
-    _tabs.addTab("Favorites", (uint16_t)Icon::Star);
+    _tabs.addTab(L10N("Favorites"), (uint16_t)Icon::Star);
     _slots[_slotCount++] = {TabKind::Favourites, ContactKind::Chat};
   }
   if (_pickMode) {
-    _tabs.addTab("Contacts", tabIcon(ContactKind::Chat));
+    _tabs.addTab(L10N("Contacts"), tabIcon(ContactKind::Chat));
     _slots[_slotCount++] = {TabKind::Kind, ContactKind::Chat};
   } else {
     static const ContactKind KINDS[4] = {
       ContactKind::Chat, ContactKind::Repeater, ContactKind::Room, ContactKind::Sensor };
-    static const char* KIND_LABELS[4] = { "Contacts", "Repeaters", "Rooms", "Sensors" };
+    static const char* KIND_LABELS[4] = { L10N_MARK("Contacts"), L10N_MARK("Repeaters"), L10N_MARK("Rooms"), L10N_MARK("Sensors") };
     for (int i = 0; i < 4; i++) {
-      _tabs.addTab(KIND_LABELS[i], tabIcon(KINDS[i]));
+      _tabs.addTab(translate(KIND_LABELS[i]), tabIcon(KINDS[i]));
       _slots[_slotCount++] = {TabKind::Kind, KINDS[i]};
     }
-    _tabs.addTab("Discover", (uint16_t)Icon::Search);   // seen-but-not-added nodes
+    _tabs.addTab(L10N("Discover"), (uint16_t)Icon::Search);   // seen-but-not-added nodes
     _slots[_slotCount++] = {TabKind::Discovered, ContactKind::Chat};
-    _tabs.addTab("Settings", (uint16_t)Icon::Settings);
+    _tabs.addTab(L10N("Settings"), (uint16_t)Icon::Settings);
     _slots[_slotCount++] = {TabKind::Settings, ContactKind::Chat};
   }
 
@@ -249,7 +250,7 @@ ContactsApplet& contactsApplet() {
   return s_contacts;
 }
 
-MISHMESH_REGISTER_APPLET_ICON(&contactsApplet(), Placement::AppMenu, "Contacts", 1,
+MISHMESH_REGISTER_APPLET_ICON(&contactsApplet(), Placement::AppMenu, L10N_MARK("Contacts"), 1,
                               (uint16_t)Icon::Users);
 
 }  // namespace mishmesh

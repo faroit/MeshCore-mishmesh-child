@@ -2,6 +2,8 @@
 #include <mishmesh/core/ClockService.h>
 #include <mishmesh/core/WorldClock.h>
 #include <mishmesh/core/TimeFormat.h>
+#include <mishmesh/core/UiPrefs.h>
+#include <mishmesh/core/RemoteCommands.h>
 #include <mishmesh/core/AppletStorage.h>
 #include <mishmesh/core/AppletHost.h>
 #include <mishmesh/applets/ClockApplet.h>
@@ -49,6 +51,63 @@ int cityIndex(const char* name) {
 }
 
 }  // namespace
+
+class DisplayLocaleTest : public ::testing::Test {
+protected:
+  FakeStorage storage;
+
+  void SetUp() override {
+    storage.kv["kbdl"] = {'E', 'N'};
+    storage.kv["qa_l"] = {'C', 'l', 'o', 'c', 'k'};
+    uiPrefs().begin(&storage);
+  }
+
+  void TearDown() override { uiPrefs().resetForTest(); }
+};
+
+TEST_F(DisplayLocaleTest, RestoresDisplayLanguageWithoutChangingOtherPreferences) {
+  EXPECT_EQ(DisplayLanguage::English, uiPrefs().displayLanguage());
+  EXPECT_STREQ("Calling", L10N("Calling"));
+  ASSERT_TRUE(uiPrefs().setDisplayLanguage(DisplayLanguage::Portuguese));
+  uiPrefs().begin(&storage);
+  EXPECT_EQ(DisplayLanguage::Portuguese, uiPrefs().displayLanguage());
+  EXPECT_STREQ("Chamada", L10N("Calling"));
+  EXPECT_STREQ("Controlo parental", translate("Parent controls"));
+  EXPECT_STREQ("Clock", uiPrefs().quickActionLabel(UiPrefs::SLOT_LEFT));
+  EXPECT_EQ((std::vector<uint8_t>{'E', 'N'}), storage.kv["kbdl"]);
+
+  storage.kv["uilang"] = {255};
+  uiPrefs().begin(&storage);
+  EXPECT_EQ(DisplayLanguage::English, uiPrefs().displayLanguage());
+}
+
+TEST_F(DisplayLocaleTest, FormatsWeekdaysForUiAndKeepsRemoteVocabulary) {
+  ASSERT_TRUE(uiPrefs().setDisplayLanguage(DisplayLanguage::German));
+  char days[32];
+  const uint8_t mondayAndWednesday = (1u << 1) | (1u << 3);
+  formatAlarmDays(days, sizeof(days), mondayAndWednesday, true);
+  EXPECT_STREQ("Mo,Mi", days);
+  formatAlarmDays(days, sizeof(days), mondayAndWednesday);
+  EXPECT_STREQ("Mon,Wed", days);
+  EXPECT_STREQ("!gps on|off", remote::commands[remote::Gps].usage);
+}
+
+TEST_F(DisplayLocaleTest, CriticalPromptsFitThe128PixelOled) {
+  FakeDisplayDriver display(128, 64);
+  Canvas canvas(&display);
+  for (auto language : {DisplayLanguage::English, DisplayLanguage::German,
+                        DisplayLanguage::French, DisplayLanguage::Spanish,
+                        DisplayLanguage::Portuguese}) {
+    SCOPED_TRACE(languageName(language));
+    ASSERT_TRUE(uiPrefs().setDisplayLanguage(language));
+    EXPECT_LE(canvas.textWidth(fontCaption(), L10N("OK Accept / Back Dismiss")), 124);
+    EXPECT_LE(canvas.textWidth(fontCaption(), L10N("↑/↓ scroll  OK start  Back")), 124);
+    EXPECT_LE(canvas.textWidth(fontBody(), L10N("Press = I'm here")), 120);
+    EXPECT_LE(canvas.textWidth(fontBody(), L10N("Set 6-digit parent PIN")), 124);
+    EXPECT_LE(canvas.textWidth(fontCaption(), L10N("Right: Admin")) +
+              canvas.textWidth(fontCaption(), L10N("OK: Remove")), 116);
+  }
+}
 
 // ---- stopwatch --------------------------------------------------------------
 
@@ -546,11 +605,13 @@ struct ClockAppletFixture : ::testing::Test {
   ClockApplet app;
   FakeApp svc;
   AppletContext ctx;
+  FakeStorage storage;
   void SetUp() override {
     clockService().resetForTest();
     ctx.app = &svc;
     app.onStart(ctx);
   }
+  void TearDown() override { clockService().resetForTest(); }
   void render() { Canvas c(&d, 1000); app.onRender(c); }
 };
 }
@@ -560,7 +621,7 @@ struct ClockAppletFixture : ::testing::Test {
 // it reads that canvas as roomy. It has to drop to the dense tier rather than run
 // off both edges.
 TEST(ClockApplet, RunningStopwatchHintFitsAPortraitPanel) {
-  const char* hint = "Sel stop / up lap / hold reset";
+  const char* hint = "Sel stop / ↑ lap / hold reset";
   FakeDisplayDriver portrait(122, 250);
   Canvas pc(&portrait, 1000);
   ASSERT_GT(pc.textWidth(fontBody(), hint), pc.width());       // the bug, still true
@@ -696,6 +757,37 @@ TEST_F(ClockAppletFixture, AlarmEditorSavesAndEnables) {
   EXPECT_TRUE(clockService().alarmEnabled());
   EXPECT_EQ(8, clockService().alarmHour());
   EXPECT_EQ(59, clockService().alarmMinute());
+}
+
+TEST_F(ClockAppletFixture, WeekdayTogglesPersistImmediatelyAndKeepOneDay) {
+  auto& clock = clockService();
+  clock.begin(&storage);
+  constexpr uint8_t sunday = 1u;
+  constexpr uint8_t monday = 1u << 1;
+  ASSERT_TRUE(clock.setAlarm(8, 15, false, 0, 0, monday | sunday));
+  for (int i = 0; i < 3; ++i) app.onInput(InputEvent::NavRight);
+  app.onInput(InputEvent::NavDown);
+  app.onInput(InputEvent::NavDown);
+  app.onInput(InputEvent::Select); // open Days, starting on Monday
+  app.onInput(InputEvent::Select); // turn Monday off
+
+  ClockService restored;
+  restored.begin(&storage);
+  EXPECT_EQ(sunday, clock.alarmDays());
+  EXPECT_EQ(sunday, restored.alarmDays());
+  EXPECT_EQ(8, restored.alarmHour());
+  EXPECT_EQ(15, restored.alarmMinute());
+  EXPECT_FALSE(restored.alarmEnabled());
+
+  app.onInput(InputEvent::NavUp); // wrap directly to Sunday
+  app.onInput(InputEvent::Select);
+  EXPECT_EQ(sunday, clock.alarmDays()); // the last day stays selected
+
+  app.onInput(InputEvent::NavDown);
+  app.onInput(InputEvent::Select); // turn Monday back on
+  app.onInput(InputEvent::Back);
+  restored.begin(&storage);
+  EXPECT_EQ(monday | sunday, restored.alarmDays());
 }
 
 TEST_F(ClockAppletFixture, AlarmEditorUsesAmPmIn12hMode) {

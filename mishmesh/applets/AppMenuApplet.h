@@ -1,5 +1,6 @@
 #pragma once
 
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/core/Applet.h>
 #include <mishmesh/core/AppletRegistry.h>
 #include <mishmesh/widgets/IconGrid.h>
@@ -15,6 +16,7 @@ class AppMenuApplet : public Applet, public ListModel {
   IconGrid _grid;
   AppletHost* _host;
   AppServices* _app = nullptr;
+  bool _gpsEnabled = false;
   // unread badge: pointer to messages service, set in onStart
   struct MessagesService* _ctx_messages = nullptr;
 public:
@@ -26,7 +28,7 @@ public:
   bool onInput(InputEvent ev) override;
 
   int count() const override { return _count; }
-  const char* label(int i) const override { return _entries[i]->label; }
+  const char* label(int i) const override { return translate(_entries[i]->label); }
   uint16_t icon(int i) const override { return _entries[i]->icon; }
   const char* value(int i) const override;
 };

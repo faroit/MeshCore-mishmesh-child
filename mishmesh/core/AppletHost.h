@@ -60,6 +60,8 @@ public:
   void setRoot(Applet* root);
   void push(Applet* a);
   void pop();
+  // Reveal an existing applet without activating screens discarded on the way.
+  bool popTo(Applet* a);
   // Pop every drill-in back to the root (home). No-op when already at root.
   void popToRoot();
   // Swap the foreground applet for another without changing stack depth: the current
@@ -135,6 +137,7 @@ public:
   int sleepPaintsForTest() const { return _sleep_paints; }
 
 private:
+  void popAbove(int target);
   void renderIfDue(uint32_t now_ms);
   // Compose and flush the configured sleep face, arming the next repaint from
   // the delay it returns. Also spends the hourly ghost-clearing full refresh.

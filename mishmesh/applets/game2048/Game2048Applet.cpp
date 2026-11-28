@@ -1,3 +1,4 @@
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/applets/game2048/Game2048Applet.h>
 #include <mishmesh/core/AppletRegistry.h>
 #include <mishmesh/core/Canvas.h>
@@ -35,7 +36,7 @@ bool Game2048Applet::onInput(InputEvent ev) {
     return true;                         // modal: swallow everything while open
   }
   if (ev == InputEvent::Select) {        // center click -> restart (with confirm)
-    _confirm.configure("Restart?");
+    _confirm.configure(L10N("Restart?"));
     _confirming = true;
     return true;
   }

@@ -8,7 +8,6 @@ void SettingsDetailApplet::onStart(AppletContext& ctx) {
   _app = ctx.app;
   if (_panel) {
     _panel->begin(ctx);
-    _bar.setTitle(_panel->title());
   }
 }
 
@@ -21,6 +20,7 @@ void SettingsDetailApplet::onForeground() {
 }
 
 int SettingsDetailApplet::onRender(Canvas& c) {
+  if (_panel) _bar.setTitle(_panel->title());
   int bw = 0, bh = 0; _bar.measure(bw, bh);
   bh = barHeight(c, bh);
   _bar.setBattery(_app ? _app->batteryMillivolts() : 0);

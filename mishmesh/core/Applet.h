@@ -10,10 +10,17 @@ class MessageAccessPolicy;
 namespace mishmesh {
 
 class Canvas;
+class LocationSharing;
 class AppletHost;
 struct ContactsService;   // mishmesh/core/ContactsService.h
 namespace sound { class SoundEngine; }
 class AirtimeHistory;     // mishmesh/core/AirtimeHistory.h
+
+struct GpsDetails {
+  int32_t altitudeMm = INT32_MIN;
+  int32_t speedMilliKnots = -1;
+  int32_t courseMilliDegrees = -1;
+};
 
 // Snapshot of device health for the System stats screen. Plain integers so the
 // framework stays free of companion/platform types. 0 (or nullptr) means
@@ -94,6 +101,8 @@ struct AppServices {
   virtual bool sendAdvert(bool flood) { (void)flood; return false; }
   // Whether self-adverts include this node's location. Persisted by the adapter.
   // Defaults keep the framework companion-agnostic (off, not settable).
+  virtual LocationSharing* locationSharing() { return nullptr; }
+  virtual const char* liveShareRecipientName(const uint8_t*) const { return nullptr; }
   virtual bool shareLocationInAdvert() const { return false; }
   virtual void setShareLocationInAdvert(bool) {}
   // Path-hash size this node stamps on floods it originates: 0/1/2 = 1/2/3 bytes
@@ -141,6 +150,9 @@ struct AppServices {
   // so a stale last fix never shows. Satellites: 0 = none/unknown.
   virtual bool gpsHasFix() const { return false; }
   virtual int  gpsSatellites() const { return 0; }
+  // Live GPS fix in degrees * 1e6. The adapter checks power and fix validity.
+  virtual bool currentGpsPosition(int32_t&, int32_t&) const { return false; }
+  virtual GpsDetails currentGpsDetails() const { return {}; }
   // Screen auto-off timeout, as an index into the mishmesh SCREEN_SLEEP options
   // (mishmesh/core/ScreenSleep.h). Default index 1 = 30s. The adapter persists
   // it to NodePrefs and applies it live to the AppletHost.

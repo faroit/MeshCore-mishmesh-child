@@ -1,3 +1,4 @@
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/core/TelemetryDecode.h>
 #include <helpers/sensors/LPPDataHelpers.h>
 #include <stdio.h>
@@ -33,27 +34,27 @@ void decodeTelemetry(const uint8_t* lpp, uint8_t len, TelemetryView& out) {
 
 const char* telemTypeName(uint8_t t) {
   switch (t) {
-    case LPP_VOLTAGE:             return "Voltage";
-    case LPP_TEMPERATURE:         return "Temp";
-    case LPP_RELATIVE_HUMIDITY:   return "Humidity";
-    case LPP_BAROMETRIC_PRESSURE: return "Pressure";
-    case LPP_CURRENT:             return "Current";
-    case LPP_POWER:               return "Power";
-    case LPP_ALTITUDE:            return "Altitude";
+    case LPP_VOLTAGE:             return L10N("Voltage");
+    case LPP_TEMPERATURE:         return L10N("Temp");
+    case LPP_RELATIVE_HUMIDITY:   return L10N("Humidity");
+    case LPP_BAROMETRIC_PRESSURE: return L10N("Pressure");
+    case LPP_CURRENT:             return L10N("Current");
+    case LPP_POWER:               return L10N("Power");
+    case LPP_ALTITUDE:            return L10N("Altitude");
     case LPP_GPS:                 return "GPS";
-    default:                      return "Field";
+    default:                      return L10N("Field");
   }
 }
 
 void formatField(const TelemetryField& f, char* buf, int bufSize) {
   switch (f.type) {
-    case LPP_VOLTAGE:             snprintf(buf, bufSize, "%.2fV", f.value); break;
-    case LPP_TEMPERATURE:         snprintf(buf, bufSize, "%.1fC", f.value); break;
+    case LPP_VOLTAGE:             snprintf(buf, bufSize, L10N("%.2fV"), f.value); break;
+    case LPP_TEMPERATURE:         snprintf(buf, bufSize, L10N("%.1fC"), f.value); break;
     case LPP_RELATIVE_HUMIDITY:   snprintf(buf, bufSize, "%.0f%%", f.value); break;
-    case LPP_BAROMETRIC_PRESSURE: snprintf(buf, bufSize, "%.0fhPa", f.value); break;
-    case LPP_CURRENT:             snprintf(buf, bufSize, "%.3fA", f.value); break;
-    case LPP_POWER:               snprintf(buf, bufSize, "%.0fW", f.value); break;
-    case LPP_ALTITUDE:            snprintf(buf, bufSize, "%.0fm", f.value); break;
+    case LPP_BAROMETRIC_PRESSURE: snprintf(buf, bufSize, L10N("%.0fhPa"), f.value); break;
+    case LPP_CURRENT:             snprintf(buf, bufSize, L10N("%.3fA"), f.value); break;
+    case LPP_POWER:               snprintf(buf, bufSize, L10N("%.0fW"), f.value); break;
+    case LPP_ALTITUDE:            snprintf(buf, bufSize, L10N("%.0fm"), f.value); break;
     case LPP_GPS:                 snprintf(buf, bufSize, "%.4f,%.4f", f.value, f.value2); break;
     default:                      snprintf(buf, bufSize, "%.2f", f.value); break;
   }

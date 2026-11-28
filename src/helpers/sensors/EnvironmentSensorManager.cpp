@@ -185,6 +185,11 @@ public:
   long getLatitude() override { return _lat; }
   long getLongitude() override { return _lng; }
   long getAltitude() override { return _alt; }
+  bool getRecentAltitude(long& altitude, uint32_t) override {
+    if (!_fix) return false;
+    altitude = _alt;
+    return true;
+  }
   long satellitesCount() override { return _sats; }
   bool isValid() override { return _fix; }
   long getTimestamp() override { return _epoch; }

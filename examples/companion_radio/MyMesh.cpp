@@ -3186,6 +3186,29 @@ bool MyMesh::sendSelfAdvert(bool flood) {
   sendFloodScoped(default_scope, pkt, 0);
   return true;
 }
+void MyMesh::sendTimedAdvert(bool withPosition, double latitude, double longitude) {
+  mesh::Packet* pkt = withPosition
+      ? createSelfAdvert(_prefs.node_name, latitude, longitude)
+      : createSelfAdvert(_prefs.node_name);
+  if (pkt) sendZeroHop(pkt);
+}
+
+bool MyMesh::sendLiveLocation(const uint8_t* key, const char* text, const uint8_t* scopeKey) {
+  ContactInfo* recipient = lookupContactByPubKey(key, PUB_KEY_SIZE);
+  if (!recipient || recipient->type != ADV_TYPE_CHAT || !isContactAllowed(*recipient)) return false;
+  // Background fixes use the chat's region. A phone session's temporary scope
+  // can change independently. Do not register automatic DM retransmissions.
+  const TransportKey previousScope = send_scope;
+  const bool previousUnscoped = send_unscoped;
+  send_unscoped = false;
+  memset(send_scope.key, 0, sizeof(send_scope.key));
+  if (scopeKey) memcpy(send_scope.key, scopeKey, sizeof(send_scope.key));
+  uint32_t ack, timeout;
+  const int result = sendMessage(*recipient, getRTCClock()->getCurrentTimeUnique(), 0, text, ack, timeout);
+  send_scope = previousScope;
+  send_unscoped = previousUnscoped;
+  return result != MSG_SEND_FAILED;
+}
 // [/mishmesh]
 
 // To check if there is pending work

@@ -30,6 +30,7 @@
 #include <mishmesh/core/MessagesService.h>
 #include <mishmesh/core/AppletStorage.h>
 #include <mishmesh/core/UiPrefs.h>
+#include <mishmesh/core/LocationSharing.h>
 #include <mishmesh/core/RetryEngine.h>
 #include <mishmesh/core/UnreadReminder.h>
 #include <mishmesh/core/ScreenSleep.h>
@@ -137,6 +138,8 @@ class UITask : public AbstractUITask, public mishmesh::AppServices, public mishm
     uint8_t load(const char* key, uint8_t* dst, uint8_t cap) override;
     bool    save(const char* key, const uint8_t* src, uint8_t len) override;
   } _theStorage;
+  mishmesh::LocationSharing _locationSharing;
+  void tickLocationSharing(uint32_t now);
 
   // Auto-retry of undelivered direct messages. The engine decides what/when;
   // this glue performs the radio re-transmit (via MyMesh) and the failed-flag.
@@ -255,11 +258,15 @@ public:
     if (_node_prefs) { _node_prefs->ble_enabled = on ? 1 : 0; the_mesh.savePrefs(); }
   }
   bool sendAdvert(bool flood) override { return the_mesh.sendSelfAdvert(flood); }
+  mishmesh::LocationSharing* locationSharing() override { return &_locationSharing; }
+  const char* liveShareRecipientName(const uint8_t* key) const override;
   bool shareLocationInAdvert() const override {
     NodePrefs* p = the_mesh.getNodePrefs();
     return p && p->advert_loc_policy == ADVERT_LOC_SHARE;
   }
   void setShareLocationInAdvert(bool on) override {
+    const auto& access = the_mesh.messageAccess();
+    if (access.restricted() && !access.unlocked(millis())) return;
     NodePrefs* p = the_mesh.getNodePrefs();
     if (!p) return;
     p->advert_loc_policy = on ? ADVERT_LOC_SHARE : ADVERT_LOC_NONE;
@@ -433,7 +440,7 @@ public:
     uint8_t s = _node_prefs ? _node_prefs->screen_brightness : 0;
     return s == 0 ? 2 : (uint8_t)((s - 1) < 3 ? (s - 1) : 2);   // 0 = unset -> High
   }
-  void setScreenBrightnessIndex(uint8_t idx) override;
+  void setScreenBrightnessIndex(uint8_t idx) override { applyScreenBrightness(idx); }
   void previewScreenBrightnessIndex(uint8_t idx) override;
   bool setNodeName(const char* name) override {
     if (!mishmesh::isValidNodeName(name)) return false;
@@ -455,12 +462,14 @@ public:
   }
   bool gpsControlAllowed() const override { return !the_mesh.messageAccess().restricted(); }
   void setGpsEnabled(bool on) override {
-    if (gpsControlAllowed()) applyGpsEnabled(on);
+    if (gpsControlAllowed() || the_mesh.messageAccess().unlocked(millis())) applyGpsEnabled(on);
   }
   bool gpsHasFix() const override {
     LocationProvider* lp = _sensors ? _sensors->getLocationProvider() : nullptr;
     return lp && gpsEnabled() && lp->isValid();
   }
+  bool currentGpsPosition(int32_t& lat, int32_t& lon) const override;
+  mishmesh::GpsDetails currentGpsDetails() const override;
   int gpsSatellites() const override {
     LocationProvider* lp = _sensors ? _sensors->getLocationProvider() : nullptr;
     return (lp && gpsEnabled()) ? (int)lp->satellitesCount() : 0;
@@ -542,6 +551,7 @@ public:
 private:
   void applySystemVolume(uint8_t level);
   bool applySoundVolume(uint8_t level);
+  bool applyScreenBrightness(uint8_t idx);
   bool applyGpsEnabled(bool on);
   void replyToParent(const ContactInfo& from, const char* text);
   bool applyTzOffsetMinutes(int16_t m) {

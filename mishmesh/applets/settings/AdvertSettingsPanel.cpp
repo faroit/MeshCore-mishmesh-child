@@ -1,3 +1,4 @@
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/applets/settings/AdvertSettingsPanel.h>
 #include <mishmesh/applets/KeypadApplet.h>
 #include <mishmesh/core/AppletHost.h>
@@ -10,6 +11,7 @@ namespace mishmesh {
 void AdvertSettingsPanel::begin(AppletContext& ctx) {
   _app = ctx.app;
   _host = ctx.host;
+  _confirmShare = false;
   _model.bind(_app);
   _list.setRowHeight(14);
   _list.setModel(&_model);
@@ -18,6 +20,7 @@ void AdvertSettingsPanel::begin(AppletContext& ctx) {
 
 int AdvertSettingsPanel::renderBody(Canvas& c, int x, int y, int w, int h) {
   _list.draw(c, x, y, w, h);
+  if (_confirmShare) _confirm.draw(c, 0, 0, c.width(), c.height());
   return _list.needsAnimation() ? ListMenu::TICK_MS : 1000;
 }
 
@@ -30,6 +33,13 @@ void AdvertSettingsPanel::onNameDone(void* ctx, const char* text) {
 }
 
 bool AdvertSettingsPanel::onInput(InputEvent ev) {
+  if (_confirmShare) {
+    _confirm.onInput(ev == InputEvent::Cancel ? InputEvent::Back : ev);
+    const auto result = _confirm.result();
+    if (result == ConfirmResult::Confirmed) _app->setShareLocationInAdvert(true);
+    if (result != ConfirmResult::None) _confirmShare = false;
+    return true;
+  }
   if (_list.onInput(ev)) return true;
   if (ev == InputEvent::Select && _app) {
     int i = _list.selected();
@@ -37,10 +47,13 @@ bool AdvertSettingsPanel::onInput(InputEvent ev) {
       const char* cur = _app->nodeName();
       strncpy(_nameBuf, cur ? cur : "", sizeof(_nameBuf) - 1);   // seed with current name
       _nameBuf[sizeof(_nameBuf) - 1] = 0;
-      keypadApplet().configure(_nameBuf, sizeof(_nameBuf) - 1, "Device name",
+      keypadApplet().configure(_nameBuf, sizeof(_nameBuf) - 1, L10N("Device name"),
                                &AdvertSettingsPanel::onNameDone, this);
       if (_host) _host->push(&keypadApplet());
-    } else {   // SharePosition
+    } else if (!_app->shareLocationInAdvert() && _app->gpsSupported() && !_app->gpsEnabled()) {
+      _confirm.configure(L10N("GPS is off. Share publicly when on?"), 0);
+      _confirmShare = true;
+    } else {
       _app->setShareLocationInAdvert(!_app->shareLocationInAdvert());
     }
     return true;

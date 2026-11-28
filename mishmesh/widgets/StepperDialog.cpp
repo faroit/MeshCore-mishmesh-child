@@ -24,7 +24,12 @@ void StepperDialog::draw(Canvas& c, int x, int y, int w, int h) {
   Canvas box = drawModalChrome(view, 0, pad + 2 + 3 * view.lineHeight(fontBody()) + pad);
   int bw = box.width(), bh = box.height();
 
-  box.drawTextEllipsized(fontBody(), pad, pad + 2, bw - 2 * pad, _title, DisplayDriver::LIGHT);
+  int titleX = pad;
+  if (_icon) {
+    box.drawGlyph(iconFont(), pad, pad, _icon, DisplayDriver::LIGHT);
+    titleX += box.fontHeight(iconFont()) + 2;
+  }
+  box.drawTextEllipsized(fontBody(), titleX, pad + 2, bw - titleX - pad, _title, DisplayDriver::LIGHT);
 
   char label[16];
   if (_fmt) _fmt(_value, label, sizeof(label));

@@ -1,3 +1,4 @@
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/applets/settings/BatterySettingsPanel.h>
 #include <mishmesh/core/Canvas.h>
 #include <stdio.h>
@@ -9,25 +10,25 @@ namespace mishmesh {
 static AppServices* g_calApp = nullptr;
 static void calStepLabel(int pct, char* out, uint16_t cap) {
   uint16_t mv = g_calApp ? g_calApp->batteryMillivoltsLive() : 0;
-  snprintf(out, cap, "%d%%  %u.%02uV", pct,
+  snprintf(out, cap, L10N("%d%%  %u.%02uV"), pct,
            (unsigned)(mv / 1000), (unsigned)((mv % 1000) / 10));
 }
 
 static void modeStepLabel(int idx, char* out, uint16_t cap) {
-  const char* n = idx == 1 ? "Percent" : idx == 2 ? "Voltage" : "Gauge";
+  const char* n = idx == 1 ? L10N("Percent") : idx == 2 ? L10N("Voltage") : L10N("Gauge");
   snprintf(out, cap, "%s", n);
 }
 
 const char* BatterySettingsPanel::Model::label(int i) const {
-  return i == Display ? "Display" : i == Calibration ? "Calibration" : "";
+  return i == Display ? L10N("Display") : i == Calibration ? L10N("Calibration") : "";
 }
 
 const char* BatterySettingsPanel::Model::value(int i) const {
   if (i == Display) {
     switch (uiPrefs().battMode()) {
-      case UiPrefs::BattMode::Percent: return "Percent";
-      case UiPrefs::BattMode::Voltage: return "Voltage";
-      default:                         return "Gauge";
+      case UiPrefs::BattMode::Percent: return L10N("Percent");
+      case UiPrefs::BattMode::Voltage: return L10N("Voltage");
+      default:                         return L10N("Gauge");
     }
   }
   if (i == Calibration && app) {
@@ -83,11 +84,11 @@ bool BatterySettingsPanel::onInput(InputEvent ev) {
   if (ev == InputEvent::Select) {
     int i = _list.selected();
     if (i == Model::Display) {
-      _stepper.configure("Display", (int)uiPrefs().battMode(), 0, 2, modeStepLabel);
+      _stepper.configure(L10N("Display"), (int)uiPrefs().battMode(), 0, 2, modeStepLabel);
       _editing = Editing::Display;
     } else if (i == Model::Calibration && _app) {
       _calRestore = _app->batteryCalPercent();
-      _stepper.configure("Calibration", _calRestore, 50, 150, calStepLabel);
+      _stepper.configure(L10N("Calibration"), _calRestore, 50, 150, calStepLabel);
       _editing = Editing::Cal;
     }
     return true;

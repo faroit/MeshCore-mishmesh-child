@@ -1,3 +1,4 @@
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/applets/settings/ContactsSettingsPanel.h>
 #include <mishmesh/core/AppletHost.h>
 #include <mishmesh/core/Canvas.h>
@@ -6,15 +7,15 @@
 namespace mishmesh {
 
 static void maxHopsLabel(int raw, char* out, uint16_t cap) {
-  if (raw <= 0)       snprintf(out, cap, "No limit");
-  else if (raw == 1)  snprintf(out, cap, "Direct");
-  else if (raw == 2)  snprintf(out, cap, "1 hop");
-  else                snprintf(out, cap, "%d hops", raw - 1);
+  if (raw <= 0)       snprintf(out, cap, L10N("No limit"));
+  else if (raw == 1)  snprintf(out, cap, L10N("Direct"));
+  else if (raw == 2)  snprintf(out, cap, L10N("1 hop"));
+  else                snprintf(out, cap, L10N("%d hops"), raw - 1);
 }
 
 static const char* SETTINGS_LABELS[ContactsSettingsModel::ROW_COUNT] = {
-  "Auto-add all", "Auto-add Users", "Auto-add Repeaters", "Auto-add Rooms", "Auto-add Sensors",
-  "Overwrite oldest", "Notify when full", "Max hops", "Remove non-users", "Remove non-favourites", "Remove all contacts",
+  L10N_MARK("Auto-add all"), L10N_MARK("Auto-add Users"), L10N_MARK("Auto-add Repeaters"), L10N_MARK("Auto-add Rooms"), L10N_MARK("Auto-add Sensors"),
+  L10N_MARK("Overwrite oldest"), L10N_MARK("Notify when full"), L10N_MARK("Max hops"), L10N_MARK("Remove non-users"), L10N_MARK("Remove non-favourites"), L10N_MARK("Remove all contacts"),
 };
 
 bool ContactsSettingsModel::addAll() const {
@@ -42,7 +43,7 @@ int ContactsSettingsModel::count() const {
 }
 const char* ContactsSettingsModel::label(int i) const {
   Row r = rowAt(i);
-  return (r >= 0 && r < ROW_COUNT) ? SETTINGS_LABELS[r] : "";
+  return (r >= 0 && r < ROW_COUNT) ? translate(SETTINGS_LABELS[r]) : "";
 }
 bool ContactsSettingsModel::isToggle(int i) const {
   Row r = rowAt(i);
@@ -113,7 +114,7 @@ bool ContactsSettingsPanel::onInput(InputEvent ev) {
           else if (_pendingAction == ContactsSettingsModel::RemoveNonFavourites)  removed = _svc->removeNonFavourites();
           else if (_pendingAction == ContactsSettingsModel::RemoveAll)            removed = _svc->removeAll();
           if (removed >= 0 && _host) {
-            char buf[20]; snprintf(buf, sizeof(buf), "Removed %d", removed);
+            char buf[20]; snprintf(buf, sizeof(buf), L10N("Removed %d"), removed);
             _host->postToast(buf);
           }
         }
@@ -142,13 +143,13 @@ bool ContactsSettingsPanel::onInput(InputEvent ev) {
       }
       _svc->setAutoAdd(cfg);
     } else if (r == ContactsSettingsModel::MaxHops && _svc) {
-      _hops.configure("Max hops", _svc->getAutoAdd().maxHops, 0, 64, maxHopsLabel);
+      _hops.configure(L10N("Max hops"), _svc->getAutoAdd().maxHops, 0, 64, maxHopsLabel);
       _editingHops = true;
     } else {
       _pendingAction = r;
-      const char* msg = "Remove non-user contacts?";
-      if (r == ContactsSettingsModel::RemoveAll) msg = "Remove ALL contacts?";
-      else if (r == ContactsSettingsModel::RemoveNonFavourites) msg = "Remove all non-favourites?";
+      const char* msg = L10N("Remove non-user contacts?");
+      if (r == ContactsSettingsModel::RemoveAll) msg = L10N("Remove ALL contacts?");
+      else if (r == ContactsSettingsModel::RemoveNonFavourites) msg = L10N("Remove all non-favourites?");
       _confirm.configure(msg);
       _confirming = true;
     }

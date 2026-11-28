@@ -10,12 +10,14 @@ namespace mesh { class RNG; }
 class MessageAccessPolicy {
 public:
   static constexpr int MAX_ALLOWED = 32;
+  static constexpr uint8_t FORMAT_VERSION = 3;
   struct Record {
     uint8_t magic[4];
     uint8_t enabled, count, reserved[2];
     uint8_t salt[16], pinHash[32];
     uint8_t keys[MAX_ALLOWED][32];
-    uint32_t remoteTimestamp;
+    uint32_t remoteTimestamps[MAX_ALLOWED];
+    uint32_t adminMask;
     uint8_t checksum[32];
   };
   class Storage {
@@ -55,6 +57,7 @@ private:
   mesh::RNG* _rng = nullptr;
   bool _configured = false, _fault = false, _unlocked = false;
   uint32_t _unlockUntil = 0, _attemptAt = 0, _revision = 0;
-  RemoteResult checkRemoteCommand(const uint8_t* key, uint32_t timestamp) const;
+  int indexOf(const uint8_t* key) const;
+  RemoteResult checkRemoteCommand(int index, uint32_t timestamp) const;
   bool commit(Record& next, bool notify = true);
 };

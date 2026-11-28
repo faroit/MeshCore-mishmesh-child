@@ -681,14 +681,19 @@ int DataStore::loadAccessPolicy(MessageAccessPolicy::Record& out) {
   File f = openRead(_fs, "/access");
   if (!f) return -1;
   using Record = MessageAccessPolicy::Record;
-  constexpr size_t legacyPrefix = offsetof(Record, remoteTimestamp);
+  constexpr size_t v1Prefix = offsetof(Record, remoteTimestamps);
+  constexpr size_t v2Prefix = v1Prefix + sizeof(uint32_t);
+  const size_t size = f.size();
   bool ok = false;
-  if (f.size() == sizeof(out)) {
-    ok = f.read(reinterpret_cast<uint8_t*>(&out), sizeof(out)) == sizeof(out) && out.magic[3] == 2;
-  } else if (f.size() == legacyPrefix + sizeof(out.checksum)) {
-    out.remoteTimestamp = 0;
-    ok = f.read(reinterpret_cast<uint8_t*>(&out), legacyPrefix) == legacyPrefix &&
-         f.read(out.checksum, sizeof(out.checksum)) == sizeof(out.checksum) && out.magic[3] == 1;
+  if (size == sizeof(out)) {
+    ok = f.read(reinterpret_cast<uint8_t*>(&out), sizeof(out)) == sizeof(out) &&
+         out.magic[3] == MessageAccessPolicy::FORMAT_VERSION;
+  } else if (size == v1Prefix + sizeof(out.checksum) || size == v2Prefix + sizeof(out.checksum)) {
+    const size_t prefix = size - sizeof(out.checksum);
+    out = {};
+    ok = f.read(reinterpret_cast<uint8_t*>(&out), prefix) == prefix &&
+         f.read(out.checksum, sizeof(out.checksum)) == sizeof(out.checksum) &&
+         out.magic[3] == (prefix == v1Prefix ? 1 : 2);
   }
   f.close();
   return ok ? 1 : -1;

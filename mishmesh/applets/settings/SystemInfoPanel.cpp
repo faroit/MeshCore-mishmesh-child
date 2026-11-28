@@ -1,3 +1,4 @@
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/applets/settings/SystemInfoPanel.h>
 #include <mishmesh/core/Canvas.h>
 #include <stdio.h>
@@ -9,8 +10,8 @@ static const int ACTION_ROW_H = 12;
 static const int ACTIONS_H    = 2 * ACTION_ROW_H;   // exactly two rows
 
 static const char* const RESET_LABELS[2] = {
-  "Factory Reset (keep identity)",
-  "Factory Reset (full wipe)",
+  L10N_MARK("Factory Reset (keep identity)"),
+  L10N_MARK("Factory Reset (full wipe)"),
 };
 
 // "142.3K", or "--" when zero (unknown).
@@ -24,24 +25,24 @@ int formatSystemStats(const SystemStats& s, char out[][SYSSTATS_LINE_LEN], int m
   int n = 0;
   char v[12];
 #define SS_EMIT(...) do { if (n < maxLines) snprintf(out[n++], SYSSTATS_LINE_LEN, __VA_ARGS__); } while (0)
-  fmtBytes(v, sizeof(v), s.heapFreeBytes);    SS_EMIT("Heap free: %s", v);
-  fmtBytes(v, sizeof(v), s.heapMinFreeBytes); SS_EMIT("Heap min: %s", v);
-  if (s.heapTotalBytes) { fmtBytes(v, sizeof(v), s.heapTotalBytes); SS_EMIT("Heap total: %s", v); }
-  SS_EMIT("Contacts: %u/%u", (unsigned)s.contactsUsed, (unsigned)s.contactsMax);
+  fmtBytes(v, sizeof(v), s.heapFreeBytes);    SS_EMIT(L10N("Heap free: %s"), v);
+  fmtBytes(v, sizeof(v), s.heapMinFreeBytes); SS_EMIT(L10N("Heap min: %s"), v);
+  if (s.heapTotalBytes) { fmtBytes(v, sizeof(v), s.heapTotalBytes); SS_EMIT(L10N("Heap total: %s"), v); }
+  SS_EMIT(L10N("Contacts: %u/%u"), (unsigned)s.contactsUsed, (unsigned)s.contactsMax);
   if (s.storageTotalKb)
-    SS_EMIT("Storage: %u/%uK", (unsigned)s.storageUsedKb, (unsigned)s.storageTotalKb);
+    SS_EMIT(L10N("Storage: %u/%uK"), (unsigned)s.storageUsedKb, (unsigned)s.storageTotalKb);
   else
-    SS_EMIT("Storage: --");
+    SS_EMIT(L10N("Storage: --"));
   if (s.batteryMv == 0)
-    SS_EMIT("Battery: --");
+    SS_EMIT(L10N("Battery: --"));
   else
-    SS_EMIT("Battery: %u.%02uV", (unsigned)(s.batteryMv / 1000),
+    SS_EMIT(L10N("Battery: %u.%02uV"), (unsigned)(s.batteryMv / 1000),
             (unsigned)((s.batteryMv % 1000) / 10));
   if (s.mcuTempC10 != INT16_MIN) {
     int t = s.mcuTempC10;
     const char* sign = t < 0 ? "-" : "";
     if (t < 0) t = -t;
-    SS_EMIT("MCU temp: %s%d.%dC", sign, t / 10, t % 10);
+    SS_EMIT(L10N("MCU temp: %s%d.%dC"), sign, t / 10, t % 10);
   }
   uint32_t mins = s.uptimeSecs / 60;
   SS_EMIT("Uptime: %uh %02um", (unsigned)(mins / 60), (unsigned)(mins % 60));
@@ -57,7 +58,7 @@ void SystemInfoPanel::rebuild(uint32_t now, bool keepScroll) {
   _stats.clear(keepScroll);
   SystemStats s;
   if (!(_app && _app->systemStats(s))) {
-    _stats.addLine("Stats unavailable");
+    _stats.addLine(L10N("Stats unavailable"));
     return;
   }
   // Self identity up top: the full 32-byte public key so it can be read off / shared
@@ -68,7 +69,7 @@ void SystemInfoPanel::rebuild(uint32_t now, bool keepScroll) {
   key[0] = 0;
   _app->selfPublicKeyHex(key, sizeof(key), 32);
   if (key[0]) {
-    _stats.addLine("Public key:");
+    _stats.addLine(L10N("Public key:"));
     for (int i = 0; key[i]; i += 16) _stats.addf("%.16s", key + i);
   }
   char lines[SYSSTATS_MAX_LINES][SYSSTATS_LINE_LEN];
@@ -112,8 +113,8 @@ void SystemInfoPanel::openConfirm(int row) {
   // Kept short: the confirm box holds ~2 body lines, so long copy overflows behind
   // the buttons. The menu row already names which reset this is.
   _confirm.configure(row == 0
-    ? "Erase data, keep identity. Can't undo."
-    : "Erase all incl. identity. Can't undo.",
+    ? L10N("Erase data, keep identity. Can't undo.")
+    : L10N("Erase all incl. identity. Can't undo."),
     /*defaultSel=*/0);   // open on Cancel: irreversible wipe, don't confirm on a stray Select
   _confirming = true;
 }

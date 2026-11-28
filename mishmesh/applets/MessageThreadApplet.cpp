@@ -1,6 +1,8 @@
 // mishmesh/applets/MessageThreadApplet.cpp
+#include <mishmesh/locale/Locale.h>
 #include "MessageThreadApplet.h"
 #include "MessagePathApplet.h"
+#include "NavigationApplet.h"
 #include "QuestionApplet.h"
 #include "ChatNotifyApplet.h"
 #include "ChannelShareApplet.h"
@@ -78,16 +80,16 @@ static int wrapText(Canvas& c, int x, int y, int maxW, const char* text,
 // Builds the metadata string shown below an outbound bubble.
 void MessageThreadApplet::statusLabel(const MessageView& m, char* buf, int cap) {
   if (m.isChannel) {
-    if (m.heardCount) snprintf(buf, cap, "Heard %u", (unsigned)m.heardCount);
-    else              snprintf(buf, cap, "Sent");
+    if (m.heardCount) snprintf(buf, cap, L10N("Heard %u"), (unsigned)m.heardCount);
+    else              snprintf(buf, cap, L10N("Sent"));
   } else if (m.status == ST_DELIVERED) {
-    snprintf(buf, cap, "Delivered %.1fs", m.tripTimeMs / 1000.0);
+    snprintf(buf, cap, L10N("Delivered %.1fs"), m.tripTimeMs / 1000.0);
   } else if (m.status == ST_FAILED) {
-    snprintf(buf, cap, "Failed");
+    snprintf(buf, cap, L10N("Failed"));
   } else if (m.retryAttempt > 0) {
-    snprintf(buf, cap, "Retrying %u", (unsigned)m.retryAttempt);
+    snprintf(buf, cap, L10N("Retrying %u"), (unsigned)m.retryAttempt);
   } else {
-    snprintf(buf, cap, "Sent");
+    snprintf(buf, cap, L10N("Sent"));
   }
 }
 
@@ -105,8 +107,9 @@ void MessageThreadApplet::onStart(AppletContext& ctx) {
   _animReady = false;   // snap (no slide-in) on the opening frame
   _pinBottom = true;    // first render scrolls to the newest message
   _pinFocusTop = false;
-  if (_newestUnreadOnOpen) {
-    _newestUnreadOnOpen = false;
+  const auto openFocus = _openFocus;
+  _openFocus = OpenFocus::Configured;
+  if (openFocus == OpenFocus::NewestUnread) {
     if (_svc && unreadCount() > 0) {
       for (int i = n - 1; i >= 0; --i) {
         MessageView message;
@@ -118,7 +121,8 @@ void MessageThreadApplet::onStart(AppletContext& ctx) {
         }
       }
     }
-  } else if (_svc && n > 0 && _svc->getMessagesConfig().openAtUnread) {
+  } else if (openFocus == OpenFocus::Configured && _svc && n > 0 &&
+             _svc->getMessagesConfig().openAtUnread) {
     int first = firstUnreadIndex(n);
     if (first >= 0) { _focus = first; _pinBottom = false; _pinFocusTop = true; }
   }
@@ -144,13 +148,13 @@ void MessageThreadApplet::onStart(AppletContext& ctx) {
   _qrOpen = false;
   _barRow = _composeOnOpen ? 0 : -1;   // open focused on the Write button when requested
   _composeOnOpen = false;              // one-shot
-  _questionOnOpen = _barRow == -1;
+  _questionOnOpen = _barRow == -1 && openFocus != OpenFocus::Latest;
 
   // Header tab bar: [0] conversation (label tracks _titleBuf), [1] Settings.
   snprintf(_titleBuf, sizeof(_titleBuf), "%s", resolveTitle());
   _tabs.clear();
   _tabs.addTab(_titleBuf, (uint16_t)(_key.type == 1 ? Icon::Users : Icon::User));
-  _tabs.addTab("Settings", (uint16_t)Icon::Settings);
+  _tabs.addTab(L10N("Settings"), (uint16_t)Icon::Settings);
   _tabs.setSelected(0);
   _chatMenu.setTarget(_key);
   _chatMenu.reset();
@@ -360,10 +364,10 @@ void MessageThreadApplet::drawActionBar(Canvas& bar) {
   const int MX = 2, MY = 1, GAP = 2;             // outer margin + inter-button gap
   int bw = bar.width() - 2 * MX;
   int bh = (BTN_H - 2 * MY - GAP) / 2;
-  _btn.set("Write a message", (uint16_t)Icon::Feather);
+  _btn.set(L10N("Write a message"), (uint16_t)Icon::Feather);
   _btn.setFocused(_barRow == 0);
   _btn.draw(bar, MX, MY, bw, bh);
-  _btn.set("Quick replies", (uint16_t)Icon::Zap);
+  _btn.set(L10N("Quick replies"), (uint16_t)Icon::Zap);
   _btn.setFocused(_barRow == 1);
   _btn.draw(bar, MX, MY + bh + GAP, bw, bh);
 }
@@ -435,7 +439,7 @@ int MessageThreadApplet::onRender(Canvas& c) {
     int barTop = body.height() - BTN_H; if (barTop < 0) barTop = 0;
     int hintY = (barTop - body.fontHeight(fontBody())) / 2; if (hintY < 0) hintY = 0;
     body.drawText(fontBody(), body.width() / 2, hintY,
-                  "No messages", DisplayDriver::LIGHT, TextAlign::Center);
+                  L10N("No messages"), DisplayDriver::LIGHT, TextAlign::Center);
     Canvas barC = body.region(0, barTop, body.width(), BTN_H);
     drawActionBar(barC);
     // Quick replies open from the empty-thread action bar, so the modal must
@@ -563,6 +567,19 @@ bool MessageThreadApplet::onInput(InputEvent ev) {
     if (_menu.onInput(ev)) return true;
     if (ev == InputEvent::Select) {
       switch (_msgMenu.actionAt(_menu.selected())) {
+        case MsgMenuModel::Navigate: {
+          _menuOpen = false;
+          MessageView message;
+          NavigationTarget target;
+          if (_host && _svc && _svc->getMessage(_key, _focus, message) &&
+              navigationTargetFromMessage(_key, message, target)) {
+            auto& navigator = navigationApplet();
+            const bool alreadyOpen = _host->popTo(&navigator);
+            navigator.setTarget(_key, _titleBuf, target);
+            if (!alreadyOpen) _host->push(&navigator);
+          }
+          break;
+        }
         case MsgMenuModel::Delete:
           if (_svc) _svc->deleteMessage(_key, _focus);
           _menuOpen = false;
@@ -589,7 +606,7 @@ bool MessageThreadApplet::onInput(InputEvent ev) {
           if (_svc && _svc->getMessage(_key, _focus, m) && m.text) {
             snprintf(body, sizeof(body), "%s", m.text);
             bool ok = body[0] && _svc->sendText(_key, body);
-            if (_host) _host->postToast(ok ? "Resending" : "Resend failed");
+            if (_host) _host->postToast(ok ? L10N("Resending") : L10N("Resend failed"));
           }
           break;
         }
@@ -711,8 +728,10 @@ bool MessageThreadApplet::onConversationInput(InputEvent ev) {
   }
   if (ev == InputEvent::Select && n > 0) {
     if (openQuestion(_focus)) return true;
-    MessageView m; bool hasPath = false, repeats = false, canResend = false;
+    MessageView m; bool hasPath = false, repeats = false, canResend = false, canNavigate = false;
     if (_svc && _svc->getMessage(_key, _focus, m)) {
+      NavigationTarget target;
+      canNavigate = _app && _app->gpsSupported() && navigationTargetFromMessage(_key, m, target);
       hasPath = (m.kind == KIND_INBOUND) || (m.kind == KIND_OUT_CHAN);
       repeats = (m.kind == KIND_OUT_CHAN);
       // Offer a manual resend where auto-retry can't help: a DM that ran out of
@@ -723,6 +742,7 @@ bool MessageThreadApplet::onConversationInput(InputEvent ev) {
     _msgMenu.hasPath = hasPath;
     _msgMenu.repeats = repeats;
     _msgMenu.canResend = canResend;
+    _msgMenu.canNavigate = canNavigate;
     _menu.setModel(&_msgMenu); _menu.setRowHeight(14); _menu.resetSelection();
     _menuOpen = true;
     return true;
@@ -734,7 +754,7 @@ void MessageThreadApplet::openQuickReplies() {
   _qrModel = QuickReplyModel{};
   _menu.setModel(&_qrModel);
   _menu.setRowHeight(14);
-  _menu.setEmptyText("No quick replies\nAdd in Settings");
+  _menu.setEmptyText(L10N("No quick replies\nAdd in Settings"));
   _menu.resetSelection();
   _qrOpen = true;
 }
@@ -743,7 +763,7 @@ void MessageThreadApplet::startCompose(const char* seed) {
   if (seed && seed[0]) { strncpy(_composeBuf, seed, KeypadApplet::KP_MAX);
                          _composeBuf[KeypadApplet::KP_MAX] = 0; }
   else _composeBuf[0] = 0;
-  keypadApplet().configure(_composeBuf, KeypadApplet::KP_MAX, "Message",
+  keypadApplet().configure(_composeBuf, KeypadApplet::KP_MAX, L10N("Message"),
                            &MessageThreadApplet::onComposeDone, this);
   if (_host) _host->push(&keypadApplet());
 }
@@ -752,7 +772,7 @@ void MessageThreadApplet::onComposeDone(void* ctx, const char* text) {
   auto* self = static_cast<MessageThreadApplet*>(ctx);
   if (!text || !text[0] || !self->_svc) return;          // empty -> send nothing
   if (!self->_svc->sendText(self->_key, text)) {
-    if (self->_host) self->_host->postToast("Send failed");
+    if (self->_host) self->_host->postToast(L10N("Send failed"));
   }
 }
 
@@ -766,7 +786,7 @@ void MessageThreadApplet::refreshRegion() {
 void MessageThreadApplet::openRegionEditor() {
   _regionBuf[0] = 0;
   if (_svc) _svc->region(_key, _regionBuf, sizeof(_regionBuf));   // seed with current
-  keypadApplet().configure(_regionBuf, sizeof(_regionBuf) - 1, "Region",
+  keypadApplet().configure(_regionBuf, sizeof(_regionBuf) - 1, L10N("Region"),
                            &MessageThreadApplet::onRegionDone, this);
   if (_host) _host->push(&keypadApplet());
 }

@@ -1,17 +1,18 @@
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/widgets/PingDialog.h>
 #include <mishmesh/widgets/Modal.h>
 #include <mishmesh/core/Canvas.h>
 
 namespace mishmesh {
 
-void PingDialog::setWaiting() { _text.clear(); _text.addLine("Pinging..."); }
-void PingDialog::setTimeout() { _text.clear(); _text.addLine("No response"); }
+void PingDialog::setWaiting() { _text.clear(); _text.addLine(L10N("Pinging...")); }
+void PingDialog::setTimeout() { _text.clear(); _text.addLine(L10N("No response")); }
 
 void PingDialog::setReplied(uint32_t rttMs, float snrUs, float snrThem) {
   _text.clear();
-  _text.addf("Round trip: %u ms", rttMs);
-  _text.addf("SNR us: %.1f dB", (double)snrUs);
-  _text.addf("SNR them: %.1f dB", (double)snrThem);
+  _text.addf(L10N("Round trip: %u ms"), rttMs);
+  _text.addf(L10N("SNR us: %.1f dB"), (double)snrUs);
+  _text.addf(L10N("SNR them: %.1f dB"), (double)snrThem);
 }
 
 void PingDialog::draw(Canvas& c, int x, int y, int w, int h) {

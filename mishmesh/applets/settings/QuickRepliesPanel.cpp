@@ -1,3 +1,4 @@
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/applets/settings/QuickRepliesPanel.h>
 #include <mishmesh/applets/KeypadApplet.h>
 #include <mishmesh/core/AppletHost.h>
@@ -33,7 +34,7 @@ int QuickRepliesPanel::renderBody(Canvas& c, int x, int y, int w, int h) {
     const int HINT_H = 11;
     _list.draw(c, x, y, w, h - HINT_H);
     c.fillRect(x, y + h - HINT_H, w, HINT_H, DisplayDriver::DARK);
-    c.drawText(fontCaption(), x + w / 2, y + h - HINT_H + 2, "Moving: Up/Dn, OK drops",
+    c.drawText(fontCaption(), x + w / 2, y + h - HINT_H + 2, L10N("Moving: ↑/↓, OK drops"),
                DisplayDriver::LIGHT, TextAlign::Center);
     return _list.needsAnimation() ? ListMenu::TICK_MS : 200;
   }
@@ -99,14 +100,14 @@ bool QuickRepliesPanel::onInput(InputEvent ev) {
         _editIdx = _itemIdx;
         strncpy(_editBuf, quickReplyStore().text(_itemIdx), QuickReplyStore::MAX_LEN);
         _editBuf[QuickReplyStore::MAX_LEN] = 0;
-        keypadApplet().configure(_editBuf, QuickReplyStore::MAX_LEN, "Reply", &onEditDone, this);
+        keypadApplet().configure(_editBuf, QuickReplyStore::MAX_LEN, L10N("Reply"), &onEditDone, this);
         if (_host) _host->push(&keypadApplet());
       } else if (a == 1) {                // Move
         _list.setSelected(_itemIdx);
         _moveOrig = _itemIdx;
         _moving = true;
       } else {                            // Delete
-        _confirm.configure("Delete this reply?");
+        _confirm.configure(L10N("Delete this reply?"));
         _confirming = true;
       }
       return true;
@@ -122,11 +123,11 @@ bool QuickRepliesPanel::onInput(InputEvent ev) {
     if (_model.isAddRow(i)) {             // Add reply...
       _editIdx = -1;
       _editBuf[0] = 0;
-      keypadApplet().configure(_editBuf, QuickReplyStore::MAX_LEN, "Reply", &onEditDone, this);
+      keypadApplet().configure(_editBuf, QuickReplyStore::MAX_LEN, L10N("Reply"), &onEditDone, this);
       if (_host) _host->push(&keypadApplet());
     } else {                              // open action menu for this reply
       _itemIdx = i;
-      static const char* const ACTION_LABELS[] = {"Edit", "Move", "Delete"};
+      static const char* const ACTION_LABELS[] = {L10N_MARK("Edit"), L10N_MARK("Move"), L10N_MARK("Delete")};
       _actionModel.set(ACTION_LABELS, 3);
       _actions.setModel(&_actionModel);
       _actions.setRowHeight(14);

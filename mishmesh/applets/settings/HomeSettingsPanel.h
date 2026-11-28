@@ -1,5 +1,6 @@
 #pragma once
 
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/core/SettingsPanel.h>
 #include <mishmesh/core/UiPrefs.h>
 #include <mishmesh/core/AppletRegistry.h>
@@ -16,13 +17,13 @@ class QuickActionPickerPanel : public SettingsPanel, public ListModel {
 public:
   void setSlot(int slot) { _slot = slot; }   // call before begin/push
 
-  const char* title() const override { return _slot == UiPrefs::SLOT_LEFT ? "Left shortcut" : "Right shortcut"; }
+  const char* title() const override { return _slot == UiPrefs::SLOT_LEFT ? L10N("Left shortcut") : L10N("Right shortcut"); }
   void begin(AppletContext& ctx) override;
   int  renderBody(Canvas& c, int x, int y, int w, int h) override;
   bool onInput(InputEvent ev) override;
 
   int count() const override { return _count; }
-  const char* label(int i) const override { return _entries[i]->label; }
+  const char* label(int i) const override { return translate(_entries[i]->label); }
   uint16_t icon(int i) const override { return _entries[i]->icon; }
   bool isRadio(int) const override { return true; }
   bool radioOn(int i) const override;
@@ -41,7 +42,7 @@ QuickActionPickerPanel& quickActionPicker();
 // to the Display panel - they are about the panel, not this screen.
 class HomeSettingsPanel : public SettingsPanel {
 public:
-  const char* title() const override { return "Home"; }
+  const char* title() const override { return L10N("Home"); }
   void begin(AppletContext& ctx) override;
   int  renderBody(Canvas& c, int x, int y, int w, int h) override;
   bool onInput(InputEvent ev) override;

@@ -23,6 +23,9 @@ public:
     virtual long getAltitude() = 0;
     virtual long satellitesCount() = 0;
     virtual bool isValid() = 0;
+    virtual bool hasRecentFix(uint32_t) { return isValid(); }
+    virtual bool getRecentAltitude(long&, uint32_t) { return false; }  // millimetres
+    virtual bool getRecentMotion(long&, long&, uint32_t) { return false; }  // milliknots, millidegrees (-1 if unknown)
     virtual long getTimestamp() = 0;
     virtual void sendSentence(const char * sentence);
     virtual bool waitFor(const char* prefix, uint32_t timeout_ms) { return false; }

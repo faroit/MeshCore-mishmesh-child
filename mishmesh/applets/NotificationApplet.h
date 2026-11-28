@@ -1,6 +1,7 @@
 // mishmesh/applets/NotificationApplet.h
 #pragma once
 #include <mishmesh/core/Applet.h>
+#include <mishmesh/applets/NavigationApplet.h>
 #include <mishmesh/core/MessagesService.h>
 #include <mishmesh/widgets/ScrollText.h>
 
@@ -10,7 +11,7 @@ namespace mishmesh {
 // (isOverlay: the host keeps rendering what's beneath) - raised by
 // the notification router when a
 // message lands while the device is idle - asleep, or sitting on the home screen.
-// Back clears it and Select opens the chat or question. Short ordinary previews
+// Back clears it and Select opens the chat, question, or navigation. Short previews
 // auto-dismiss after a few seconds. A reused singleton (see notificationApplet()); the subject
 // message is copied in via raise() so the banner survives later store mutations.
 class NotificationApplet : public Applet {
@@ -36,12 +37,17 @@ public:
   const char* previewForTest() const { return _preview; }
 
 private:
+  bool offersNavigation() const { return _hasLocation && _app && _app->gpsSupported(); }
+
   AppletHost*      _host = nullptr;
+  AppServices*     _app = nullptr;
   MessagesService* _svc  = nullptr;
   ConvoKey         _key{};
   bool             _open = false;
   bool             _question = false;
   uint32_t         _questionTime = 0;
+  bool             _hasLocation = false;
+  NavigationTarget _location{};
   bool             _isChannel = false;
   uint32_t         _raisedAt = 0;        // 0 => stamp on next render (auto-dismiss base)
   char             _name[34] = {0};      // contact (DM) or channel (group) name

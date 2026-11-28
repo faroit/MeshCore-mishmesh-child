@@ -1,3 +1,4 @@
+#include <mishmesh/locale/Locale.h>
 #include "CallBellApplet.h"
 #include <mishmesh/core/CallBell.h>
 #include <mishmesh/core/AppletHost.h>
@@ -14,7 +15,7 @@ bool CallBellApplet::enqueue(const ConvoKey& key, uint32_t time, const char* nam
     if (_calls[i].key.equals(key) && _calls[i].time == time) return true;
   if (_count == 4) return false;
   Call& c = _calls[_count++]; c.key = key; c.time = time;
-  copyStr(c.name, sizeof(c.name), name && *name ? name : "Parent");
+  copyStr(c.name, sizeof(c.name), name && *name ? name : L10N("Parent"));
   return true;
 }
 void CallBellApplet::onStart(AppletContext& ctx) {
@@ -67,7 +68,7 @@ int CallBellApplet::onRender(Canvas& c) {
   const int center = c.width() / 2;
   const int width = c.width() - 6;
   const int divider = c.fontHeight(fontBody()) + 4;
-  c.drawText(fontBody(), 3, 2, "Calling", ink);
+  c.drawText(fontBody(), 3, 2, L10N("Calling"), ink);
   c.fillRect(3, divider, width, 1, ink);
 
   const int footer = c.height() - c.fontHeight(fontBody()) - 3;
@@ -85,7 +86,8 @@ int CallBellApplet::onRender(Canvas& c) {
   } else {
     _title.draw(c, font, 3, nameY, width, nameHeight, name, ink, now);
   }
-  c.drawTextEllipsized(fontBody(), center, footer, width, "Press = I'm here",
+  // TRANSLATORS: OLED max 120 px (Body).
+  c.drawTextEllipsized(fontBody(), center, footer, width, L10N("Press = I'm here"),
                        ink, TextAlign::Center);
   return 250;
 }
@@ -94,7 +96,7 @@ bool CallBellApplet::onInput(InputEvent ev) {
   if (!available()) { advance(); return true; }
   // Freeze the target from the call, never from the most recent incoming DM.
   if (!_svc->sendText(_calls[0].key, "\xF0\x9F\x91\x8B here")) {
-    if (_host) _host->postToast("Send failed - press again");
+    if (_host) _host->postToast(L10N("Send failed - press again"));
     return true;
   }
   advance();

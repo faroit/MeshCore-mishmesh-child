@@ -202,13 +202,24 @@ void AppletHost::push(Applet* a) {
 }
 
 void AppletHost::pop() {
-  if (_depth <= 1) return;   // keep the root
-  Applet* top = _stack[_depth - 1];
-  top->onBackground();
-  top->onStop();
-  _stack[--_depth] = nullptr;
-  Applet* revealed = foreground();
-  if (revealed != nullptr) revealed->onForeground();
+  if (_depth > 1) popAbove(_depth - 2);
+}
+
+bool AppletHost::popTo(Applet* a) {
+  int target = _depth - 1;
+  while (target >= 0 && _stack[target] != a) --target;
+  if (target < 0) return false;
+  if (target < _depth - 1) popAbove(target);
+  return true;
+}
+
+void AppletHost::popAbove(int target) {
+  foreground()->onBackground();
+  while (_depth - 1 > target) {
+    foreground()->onStop();
+    _stack[--_depth] = nullptr;
+  }
+  foreground()->onForeground();
   applyInputContext();
   _dirty = true;
 }

@@ -72,15 +72,23 @@ bool ScrollableTextPreview::draw(Canvas& c, int x, int y, int w, int h, const ch
   return overflows;
 }
 
+void ScrollText::setLines(const char* const* lines, int count) {
+  clear();
+  if (lines && count > 0 && count <= MAX_BORROWED_LINES) {
+    _borrowed = lines;
+    _count = count;
+  }
+}
+
 void ScrollText::addLine(const char* s) {
-  if (_count >= MAX_LINES) return;
+  if (_borrowed || _count >= MAX_LINES) return;
   strncpy(_lines[_count], s ? s : "", LINE_LEN - 1);
   _lines[_count][LINE_LEN - 1] = 0;
   _count++;
 }
 
 void ScrollText::addf(const char* fmt, ...) {
-  if (_count >= MAX_LINES) return;
+  if (_borrowed || _count >= MAX_LINES) return;
   va_list ap; va_start(ap, fmt);
   vsnprintf(_lines[_count], LINE_LEN, fmt, ap);
   va_end(ap);
@@ -111,11 +119,11 @@ void ScrollText::draw(Canvas& c, int x, int y, int w, int h) {
   // In wrap mode reserve the scrollbar gutter unconditionally so the wrap width
   // (and thus the measured heights) don't change when the bar appears/disappears.
   int cwWrap = w - 4;
-  int lineHt[MAX_LINES];
+  int lineHt[MAX_BORROWED_LINES];
   int contentH = bodyTop;
   for (int i = 0; i < _count; i++) {
     if (_wrap) {
-      int mh = view.measureTextWrapped(font, cwWrap, _lines[i]);
+      int mh = view.measureTextWrapped(font, cwWrap, line(i));
       lineHt[i] = mh > 0 ? mh : lh;   // keep blank lines one row tall
     } else {
       lineHt[i] = lh;
@@ -142,8 +150,8 @@ void ScrollText::draw(Canvas& c, int x, int y, int w, int h) {
   int ly = bodyTop - _scrollPx;
   for (int i = 0; i < _count; i++) {
     if (ly + lineHt[i] > 0 && ly < h) {
-      if (_wrap) view.drawTextWrapped(font, 0, ly, cw, _lines[i], DisplayDriver::LIGHT);
-      else       view.drawTextEllipsized(font, 0, ly, cw, _lines[i], DisplayDriver::LIGHT);
+      if (_wrap) view.drawTextWrapped(font, 0, ly, cw, line(i), DisplayDriver::LIGHT);
+      else       view.drawTextEllipsized(font, 0, ly, cw, line(i), DisplayDriver::LIGHT);
     }
     ly += lineHt[i];
   }

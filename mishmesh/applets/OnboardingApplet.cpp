@@ -1,3 +1,4 @@
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/applets/OnboardingApplet.h>
 #include <mishmesh/applets/onboarding_logo.h>
 #include <mishmesh/applets/KeypadApplet.h>
@@ -35,13 +36,13 @@ void OnboardingApplet::buildSteps(bool gps) {
 
 const char* OnboardingApplet::stepTitle() const {
   switch (cur()) {
-    case Welcome: return "Welcome";
-    case Name:    return "Device name";
-    case Region:  return "Radio region";
+    case Welcome: return L10N("Welcome");
+    case Name:    return L10N("Device name");
+    case Region:  return L10N("Radio region");
     case Gps:     return "GPS";
-    case Time:    return "Time";
-    case Done:    return "All set";
-    default:      return "Setup";
+    case Time:    return L10N("Time");
+    case Done:    return L10N("All set");
+    default:      return L10N("Setup");
   }
 }
 
@@ -88,7 +89,7 @@ void OnboardingApplet::activate(int row) {
   switch (cur()) {
     case Name:
       if (row == 0) {
-        keypadApplet().configure(_name, sizeof(_name) - 1, "Device name", &OnboardingApplet::onNameDone, this);
+        keypadApplet().configure(_name, sizeof(_name) - 1, L10N("Device name"), &OnboardingApplet::onNameDone, this);
         if (_host) _host->push(&keypadApplet());
       } else advance();
       break;
@@ -168,23 +169,23 @@ int OnboardingApplet::count() const {
 
 const char* OnboardingApplet::label(int i) const {
   switch (cur()) {
-    case Name:   return i == 0 ? "Name" : "Next";
-    case Region: return (i >= 0 && i < PRESET_COUNT) ? PRESETS[i].name : "";
-    case Gps:    return i == 0 ? "Enable GPS" : "Next";
+    case Name:   return i == 0 ? L10N("Name") : L10N("Next");
+    case Region: return (i >= 0 && i < PRESET_COUNT) ? translate(PRESETS[i].name) : "";
+    case Gps:    return i == 0 ? L10N("Enable GPS") : L10N("Next");
     case Time:
-      if (i == 0) return "Time zone";
-      if (i == 1) return "Auto-sync";
-      if (!_autoSync && i == 2) return "Set clock...";
-      return "Next";
+      if (i == 0) return L10N("Time zone");
+      if (i == 1) return L10N("Auto-sync");
+      if (!_autoSync && i == 2) return L10N("Set clock...");
+      return L10N("Next");
     default: return "";
   }
 }
 
 const char* OnboardingApplet::value(int i) const {
-  if (cur() == Name && i == 0) return _name[0] ? _name : "(unset)";
+  if (cur() == Name && i == 0) return _name[0] ? _name : L10N("(unset)");
   if (cur() == Time && i == 0) {
-    if (_tzCity >= 0 && _tzCity < worldCityCount()) return worldCity(_tzCity).name;
-    return "(set)";
+    if (_tzCity >= 0 && _tzCity < worldCityCount()) return translate(worldCity(_tzCity).name);
+    return L10N("(set)");
   }
   return nullptr;
 }
@@ -237,17 +238,17 @@ void OnboardingApplet::drawWelcome(Canvas& c, int x, int y, int w, int h) {
 
   // hold the button back until the logos land, so the first frame matches the splash
   if (!_logoSettling)
-    drawCenterButton(c, x, y + h - (c.fontHeight(fontBody()) + 5), w, "Get started");
+    drawCenterButton(c, x, y + h - (c.fontHeight(fontBody()) + 5), w, L10N("Get started"));
 }
 
 void OnboardingApplet::drawDone(Canvas& c, int x, int y, int w, int h) {
-  c.drawTextEllipsized(fontSubtitle(), x + w / 2, y + 2, w - 6, "You're all set",
+  c.drawTextEllipsized(fontSubtitle(), x + w / 2, y + 2, w - 6, L10N("You're all set"),
                        DisplayDriver::LIGHT, TextAlign::Center);
   char line[40];
-  const char* region = (_region >= 0 && _region < PRESET_COUNT) ? PRESETS[_region].name : "?";
-  snprintf(line, sizeof(line), "%s / %s", _name[0] ? _name : "(unset)", region);
+  const char* region = (_region >= 0 && _region < PRESET_COUNT) ? translate(PRESETS[_region].name) : "?";
+  snprintf(line, sizeof(line), "%s / %s", _name[0] ? _name : L10N("(unset)"), region);
   c.drawTextEllipsized(fontBody(), x + w / 2, y + 20, w - 6, line, DisplayDriver::LIGHT, TextAlign::Center);
-  drawCenterButton(c, x, y + h - (c.fontHeight(fontBody()) + 5), w, "Finish");
+  drawCenterButton(c, x, y + h - (c.fontHeight(fontBody()) + 5), w, L10N("Finish"));
 }
 
 int OnboardingApplet::onRender(Canvas& c) {

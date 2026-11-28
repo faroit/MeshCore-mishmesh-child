@@ -1,5 +1,6 @@
 #pragma once
 
+#include <mishmesh/locale/Locale.h>
 #include <stdint.h>
 
 namespace mishmesh {
@@ -19,12 +20,12 @@ inline uint32_t wakeHomeMillis(int idx) {
 
 inline const char* wakeHomeLabel(int idx) {
   static const char* const L[WAKE_HOME_COUNT] =
-      { "Always", "1m", "2m", "5m", "Never" };
-  return (idx >= 0 && idx < WAKE_HOME_COUNT) ? L[idx] : "2m";
+      { L10N_MARK("Always"), "1m", "2m", "5m", L10N_MARK("Never") };
+  return (idx >= 0 && idx < WAKE_HOME_COUNT) ? translate(L[idx]) : "2m";
 }
 
 // NodePrefs stores index+1 so a zeroed/legacy prefs byte resolves to the 2m
-// default rather than to "Always". Encode on write, decode on read.
+// default rather than to L10N_MARK("Always"). Encode on write, decode on read.
 inline int wakeHomeStoredToIndex(uint8_t stored) {
   if (stored == 0) return 2;                       // unset/legacy -> 2m
   int idx = (int)stored - 1;

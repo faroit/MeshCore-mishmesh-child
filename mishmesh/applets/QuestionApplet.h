@@ -10,7 +10,9 @@ namespace mishmesh {
 class QuestionApplet : public Applet, public ListModel {
 public:
   QuestionApplet() : Applet("Question") {}
-  bool setQuestion(const ConvoKey& key, const MessageView& message, const char* from);
+  enum class Origin : uint8_t { Conversation, Notification };
+  bool setQuestion(const ConvoKey& key, const MessageView& message, const char* from,
+                   Origin origin = Origin::Conversation);
   void onStart(AppletContext& ctx) override;
   int onRender(Canvas& c) override;
   bool onInput(InputEvent ev) override;
@@ -25,7 +27,10 @@ private:
   Question _question;
   ConvoKey _key{};
   uint32_t _senderTime = 0, _fingerprint = 0, _replyTime = 0;
+  uint32_t _replyAcceptedAt = 0;
   uint8_t _replyStatus = ST_PENDING;
+  bool _returnPending = false;
+  Origin _origin = Origin::Conversation;
   int _answer = -1;
   char _from[40] = {}, _storageKey[32] = {};
   ListMenu _list;
@@ -33,6 +38,7 @@ private:
   Marquee _prompt, _answerText;
   bool stillAvailable();
   void saveAnswer();
+  void returnToConversation();
 };
 QuestionApplet& questionApplet();
 }

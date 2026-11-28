@@ -1,3 +1,4 @@
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/applets/KeypadApplet.h>
 #include <mishmesh/core/Anim.h>
 #include <mishmesh/core/AppletRegistry.h>
@@ -68,7 +69,7 @@ const char* KeypadApplet::cellLabel(int r, int c) const {
   if (_emojiPage) {
     if (r < 3) return _emojiCells[r * 4 + c];   // UTF-8 glyph (or "")
     if (c == 0) return "abc";
-    return (c == 3) ? "OK" : "";                // c1/c2 use icons
+    return (c == 3) ? L10N("OK") : "";                // c1/c2 use icons
   }
   if (r < 3 && c < 3) {
     int i = r * 3 + c;
@@ -87,8 +88,8 @@ const char* KeypadApplet::cellLabel(int r, int c) const {
     return up ? BASE_U[i] : BASE_L[i];
   }
   if (c == 3) {
-    if (r == 0) return "DEL";
-    if (r == 1) return _numericOnly ? "-" : "SPC";
+    if (r == 0) return L10N("DEL");
+    if (r == 1) return _numericOnly ? "-" : L10N("SPC");
     if (r == 2) {  // shift cell: mode toggle, or '.' in numeric mode
       if (_numericOnly) return ".";
       return _mode == Mode::Upper ? "AB"
@@ -102,11 +103,11 @@ const char* KeypadApplet::cellLabel(int r, int c) const {
     // letters -> sym -> emoji (when a catalog is registered) -> letters.
     if (_symPage) return emojiCatalogCount() > 0 ? "emo" : "abc";
     if (_mode == Mode::Num) return "0";
-    return "sym";
+    return L10N("sym");
   }
   if (c == 1) return "<";   // cursor left  (icon fallback; Task 5 adds glyph)
   if (c == 2) return ">";   // cursor right
-  return "OK";              // c == 3 confirm
+  return L10N("OK");              // c == 3 confirm
 }
 
 uint16_t KeypadApplet::cellIcon(int r, int c) const {
@@ -551,7 +552,7 @@ bool KeypadApplet::onInput(InputEvent ev) {
     case InputEvent::Back:                  // Back = exit, like every other screen;
     case InputEvent::BackLong:              // backspace lives on the DEL cell now
       commitPending();
-      if (isDirty()) { _confirm.configure("Discard changes?"); _confirming = true; return true; }
+      if (isDirty()) { _confirm.configure(L10N("Discard changes?")); _confirming = true; return true; }
       return false;                         // unchanged -> host pops (exit)
     default:
       return false;
@@ -567,7 +568,7 @@ void KeypadApplet::confirmAndExit() {
   const char* result = _src ? _src : _buf;
   if (_onConfirm) _onConfirm(_onConfirmCtx, result);
   if (_ctx && _ctx->host) {
-    if (!_onConfirm) _ctx->host->postToast(_len ? "Saved" : "(empty)");
+    if (!_onConfirm) _ctx->host->postToast(_len ? L10N("Saved") : L10N("(empty)"));
     _ctx->host->pop();
   }
 }
@@ -576,7 +577,7 @@ void KeypadApplet::onStop() {
   _buf = _own;
   _src = nullptr;
   _cap = KP_MAX;
-  _title = "Text";
+  _title = L10N("Text");
   _onConfirm = nullptr;
   _onConfirmCtx = nullptr;
   _confirming = false;

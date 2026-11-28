@@ -1,6 +1,7 @@
 /*
 Helper functions to unclutter main .ino file
  */
+#include <mishmesh/locale/Locale.h>
 #include "globals.h"
 #include "game.h"
 #include "draw.h"
@@ -287,7 +288,7 @@ void ExecuteMove(uint8_t direction) {
   if (!(direction & (INPUT_LEFT | INPUT_RIGHT | INPUT_UP | INPUT_DOWN))) {
     // This can't happen if event dispatched by controller
     EraseRect(98, 8, 29, 8);
-    Text::DrawString(U8"BOOM!", 98, 8);
+    Text::DrawString(U8 L10N("BOOM!"), 98, 8);
     return;
   }
   anim2048Begin(direction, board);   // [mishmesh] capture trajectories from the pre-move board

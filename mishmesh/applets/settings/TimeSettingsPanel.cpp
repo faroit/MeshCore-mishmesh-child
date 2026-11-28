@@ -1,3 +1,4 @@
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/applets/settings/TimeSettingsPanel.h>
 #include <mishmesh/applets/SetTimeApplet.h>
 #include <mishmesh/applets/SoundPickerApplet.h>
@@ -26,16 +27,16 @@ static void dateFmtStepLabel(int v, char* out, uint16_t cap) {
 }
 
 const char* TimeSettingsPanel::Model::label(int i) const {
-  static const char* LABELS[] = { "Time zone", "Time format", "Date format",
-                                  "Alarm sound", "Alarm volume",
-                                  "Timer sound", "Timer volume",
-                                  "Set automatically", "Set date & time" };
-  return (i >= 0 && i < 9) ? LABELS[i] : "";
+  static const char* LABELS[] = { L10N_MARK("Time zone"), L10N_MARK("Time format"), L10N_MARK("Date format"),
+                                  L10N_MARK("Alarm sound"), L10N_MARK("Alarm volume"),
+                                  L10N_MARK("Timer sound"), L10N_MARK("Timer volume"),
+                                  L10N_MARK("Set automatically"), L10N_MARK("Set date & time") };
+  return (i >= 0 && i < 9) ? translate(LABELS[i]) : "";
 }
 
 // 0 = follow the shared sound volume; 1..3 = fixed level (rings through Mute).
 static const char* ringVolumeName(uint8_t v) {
-  return v == 0 ? "System" : volumeLevelName(v);
+  return v == 0 ? L10N("System") : volumeLevelName(v);
 }
 
 const char* TimeSettingsPanel::Model::value(int i) const {
@@ -43,7 +44,7 @@ const char* TimeSettingsPanel::Model::value(int i) const {
   static char buf[24];
   if (i == TimeZone) {
     int ci = app->tzCityIndex();
-    if (ci >= 0 && ci < worldCityCount()) return worldCity(ci).name;
+    if (ci >= 0 && ci < worldCityCount()) return translate(worldCity(ci).name);
     formatOffset(buf, sizeof(buf), app->tzOffsetMinutes());
     return buf;
   }
@@ -116,12 +117,12 @@ bool TimeSettingsPanel::onInput(InputEvent ev) {
       } else {   // clock unset: use a day>12 sample so D/M vs M/D is unambiguous
         LocalTime s{}; s.year = 2026; s.month = 12; s.day = 31; s_dfSample = s;
       }
-      _stepper.configure("Date format", _app->dateFormat(), 0,
+      _stepper.configure(L10N("Date format"), _app->dateFormat(), 0,
                          (int)DateFormat::COUNT - 1, dateFmtStepLabel);
       _editingDateFmt = true;
     } else if (i == Model::AlarmSound || i == Model::TimerSound) {
       bool alarm = i == Model::AlarmSound;
-      soundPickerApplet().setClock(alarm, alarm ? "Alarm sound" : "Timer sound");
+      soundPickerApplet().setClock(alarm, alarm ? L10N("Alarm sound") : L10N("Timer sound"));
       if (_host) _host->push(&soundPickerApplet());
     } else if (i == Model::AlarmVolume || i == Model::TimerVolume) {
       // Cycle System -> Low -> Mid -> High in place, previewing the ring.

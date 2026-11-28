@@ -23,5 +23,6 @@ uint8_t cycleSoundVolume(AppServices* app, sound::SoundEngine* snd, AppletHost* 
 
 // "Mute" / "Low" / "Mid" / "High" for a 0..3 level.
 const char* volumeLevelName(uint8_t level);
+const char* brightnessLevelName(uint8_t level);
 
 }  // namespace mishmesh

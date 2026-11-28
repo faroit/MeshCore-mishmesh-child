@@ -1,3 +1,4 @@
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/applets/SetPathApplet.h>
 #include <mishmesh/applets/KeypadApplet.h>
 #include <mishmesh/applets/AppletChrome.h>
@@ -17,9 +18,9 @@ void SetPathApplet::onStart(AppletContext& ctx) {
 }
 
 const char* SetPathApplet::label(int i) const {
-  if (i == 0) return "Hash size";
-  if (i == 1) return "Path";
-  return "Save";
+  if (i == 0) return L10N("Hash size");
+  if (i == 1) return L10N("Path");
+  return L10N("Save");
 }
 const char* SetPathApplet::value(int i) const {
   if (i == 0) {
@@ -35,7 +36,7 @@ const char* SetPathApplet::value(int i) const {
 
 int SetPathApplet::onRender(Canvas& c) {
   int w = c.width();
-  int bh = drawTopBar(c, _bar, _title, _app, w);
+  int bh = drawTopBar(c, _bar, translate(_title), _app, w);
   _list.draw(c, 0, bh + 1, w, c.height() - bh - 1);
   if (_editingHash) { _stepper.draw(c, 0, 0, c.width(), c.height()); return 100; }
   return _list.needsAnimation() ? ListMenu::TICK_MS : 750;
@@ -62,10 +63,10 @@ bool SetPathApplet::onInput(InputEvent ev) {
   if (ev == InputEvent::Select) {
     int sel = _list.selected();
     if (sel == 0) {
-      _stepper.configure("Hash size", _hash ? *_hash : _hsMin, _hsMin, _hsMax, _hsLabel);
+      _stepper.configure(L10N("Hash size"), _hash ? *_hash : _hsMin, _hsMin, _hsMax, _hsLabel);
       _editingHash = true;
     } else if (sel == 1) {
-      keypadApplet().configure(_path, _pathCap - 1, "Path (hex)", nullptr, nullptr);
+      keypadApplet().configure(_path, _pathCap - 1, L10N("Path (hex)"), nullptr, nullptr);
       if (_host) _host->push(&keypadApplet());
     } else {   // Save
       if (_submit && _submit(_ctx)) { if (_host) _host->pop(); }

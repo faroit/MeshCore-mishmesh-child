@@ -66,9 +66,11 @@ void registerTwo() {
 
 TEST(AppMenu, ListsAppMenuRegistrationsSortedByOrder) {
   registerTwo();
-  AppMenuApplet menu;
+  FakeDisplayDriver d;
   AppletContext ctx;
-  menu.onStart(ctx);
+  AppletHost host(&d, ctx);
+  AppMenuApplet menu;
+  host.setRoot(&menu);
   ASSERT_EQ(2, menu.count());            // LaunchOnly excluded
   EXPECT_STREQ("Alpha", menu.label(0));  // order 10 before 20
   EXPECT_STREQ("Beta", menu.label(1));

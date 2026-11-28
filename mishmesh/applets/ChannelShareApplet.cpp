@@ -1,4 +1,5 @@
 // mishmesh/applets/ChannelShareApplet.cpp
+#include <mishmesh/locale/Locale.h>
 #include "ChannelShareApplet.h"
 #include <mishmesh/core/AppletHost.h>
 #include <mishmesh/core/StrUtil.h>
@@ -64,14 +65,14 @@ int ChannelShareApplet::onRender(Canvas& c) {
   const bool hasRight = rightX < w && rightY < h;
 
   if (!_keyHex[0]) {
-    c.drawText(fontBody(), side / 2, side / 2 - 4, "No key",
+    c.drawText(fontBody(), side / 2, side / 2 - 4, L10N("No key"),
                DisplayDriver::LIGHT, TextAlign::Center);
   } else if (_showKey) {
     c.drawTextWrapped(fontBody(), 1, 2, side - 2, _keyHex, DisplayDriver::LIGHT);
   } else if (_qr.valid()) {
     _qr.draw(c, 0, 0, side, side);
   } else {
-    c.drawText(fontBody(), side / 2, side / 2 - 4, "QR too big",
+    c.drawText(fontBody(), side / 2, side / 2 - 4, L10N("QR too big"),
                DisplayDriver::LIGHT, TextAlign::Center);
   }
 
@@ -81,7 +82,7 @@ int ChannelShareApplet::onRender(Canvas& c) {
     if (_name[0])
       ry = right.drawTextWrapped(fontBody(), 1, ry, right.width() - 2, _name,
                                  DisplayDriver::LIGHT) + 4;
-    const char* hint = _showKey ? "Center to show QR" : "Center to show key";
+    const char* hint = _showKey ? L10N("Center to show QR") : L10N("Center to show key");
     right.drawTextWrapped(fontCaption(), 1, ry, right.width() - 2, hint,
                           DisplayDriver::LIGHT);
   }

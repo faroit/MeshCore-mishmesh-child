@@ -1,5 +1,6 @@
 // mishmesh/core/MessagesService.h
 #pragma once
+#include <mishmesh/locale/Locale.h>
 #include <stdint.h>
 #include <mishmesh/core/MessageStore.h>   // ConvoKey
 
@@ -17,9 +18,9 @@ enum class WakeOverride : uint8_t { Default = 0, On = 1, Off = 2 };
 // Short label for the ChatMenu "Notifications" row value column.
 inline const char* notifyLevelShortLabel(NotifyLevel lvl) {
   switch (lvl) {
-    case NotifyLevel::Mute:         return "Mute";
-    case NotifyLevel::MentionsOnly: return "Mentions";
-    default:                        return "All";
+    case NotifyLevel::Mute:         return L10N("Mute");
+    case NotifyLevel::MentionsOnly: return L10N("Mentions");
+    default:                        return L10N("All");
   }
 }
 
@@ -59,6 +60,7 @@ struct MessageView {
   int8_t      snrx4;
   uint8_t     hops;
   const uint8_t* path; uint8_t pathLen; // MeshCore encoded path length
+  bool isRoom = false;   // inbound room post, even if the sender label is missing
 };
 struct RepeatView {
   uint8_t        hops;

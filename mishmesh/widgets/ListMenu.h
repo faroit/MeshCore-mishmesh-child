@@ -1,5 +1,6 @@
 #pragma once
 
+#include <mishmesh/locale/Locale.h>
 #include <stdint.h>
 #include <mishmesh/widgets/Widget.h>
 #include <mishmesh/widgets/Marquee.h>
@@ -38,7 +39,7 @@ struct StaticListModel : ListModel {
   void set(const char* const* labels, int n) { _labels = labels; _n = n; }
   int count() const override { return _n; }
   const char* label(int i) const override {
-    return (_labels && i >= 0 && i < _n) ? _labels[i] : "";
+    return (_labels && i >= 0 && i < _n) ? translate(_labels[i]) : "";
   }
 };
 

@@ -1,3 +1,4 @@
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/applets/ContactPermissionsApplet.h>
 #include <mishmesh/applets/AppletChrome.h>
 #include <mishmesh/core/AppletHost.h>
@@ -8,7 +9,7 @@
 namespace mishmesh {
 
 static const char* ROW_LABELS[ContactPermissionsApplet::ROW_COUNT] = {
-  "Allow telemetry", "Include location", "Include sensors",
+  L10N_MARK("Allow telemetry"), L10N_MARK("Include location"), L10N_MARK("Include sensors"),
 };
 
 ContactPermissionsApplet::ContactPermissionsApplet()
@@ -30,7 +31,7 @@ void ContactPermissionsApplet::setTarget(const uint8_t* pubKey, const char* name
 }
 
 const char* ContactPermissionsApplet::label(int i) const {
-  return (i >= 0 && i < ROW_COUNT) ? ROW_LABELS[i] : "";
+  return (i >= 0 && i < ROW_COUNT) ? translate(ROW_LABELS[i]) : "";
 }
 
 bool ContactPermissionsApplet::toggleState(int i) const {

@@ -40,7 +40,7 @@ python3 build_cyrillic.py Body.c
 python3 build_cyrillic.py Subtitle.c
 
 # --- Typographic punctuation (U+2013..U+2026: dashes, curly quotes, bullet,
-#     ellipsis) that phones send with smart punctuation on. Hand-drawn overrides
+#     ellipsis) and navigation arrows. Hand-drawn overrides
 #     in build_punct.py, same cell layout as the Cyrillic atlas. ---
 python3 build_punct.py Body.c
 python3 build_punct.py Subtitle.c

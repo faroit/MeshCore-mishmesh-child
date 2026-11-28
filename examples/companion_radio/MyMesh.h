@@ -146,6 +146,8 @@ public:
   // On-device advert trigger for the mishmesh UI. false = zero hop, true = flood
   // routed (default transport scope). Mirrors the CMD_SEND_SELF_ADVERT handler.
   bool sendSelfAdvert(bool flood);
+  void sendTimedAdvert(bool withPosition, double latitude, double longitude);
+  bool sendLiveLocation(const uint8_t* key, const char* text, const uint8_t* scopeKey);
   // [/mishmesh]
   void enterCLIRescue();
 

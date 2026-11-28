@@ -1,4 +1,5 @@
 // mishmesh/applets/RepeaterManageApplet.cpp
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/applets/RepeaterManageApplet.h>
 #include <mishmesh/applets/AppletChrome.h>
 #include <mishmesh/applets/CommandLineApplet.h>
@@ -43,9 +44,9 @@ void RepeaterManageApplet::onStart(AppletContext& ctx) {
   repeaterSettingsApplet().onStart(ctx);     // resets menu selection
 
   _tabs.clear();
-  _tabs.addTab("Status",   (uint16_t)Icon::Radio);
-  _tabs.addTab("Cmd",      (uint16_t)Icon::Comment);
-  _tabs.addTab("Settings", (uint16_t)Icon::Settings);
+  _tabs.addTab(L10N("Status"),   (uint16_t)Icon::Radio);
+  _tabs.addTab(L10N("Cmd"),      (uint16_t)Icon::Comment);
+  _tabs.addTab(L10N("Settings"), (uint16_t)Icon::Settings);
 
   // Land on the Status tab and auto-fire the first status request.
   activateTab(0);

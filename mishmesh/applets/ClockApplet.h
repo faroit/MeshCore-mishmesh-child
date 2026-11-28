@@ -1,5 +1,6 @@
 #pragma once
 
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/core/Applet.h>
 #include <mishmesh/core/ClockService.h>
 #include <mishmesh/widgets/TabBar.h>
@@ -76,18 +77,18 @@ private:
     AppServices* app = nullptr;
     enum Row : int { Time, Enabled, Days };
     int count() const override { return 3; }
-    const char* label(int i) const override { return i == Time ? "Time" : i == Enabled ? "Enabled" : "Days"; }
+    const char* label(int i) const override { return i == Time ? L10N("Time") : i == Enabled ? L10N("Enabled") : L10N("Days"); }
     const char* value(int i) const override;
     bool isToggle(int i) const override { return i == Enabled; }
     bool toggleState(int) const override { return clockService().alarmEnabled(); }
   } _alarmModel;
   ListMenu _alarmList;
   struct AlarmDaysModel : ListModel {
-    uint8_t days = ClockService::ALARM_DAILY;
-    int count() const override { return 8; }
-    const char* label(int i) const override { return i < 7 ? ALARM_DAY_NAMES[(i + 1) % 7] : "Save days"; }
-    bool isToggle(int i) const override { return i < 7; }
-    bool toggleState(int i) const override { return (days & (1u << ((i + 1) % 7))) != 0; }
+    static uint8_t dayBit(int i) { return 1u << ((i + 1) % 7); }
+    int count() const override { return 7; }
+    const char* label(int i) const override { return translate(ALARM_DAY_NAMES[(i + 1) % 7]); }
+    bool isToggle(int) const override { return true; }
+    bool toggleState(int i) const override { return (clockService().alarmDays() & dayBit(i)) != 0; }
   } _alarmDaysModel;
   ListMenu _alarmDaysList;
   bool _editingAlarmDays = false;

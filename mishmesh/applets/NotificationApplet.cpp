@@ -1,6 +1,8 @@
 // mishmesh/applets/NotificationApplet.cpp
+#include <mishmesh/locale/Locale.h>
 #include "NotificationApplet.h"
 #include "MessageThreadApplet.h"
+#include "NavigationApplet.h"
 #include "QuestionApplet.h"
 #include <mishmesh/core/AppletHost.h>
 #include <mishmesh/core/Canvas.h>
@@ -15,6 +17,7 @@ static const uint32_t AUTO_MS = 8000;   // auto-dismiss when left untouched
 
 void NotificationApplet::raise(MessagesService* svc, const ConvoKey& key) {
   _question = false;
+  _hasLocation = false;
   _svc = svc;
   _key = key;
   _name[0] = _sender[0] = _preview[0] = 0;
@@ -51,7 +54,11 @@ void NotificationApplet::raise(MessagesService* svc, const ConvoKey& key) {
       char timerName[161];
       uint32_t seconds;
       if (!_question && key.type == 0 && !m.outbound && m.kind == KIND_INBOUND &&
-          parseTimerRequest(preview, timerName, seconds)) preview = timerName;
+          parseTimerRequest(preview, timerName, seconds)) {
+        preview = timerName;
+      } else if (!_question && navigationTargetFromMessage(key, m, _location)) {
+        _hasLocation = true;
+      }
       snprintf(_preview, sizeof(_preview), "%s", preview);
       if (m.senderName) snprintf(_sender, sizeof(_sender), "%s", m.senderName);
     }
@@ -61,6 +68,7 @@ void NotificationApplet::raise(MessagesService* svc, const ConvoKey& key) {
 void NotificationApplet::onStart(AppletContext& ctx) {
   _open = true;
   _host = ctx.host;
+  _app = ctx.app;
   if (!_svc) _svc = ctx.messages;   // raise() normally sets it first
   _raisedAt = 0;
 }
@@ -84,25 +92,33 @@ int NotificationApplet::onRender(Canvas& c) {
   card.fillRect(1, 1, W - 2, HDR - 1, DisplayDriver::LIGHT);
   int gh = card.fontHeight(iconFont());  if (gh <= 0) gh = 12;
   int fb = card.fontHeight(fontBody());  if (fb <= 0) fb = 8;
-  int hIcon = (uint16_t)(_isChannel ? Icon::Users : Icon::Message);
+  const bool navigate = offersNavigation();
+  int hIcon = (uint16_t)(navigate ? Icon::Gps : _isChannel ? Icon::Users : Icon::Message);
   card.drawGlyph(iconFont(), 3, 1 + (HDR - 1 - gh) / 2, (uint16_t)hIcon, DisplayDriver::DARK);
-  const char* hdr = (_isChannel && _name[0]) ? _name : (_question ? "Question" : "New message");
+  const char* hdr = (_isChannel && _name[0]) ? _name : (_question ? L10N("Question") : L10N("New message"));
   card.drawTextEllipsized(fontBody(), 18, 1 + (HDR - 1 - fb) / 2, W - 18 - 3, hdr, DisplayDriver::DARK);
 
   int lh = card.lineHeight(fontBody());  if (lh <= 0) lh = 10;
 
   // Sender line: DM => contact; channel => the person who posted.
-  const char* who = _isChannel ? (_sender[0] ? _sender : "Someone")
-                               : (_name[0]   ? _name   : "Unknown");
+  const char* who = _isChannel ? (_sender[0] ? _sender : L10N("Someone"))
+                               : (_name[0]   ? _name   : L10N("Unknown"));
   int y = HDR + 2;
   card.drawTextEllipsized(fontBody(), 3, y, W - 6, who, DisplayDriver::LIGHT);
   y += lh;
 
-  // Leave room at the right for the open arrow and use the full body height.
+  // Give Navigate its own line. Other alerts use the full height with a corner arrow.
   const char* openArrow = ">";
-  const int previewWidth = W - 10 - card.textWidth(fontBody(), openArrow);
-  const bool scrollable = _previewScroll.draw(card, 3, y, previewWidth, H - 3 - y, _preview);
-  card.drawText(fontBody(), W - 4, H - 3 - fb, openArrow, DisplayDriver::LIGHT, TextAlign::Right);
+  const int arrowWidth = card.textWidth(fontBody(), openArrow);
+  const int footerY = H - 3 - fb;
+  const int previewWidth = navigate ? W - 6 : W - 10 - arrowWidth;
+  const int previewBottom = navigate ? footerY : H - 3;
+  const bool scrollable = _previewScroll.draw(card, 3, y, previewWidth, previewBottom - y, _preview);
+  if (navigate) {
+    card.drawText(fontBody(), W - 7 - arrowWidth, footerY, L10N("Navigate"),
+                  DisplayDriver::LIGHT, TextAlign::Right);
+  }
+  card.drawText(fontBody(), W - 4, footerY, openArrow, DisplayDriver::LIGHT, TextAlign::Right);
 
   card.drawRoundRect(0, 0, W, H, DisplayDriver::LIGHT);   // rounded outer frame on top
 
@@ -124,12 +140,25 @@ bool NotificationApplet::onInput(InputEvent ev) {
         for (int i = _svc->messageCount(_key) - 1; i >= 0; --i) {
           MessageView message;
           if (_svc->getMessage(_key, i, message) && message.senderTime == _questionTime &&
-              questionApplet().setQuestion(_key, message, _name)) {
+              questionApplet().setQuestion(_key, message, _name, QuestionApplet::Origin::Notification)) {
+            _host->popTo(&questionApplet());   // a newer question takes over the open picker
             _host->replace(&questionApplet());
             return true;
           }
         }
-        _host->postToast("Question unavailable");
+        _host->postToast(L10N("Question unavailable"));
+      }
+      return true;
+    }
+    if (offersNavigation() && _host && _svc) {
+      if (_svc->messageCount(_key) > 0) {
+        auto& navigator = navigationApplet();
+        const bool alreadyOpen = _host->popTo(&navigator);
+        navigator.setTarget(_key, _name[0] ? _name : L10N("Unknown"), _location);
+        if (!alreadyOpen) _host->replace(&navigator);
+      } else {
+        _host->postToast(L10N("Location unavailable"));
+        _host->pop();
       }
       return true;
     }

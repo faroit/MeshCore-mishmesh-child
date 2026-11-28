@@ -1,3 +1,4 @@
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/applets/DiscoverDetailApplet.h>
 #include <mishmesh/core/StrUtil.h>
 #include <mishmesh/applets/ContactDetailApplet.h>
@@ -10,7 +11,7 @@
 namespace mishmesh {
 
 static const char* ACTION_LABELS[DiscoverDetailApplet::ACTION_COUNT] = {
-  "Add to contacts", "View details",
+  L10N_MARK("Add to contacts"), L10N_MARK("View details"),
 };
 
 DiscoverDetailApplet::DiscoverDetailApplet()
@@ -21,7 +22,7 @@ DiscoverDetailApplet::DiscoverDetailApplet()
 }
 
 const char* DiscoverDetailApplet::label(int i) const {
-  return (i >= 0 && i < ACTION_COUNT) ? ACTION_LABELS[i] : "";
+  return (i >= 0 && i < ACTION_COUNT) ? translate(ACTION_LABELS[i]) : "";
 }
 
 void DiscoverDetailApplet::setTarget(const ContactView& v) {
@@ -54,11 +55,11 @@ void DiscoverDetailApplet::buildInfo() {
   _card.set(_displayName, _infoLine);
 
   _details.clear();
-  _details.addf("Type: %s", contactTypeName(_type));
-  if (_distKm >= 0) _details.addf("Distance: %.2f km", (double)_distKm);
-  if (age[0])       _details.addf("Last heard: %s ago", age);
+  _details.addf(L10N("Type: %s"), contactTypeName(_type));
+  if (_distKm >= 0) _details.addf(L10N("Distance: %.2f km"), (double)_distKm);
+  if (age[0])       _details.addf(L10N("Last heard: %s ago"), age);
   if (_hasLoc)      _details.addf("GPS: %.5f, %.5f", _gpsLat / 1e6, _gpsLon / 1e6);
-  _details.addLine("Public key:");
+  _details.addLine(L10N("Public key:"));
   for (int r = 0; r < PUBKEY_LEN; r += 8) {
     char hex[20];
     for (int j = 0; j < 8; j++) snprintf(hex + j * 2, 3, "%02X", _fullKey[r + j]);
@@ -103,11 +104,11 @@ bool DiscoverDetailApplet::onInput(InputEvent ev) {
     if (_svc->addDiscovered(_pubkey)) {
       // Hand off to the new contact's detail page in place of this one, so Back still
       // returns to the Discover list rather than to this (now-stale) discovery screen.
-      if (_host) _host->postToast("Added to contacts");
+      if (_host) _host->postToast(L10N("Added to contacts"));
       contactDetailApplet().setTarget(_pubkey);
       if (_host) _host->replace(&contactDetailApplet());
     } else if (_host) {
-      _host->postToast("Couldn't add contact");
+      _host->postToast(L10N("Couldn't add contact"));
       _host->pop();
     }
     return true;

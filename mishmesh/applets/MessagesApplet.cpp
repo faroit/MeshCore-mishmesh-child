@@ -1,3 +1,4 @@
+#include <mishmesh/locale/Locale.h>
 #include "MessagesApplet.h"
 #include <mishmesh/applets/settings/MessagesSettingsPanel.h>
 #include "MessageThreadApplet.h"
@@ -55,11 +56,11 @@ MessagesApplet::NewAction MessagesApplet::NewModel::actionAt(int i) const {
 
 const char* MessagesApplet::NewModel::label(int i) const {
   switch (actionAt(i)) {
-    case NewAction::Message:       return "New message";
-    case NewAction::CreatePrivate: return "Create private channel";
-    case NewAction::JoinPrivate:   return "Join private channel";
-    case NewAction::JoinPublic:    return "Join public channel";
-    default:                       return "Join hashtag channel";
+    case NewAction::Message:       return L10N("New message");
+    case NewAction::CreatePrivate: return L10N("Create private channel");
+    case NewAction::JoinPrivate:   return L10N("Join private channel");
+    case NewAction::JoinPublic:    return L10N("Join public channel");
+    default:                       return L10N("Join hashtag channel");
   }
 }
 
@@ -83,9 +84,9 @@ void MessagesApplet::onStart(AppletContext& ctx) {
   _new.svc = _svc;
   messagesSettings().begin(ctx);
   _tabs.clear();
-  _tabs.addTab("Chats", (uint16_t)Icon::Message);
-  _tabs.addTab("New", (uint16_t)Icon::Plus);
-  _tabs.addTab("Settings", (uint16_t)Icon::Settings);
+  _tabs.addTab(L10N("Chats"), (uint16_t)Icon::Message);
+  _tabs.addTab(L10N("New"), (uint16_t)Icon::Plus);
+  _tabs.addTab(L10N("Settings"), (uint16_t)Icon::Settings);
   _tab = 0;
   syncList();
 }
@@ -113,7 +114,7 @@ void MessagesApplet::syncList() {
                            : nullptr;          // tab 2 = Settings: rendered by messagesSettings()
   _list.setModel(m);
   _list.setRowHeight(14);
-  _list.setEmptyText(_tab == 0 ? "No messages yet" : "");
+  _list.setEmptyText(_tab == 0 ? L10N("No messages yet") : "");
 }
 
 int MessagesApplet::visibleRowCountForTest() const {
@@ -221,7 +222,7 @@ bool MessagesApplet::onInput(InputEvent ev) {
         case NewAction::CreatePrivate: openCreatePrivate(); break;
         case NewAction::JoinPrivate:   openJoinPrivate();   break;
         case NewAction::JoinPublic:
-          applyResult(_svc ? _svc->joinPublicChannel() : ChanResult::Error, "Joined Public");
+          applyResult(_svc ? _svc->joinPublicChannel() : ChanResult::Error, L10N("Joined Public"));
           break;
         case NewAction::JoinHashtag:   openJoinHashtag();   break;
       }
@@ -253,14 +254,14 @@ bool MessagesApplet::isHexKey(const char* s) {
 }
 
 bool MessagesApplet::applyResult(ChanResult res, const char* okToast) {
-  const char* t = "Failed"; bool pop = false;
+  const char* t = L10N("Failed"); bool pop = false;
   switch (res) {
     case ChanResult::Ok:        t = okToast; pop = true;
                                 _tabs.setSelected(0); _tab = 0; syncList(); break;
-    case ChanResult::Full:      t = "Channels full"; break;
-    case ChanResult::Invalid:   t = "Invalid key"; break;
-    case ChanResult::Duplicate: t = "Already joined"; pop = true; break;
-    case ChanResult::Error:     default: t = "Failed"; break;
+    case ChanResult::Full:      t = L10N("Channels full"); break;
+    case ChanResult::Invalid:   t = L10N("Invalid key"); break;
+    case ChanResult::Duplicate: t = L10N("Already joined"); pop = true; break;
+    case ChanResult::Error:     default: t = L10N("Failed"); break;
   }
   if (_host) _host->postToast(t);
   return pop;
@@ -268,7 +269,7 @@ bool MessagesApplet::applyResult(ChanResult res, const char* okToast) {
 
 void MessagesApplet::openCreatePrivate() {
   _chName[0] = 0;
-  keypadApplet().configure(_chName, sizeof(_chName) - 1, "Create private",
+  keypadApplet().configure(_chName, sizeof(_chName) - 1, L10N("Create private"),
                            &MessagesApplet::onCreatePrivateDone, this);
   if (_host) _host->push(&keypadApplet());
 }
@@ -282,7 +283,7 @@ void MessagesApplet::openJoinPrivate() {
 
 void MessagesApplet::openJoinHashtag() {
   _chName[0] = 0;
-  keypadApplet().configure(_chName, sizeof(_chName) - 1, "Join hashtag",
+  keypadApplet().configure(_chName, sizeof(_chName) - 1, L10N("Join hashtag"),
                            &MessagesApplet::onJoinHashtagDone, this);
   if (_host) _host->push(&keypadApplet());
 }
@@ -297,7 +298,7 @@ void MessagesApplet::refreshRegion() {
 void MessagesApplet::openRegionEditor() {
   _regionBuf[0] = 0;
   if (_svc) _svc->region(_menuKey, _regionBuf, sizeof(_regionBuf));   // seed with current
-  keypadApplet().configure(_regionBuf, sizeof(_regionBuf) - 1, "Region",
+  keypadApplet().configure(_regionBuf, sizeof(_regionBuf) - 1, L10N("Region"),
                            &MessagesApplet::onRegionDone, this);
   if (_host) _host->push(&keypadApplet());
 }
@@ -311,24 +312,24 @@ void MessagesApplet::onRegionDone(void* ctx, const char* text) {
 
 void MessagesApplet::onCreatePrivateDone(void* ctx, const char* text) {
   MessagesApplet* a = (MessagesApplet*)ctx;
-  if (!text || !text[0]) { if (a->_host) a->_host->postToast("Name required"); return; }
+  if (!text || !text[0]) { if (a->_host) a->_host->postToast(L10N("Name required")); return; }
   ChanResult r = a->_svc ? a->_svc->createPrivateChannel(text) : ChanResult::Error;
-  char ok[40]; snprintf(ok, sizeof(ok), "Created %s", text);
+  char ok[40]; snprintf(ok, sizeof(ok), L10N("Created %s"), text);
   a->applyResult(r, ok);   // toast + (on Ok) switch to Chats; keypad already pops itself
 }
 
 bool MessagesApplet::submitJoinPrivate(void* ctx) {
   MessagesApplet* a = (MessagesApplet*)ctx;
   ChanResult r = a->_svc ? a->_svc->joinPrivateChannel(a->_chName, a->_chKey) : ChanResult::Error;
-  char ok[40]; snprintf(ok, sizeof(ok), "Joined %s", a->_chName);
+  char ok[40]; snprintf(ok, sizeof(ok), L10N("Joined %s"), a->_chName);
   return a->applyResult(r, ok);
 }
 
 void MessagesApplet::onJoinHashtagDone(void* ctx, const char* text) {
   MessagesApplet* a = (MessagesApplet*)ctx;
-  if (!text || !text[0]) { if (a->_host) a->_host->postToast("Hashtag required"); return; }
+  if (!text || !text[0]) { if (a->_host) a->_host->postToast(L10N("Hashtag required")); return; }
   ChanResult r = a->_svc ? a->_svc->joinHashtagChannel(text) : ChanResult::Error;
-  a->applyResult(r, "Joined channel");
+  a->applyResult(r, L10N("Joined channel"));
 }
 
 void MessagesApplet::setChannelNameForTest(const char* s) {
@@ -343,7 +344,7 @@ MessagesApplet& messagesApplet() {
   return a;
 }
 
-MISHMESH_REGISTER_APPLET_ICON(&messagesApplet(), Placement::AppMenu, "Messages", 0,
+MISHMESH_REGISTER_APPLET_ICON(&messagesApplet(), Placement::AppMenu, L10N_MARK("Messages"), 0,
                               (uint16_t)Icon::Message);
 
 }  // namespace mishmesh

@@ -1,3 +1,4 @@
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/widgets/ConfirmDialog.h>
 #include <mishmesh/widgets/Modal.h>
 #include <mishmesh/core/Canvas.h>
@@ -39,7 +40,7 @@ void ConfirmDialog::draw(Canvas& c, int x, int y, int w, int h) {
     if (sel) box.fillRect(bxo + 2, btnY, half - 4, btnH, DisplayDriver::LIGHT);
     DisplayDriver::Color col = sel ? DisplayDriver::DARK : DisplayDriver::LIGHT;
     box.drawTextEllipsized(fontBody(), bxo + half / 2, btnY + 1, half - 4,
-                           i == 0 ? "Cancel" : "Confirm", col, TextAlign::Center);
+                           i == 0 ? L10N("Cancel") : L10N("Confirm"), col, TextAlign::Center);
   }
 }
 

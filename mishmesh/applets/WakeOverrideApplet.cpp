@@ -1,3 +1,4 @@
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/applets/WakeOverrideApplet.h>
 #include <mishmesh/core/StrUtil.h>
 #include <mishmesh/core/Canvas.h>
@@ -14,9 +15,9 @@ void WakeOverrideApplet::setTarget(const ConvoKey& key, const char* name) {
 
 const char* WakeOverrideApplet::label(int i) const {
   switch (i) {
-    case 0:  return "Default";
-    case 1:  return "On";
-    case 2:  return "Off";
+    case 0:  return L10N("Default");
+    case 1:  return L10N("On");
+    case 2:  return L10N("Off");
     default: return "";
   }
 }

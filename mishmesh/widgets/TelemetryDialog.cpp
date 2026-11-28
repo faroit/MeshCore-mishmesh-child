@@ -1,3 +1,4 @@
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/widgets/TelemetryDialog.h>
 #include <mishmesh/widgets/Modal.h>
 #include <mishmesh/core/Canvas.h>
@@ -6,12 +7,12 @@
 
 namespace mishmesh {
 
-void TelemetryDialog::setWaiting() { _text.clear(); _text.addLine("Requesting..."); }
-void TelemetryDialog::setTimeout() { _text.clear(); _text.addLine("No response"); }
+void TelemetryDialog::setWaiting() { _text.clear(); _text.addLine(L10N("Requesting...")); }
+void TelemetryDialog::setTimeout() { _text.clear(); _text.addLine(L10N("No response")); }
 
 void TelemetryDialog::setResult(const TelemetryView& v) {
   _text.clear();
-  if (v.count == 0) { _text.addLine("No fields"); return; }
+  if (v.count == 0) { _text.addLine(L10N("No fields")); return; }
   char val[24];
   for (int i = 0; i < v.count; i++) {
     const TelemetryField& f = v.fields[i];

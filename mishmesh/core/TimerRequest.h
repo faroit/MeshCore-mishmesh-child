@@ -6,12 +6,16 @@
 
 namespace mishmesh {
 
-// A single positive duration in seconds, minutes or hours.
+enum class TimerRequestMode : uint8_t { Optional, Required, Immediate };
+
+// A positive duration in seconds, minutes or hours.
 inline bool parseTimerRequest(const char* text, char (&prompt)[161], uint32_t& seconds,
-                              AlertSound* alert = nullptr) {
+                              AlertSound* alert = nullptr, TimerRequestMode* mode = nullptr) {
   const auto space = [](char c) { return c == ' ' || c == '\t'; };
   if (!text || *text != '%' || strlen(text) > 160) return false;
-  const char* start = text + 1;
+  const size_t prefix = strspn(text, "%");
+  if (prefix > 3) return false;
+  const char* start = text + prefix;
   const char* separator = strchr(start, '|');
   if (!separator) return false;
   const char* end = separator;
@@ -37,6 +41,7 @@ inline bool parseTimerRequest(const char* text, char (&prompt)[161], uint32_t& s
   AlertSound parsed;
   if (value > ClockService::TIMER_MAX_SECS / unit || !parseAlertSound(duration, parsed)) return false;
   if (alert) *alert = parsed;
+  if (mode) *mode = static_cast<TimerRequestMode>(prefix - 1);
   seconds = value * unit;
   memcpy(prompt, start, end - start);
   prompt[end - start] = 0;

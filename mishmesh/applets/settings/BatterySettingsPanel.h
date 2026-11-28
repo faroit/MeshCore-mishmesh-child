@@ -1,5 +1,6 @@
 #pragma once
 
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/core/SettingsPanel.h>
 #include <mishmesh/core/UiPrefs.h>
 #include <mishmesh/widgets/ListMenu.h>
@@ -12,7 +13,7 @@ namespace mishmesh {
 // Select, matching the Home panel's sleep/brightness rows. Shared singleton.
 class BatterySettingsPanel : public SettingsPanel {
 public:
-  const char* title() const override { return "Battery"; }
+  const char* title() const override { return L10N("Battery"); }
   void begin(AppletContext& ctx) override;
   int  renderBody(Canvas& c, int x, int y, int w, int h) override;
   bool onInput(InputEvent ev) override;

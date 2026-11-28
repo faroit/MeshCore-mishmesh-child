@@ -1,10 +1,14 @@
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/applets/settings/DisplaySettingsPanel.h>
 #include <mishmesh/applets/SettingsDetailApplet.h>
+#include <mishmesh/core/Actions.h>
 #include <mishmesh/core/AppletHost.h>
 #include <mishmesh/core/Canvas.h>
 #include <mishmesh/core/ScreenSleep.h>
 #include <mishmesh/core/SleepScreen.h>
 #include <mishmesh/core/WakeHome.h>
+#include <mishmesh/text/Fonts.h>
+#include <helpers/MessageAccessPolicy.h>
 #include <stdio.h>
 
 namespace mishmesh {
@@ -17,22 +21,17 @@ static void wakeHomeStepLabel(int idx, char* out, uint16_t cap) {
   snprintf(out, cap, "%s", wakeHomeLabel(idx));
 }
 
-static const char* brightnessLabel(int idx) {
-  static const char* const LABELS[] = { "Low", "Medium", "High" };
-  return LABELS[idx < 3 ? idx : 2];
-}
-
 static void brightnessStepLabel(int idx, char* out, uint16_t cap) {
-  snprintf(out, cap, "%s", brightnessLabel(idx));
+  snprintf(out, cap, "%s", brightnessLevelName(idx));
 }
 
 // Quarter turns clockwise from the variant's landscape default.
 static const char* const ROTATION_LABELS[UiPrefs::ROTATIONS] = {
-  "Landscape", "Portrait", "Landscape flipped", "Portrait flipped"
+  L10N_MARK("Landscape"), L10N_MARK("Portrait"), L10N_MARK("Landscape flipped"), L10N_MARK("Portrait flipped")
 };
 // Auto first: following the screen is what rotating it is for.
 static const char* const INPUT_LABELS[UiPrefs::ROTATIONS + 1] = {
-  "Auto", "Landscape", "Portrait", "Landscape flipped", "Portrait flipped"
+  L10N_MARK("Auto"), L10N_MARK("Landscape"), L10N_MARK("Portrait"), L10N_MARK("Landscape flipped"), L10N_MARK("Portrait flipped")
 };
 
 void ChoicePickerPanel::configure(const char* title, const char* const* labels, int count,
@@ -40,7 +39,8 @@ void ChoicePickerPanel::configure(const char* title, const char* const* labels, 
   _title = title; _labels = labels; _count = count; _current = current; _commit = commit;
 }
 
-void ChoicePickerPanel::begin(AppletContext&) {
+void ChoicePickerPanel::begin(AppletContext& ctx) {
+  _host = ctx.host;
   _list.setRowHeight(14);
   _list.setModel(this);
   _list.resetSelection();
@@ -55,8 +55,9 @@ int ChoicePickerPanel::renderBody(Canvas& c, int x, int y, int w, int h) {
 bool ChoicePickerPanel::onInput(InputEvent ev) {
   if (_list.onInput(ev)) return true;
   if (ev == InputEvent::Select && _count > 0) {
-    _current = _list.selected();
-    if (_commit) _commit(_current);
+    const int choice = _list.selected();
+    if (!_commit || _commit(choice)) _current = choice;
+    else if (_host) _host->postToast(L10N("Not saved"));
     return true;
   }
   return false;   // Back bubbles -> host pops back to Display
@@ -84,7 +85,8 @@ int DisplaySettingsPanel::Model::rowAt(int visible) const {
   if (n++ == visible) return WakeHome;
   if (sleepFaceSupported && n++ == visible) return SleepFace;
   if (sleepOrientChoosable() && n++ == visible) return SleepOrientation;
-  return ScreenBrightness;
+  if (app && app->screenBrightnessSupported() && n++ == visible) return ScreenBrightness;
+  return Language;
 }
 
 bool DisplaySettingsPanel::Model::sleepOrientChoosable() const {
@@ -94,7 +96,7 @@ bool DisplaySettingsPanel::Model::sleepOrientChoosable() const {
 }
 
 int DisplaySettingsPanel::Model::count() const {
-  int n = 2;   // screen sleep and the return-to-home delay are always offered
+  int n = 2 + int(locale::RuntimeLanguage);   // sleep, return-to-home, optional language
   if (sizeSupported()) n++;
   if (rotateSupported()) n += 2;   // orientation + the input override that follows it
   if (sleepFaceSupported) n++;
@@ -105,29 +107,35 @@ int DisplaySettingsPanel::Model::count() const {
 
 const char* DisplaySettingsPanel::Model::label(int i) const {
   switch (rowAt(i)) {
-    case InterfaceSize:    return "Interface size";
-    case Orientation:      return "Orientation";
-    case InputRotation:    return "Controls";
-    case ScreenSleep:      return "Screen sleep";
-    case WakeHome:         return "Return to home";
-    case SleepFace:        return "Sleep screen";
-    case SleepOrientation: return "Sleep orientation";
-    case ScreenBrightness: return "Screen brightness";
+    case InterfaceSize:    return L10N("Interface size");
+    case Orientation:      return L10N("Orientation");
+    case InputRotation:    return L10N("Controls");
+    case ScreenSleep:      return L10N("Screen sleep");
+    case WakeHome:         return L10N("Return to home");
+    case SleepFace:        return L10N("Sleep screen");
+    case SleepOrientation: return L10N("Sleep orientation");
+    case ScreenBrightness: return L10N("Screen brightness");
+    case Language:         return locale::RuntimeLanguage ? L10N("Display language") : "";
   }
   return "";
 }
 
+uint16_t DisplaySettingsPanel::Model::icon(int i) const {
+  return rowAt(i) == ScreenBrightness ? static_cast<uint16_t>(Icon::Sun) : 0;
+}
+
 const char* DisplaySettingsPanel::Model::value(int i) const {
   switch (rowAt(i)) {
-    case InterfaceSize:    return uiPrefs().uiScale() > 1 ? "Large" : "Standard";
-    case Orientation:      return ROTATION_LABELS[uiPrefs().rotation()];
+    case InterfaceSize:    return uiPrefs().uiScale() > 1 ? L10N("Large") : L10N("Standard");
+    case Orientation:      return translate(ROTATION_LABELS[uiPrefs().rotation()]);
     case InputRotation:    return uiPrefs().inputRotation() == UiPrefs::INPUT_AUTO
-                                    ? "Auto" : ROTATION_LABELS[uiPrefs().inputRotation()];
+                                    ? L10N("Auto") : translate(ROTATION_LABELS[uiPrefs().inputRotation()]);
     case ScreenSleep:      return app ? screenSleepLabel(app->screenSleepIndex()) : "";
     case WakeHome:         return app ? wakeHomeLabel(app->wakeHomeIndex()) : "";
     case SleepFace:        return app ? sleepScreenLabel(app->sleepScreenIndex()) : "";
-    case SleepOrientation: return app ? sleepOrientLabels()[app->sleepOrientation()] : "";
-    case ScreenBrightness: return app ? brightnessLabel(app->screenBrightnessIndex()) : "";
+    case SleepOrientation: return app ? translate(sleepOrientLabels()[app->sleepOrientation()]) : "";
+    case ScreenBrightness: return app ? brightnessLevelName(app->screenBrightnessIndex()) : "";
+    case Language:         return locale::RuntimeLanguage ? languageName(uiPrefs().displayLanguage()) : "";
   }
   return "";
 }
@@ -172,7 +180,7 @@ bool DisplaySettingsPanel::onInput(InputEvent ev) {
           } else if (r == StepperResult::Confirmed) {
             _model.app->setScreenBrightnessIndex((uint8_t)_stepper.value());
           } else {
-            _model.app->previewScreenBrightnessIndex(_brightnessRestore);   // revert
+            _model.app->previewScreenBrightnessIndex(_model.app->screenBrightnessIndex());
           }
         }
         _editingSleep = _editingBrightness = _editingWakeHome = false;
@@ -195,47 +203,53 @@ bool DisplaySettingsPanel::onInput(InputEvent ev) {
         break;
       }
       case Model::Orientation:
-        pushPicker("Orientation", ROTATION_LABELS, UiPrefs::ROTATIONS,
+        pushPicker(L10N_MARK("Orientation"), ROTATION_LABELS, UiPrefs::ROTATIONS,
                    uiPrefs().rotation(), &commitRotation);
         break;
       case Model::InputRotation:
-        pushPicker("Controls", INPUT_LABELS, UiPrefs::ROTATIONS + 1,
+        pushPicker(L10N_MARK("Controls"), INPUT_LABELS, UiPrefs::ROTATIONS + 1,
                    uiPrefs().inputRotation() == UiPrefs::INPUT_AUTO
                        ? 0 : uiPrefs().inputRotation() + 1,
                    &commitInputRotation);
         break;
       case Model::ScreenSleep:
         if (_model.app) {
-          _stepper.configure("Screen sleep", _model.app->screenSleepIndex(),
+          _stepper.configure(L10N("Screen sleep"), _model.app->screenSleepIndex(),
                              0, SCREEN_SLEEP_COUNT - 1, sleepStepLabel);
           _editingSleep = true;
         }
         break;
       case Model::WakeHome:
         if (_model.app) {
-          _stepper.configure("Return to home", _model.app->wakeHomeIndex(),
+          _stepper.configure(L10N("Return to home"), _model.app->wakeHomeIndex(),
                              0, WAKE_HOME_COUNT - 1, wakeHomeStepLabel);
           _editingWakeHome = true;
         }
         break;
       case Model::SleepFace:
         if (_model.app) {
-          pushPicker("Sleep screen", sleepScreenLabels(), SLEEP_SCREEN_COUNT,
+          pushPicker(L10N_MARK("Sleep screen"), sleepScreenLabels(), SLEEP_SCREEN_COUNT,
                      _model.app->sleepScreenIndex(), &commitSleepFace);
         }
         break;
       case Model::SleepOrientation:
         if (_model.app) {
-          pushPicker("Sleep orientation", sleepOrientLabels(), SLEEP_ORIENT_COUNT,
+          pushPicker(L10N_MARK("Sleep orientation"), sleepOrientLabels(), SLEEP_ORIENT_COUNT,
                      _model.app->sleepOrientation(), &commitSleepOrientation);
         }
         break;
       case Model::ScreenBrightness:
         if (_model.app) {
-          _brightnessRestore = _model.app->screenBrightnessIndex();
-          _stepper.configure("Screen brightness", _brightnessRestore,
-                             0, 2, brightnessStepLabel);
+          _stepper.configure(L10N("Screen brightness"), _model.app->screenBrightnessIndex(),
+                             0, 2, brightnessStepLabel, static_cast<uint16_t>(Icon::Sun));
           _editingBrightness = true;
+        }
+        break;
+      case Model::Language:
+        if constexpr (locale::RuntimeLanguage) {
+          pushPicker(L10N_MARK("Display language"), DISPLAY_LANGUAGE_NAMES,
+                     static_cast<int>(DisplayLanguage::Count),
+                     static_cast<int>(uiPrefs().displayLanguage()), &commitLanguage);
         }
         break;
     }
@@ -249,29 +263,39 @@ bool DisplaySettingsPanel::onInput(InputEvent ev) {
 static AppletHost* s_host = nullptr;
 static AppServices* s_app = nullptr;
 
-void DisplaySettingsPanel::commitRotation(int choice) {
+bool DisplaySettingsPanel::commitRotation(int choice) {
   uiPrefs().setRotation(choice);
   if (s_host) {
     s_host->applyDisplayRotation(choice);
     s_host->setInputRotation(uiPrefs().effectiveInputRotation());
   }
+  return true;
 }
 
-void DisplaySettingsPanel::commitSleepFace(int choice) {
+bool DisplaySettingsPanel::commitSleepFace(int choice) {
   if (s_app) s_app->setSleepScreenIndex((uint8_t)choice);
+  return s_app != nullptr;
 }
 
-void DisplaySettingsPanel::commitSleepOrientation(int choice) {
+bool DisplaySettingsPanel::commitSleepOrientation(int choice) {
   if (s_app) s_app->setSleepOrientation((uint8_t)choice);
+  return s_app != nullptr;
 }
 
-void DisplaySettingsPanel::commitInputRotation(int choice) {
+bool DisplaySettingsPanel::commitInputRotation(int choice) {
   uiPrefs().setInputRotation(choice == 0 ? UiPrefs::INPUT_AUTO : choice - 1);
   if (s_host) s_host->setInputRotation(uiPrefs().effectiveInputRotation());
+  return true;
+}
+
+bool DisplaySettingsPanel::commitLanguage(int choice) {
+  const auto* access = s_app ? s_app->messageAccess() : nullptr;
+  if (access && access->restricted()) return false;
+  return uiPrefs().setDisplayLanguage(static_cast<DisplayLanguage>(choice));
 }
 
 void DisplaySettingsPanel::pushPicker(const char* title, const char* const* labels,
-                                      int count, int current, void (*commit)(int)) {
+                                      int count, int current, ChoicePickerPanel::Commit commit) {
   if (!_host) return;
   s_host = _host;
   s_app = _model.app;

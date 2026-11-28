@@ -1,5 +1,6 @@
 #pragma once
 
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/widgets/Widget.h>
 #include <helpers/ui/DisplayDriver.h>
 
@@ -16,7 +17,7 @@ public:
   void setOn(bool on) { _on = on; }
   bool isOn() const { return _on; }
   void setColor(DisplayDriver::Color fg) { _fg = fg; }
-  static const char* stateText(bool on) { return on ? "ON" : "OFF"; }
+  static const char* stateText(bool on) { return on ? L10N("ON") : L10N("OFF"); }
   void draw(Canvas& c, int x, int y, int w, int h) override;
 };
 

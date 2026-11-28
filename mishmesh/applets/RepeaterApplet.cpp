@@ -1,3 +1,4 @@
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/applets/RepeaterApplet.h>
 #include <mishmesh/core/Canvas.h>
 #include <mishmesh/text/Fonts.h>
@@ -9,7 +10,7 @@ namespace mishmesh {
 // Kept to two lines: it scrolls with the list as a header, so on a short (160x80)
 // screen the options must still be visible below it at the top of the scroll.
 static const char* INFO =
-  "Off-grid repeater. Leaves your normal mesh while on.";
+  L10N("Off-grid repeater. Leaves your normal mesh while on.");
 
 RepeaterApplet::RepeaterApplet() : Applet("Repeater") {}
 
@@ -18,7 +19,7 @@ int RepeaterApplet::count() const {
 }
 
 const char* RepeaterApplet::label(int i) const {
-  if (i == 0) return "Off";
+  if (i == 0) return L10N("Off");
   snprintf(_lbl, sizeof(_lbl), "%.3f MHz", _app ? _app->repeatFreqMhz(i - 1) : 0.0f);
   return _lbl;
 }
@@ -47,7 +48,7 @@ void RepeaterApplet::InfoHeader::draw(Canvas& c, int x, int y, int w, int h) {
 int RepeaterApplet::onRender(Canvas& c) {
   int w = c.width(), h = c.height();
   const int barH = c.fontHeight(fontBody()) + 3;
-  _bar.setTitle("Repeater");
+  _bar.setTitle(L10N("Repeater"));
   _bar.setBattery(_app ? _app->batteryMillivolts() : 0);
   _bar.draw(c, 0, 0, w, barH);
 

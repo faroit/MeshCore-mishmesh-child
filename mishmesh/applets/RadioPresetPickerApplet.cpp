@@ -1,3 +1,4 @@
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/applets/RadioPresetPickerApplet.h>
 #include <mishmesh/applets/AppletChrome.h>
 #include <mishmesh/applets/settings/RadioPresets.h>
@@ -13,7 +14,7 @@ int RadioPresetPickerApplet::count() const { return PRESET_COUNT; }
 
 const char* RadioPresetPickerApplet::label(int i) const {
   if (i < 0 || i >= PRESET_COUNT) return "";
-  return PRESETS[i].name;
+  return translate(PRESETS[i].name);
 }
 
 const char* RadioPresetPickerApplet::value(int i) const {
@@ -44,7 +45,7 @@ void RadioPresetPickerApplet::onStart(AppletContext& ctx) {
 
 int RadioPresetPickerApplet::onRender(Canvas& c) {
   int w = c.width(), h = c.height();
-  int barH = drawTopBar(c, _bar, "Presets", _app, w);   // title + battery
+  int barH = drawTopBar(c, _bar, L10N("Presets"), _app, w);   // title + battery
   _list.draw(c, 0, barH + 1, w, h - barH - 1);
   return _list.needsAnimation() ? ListMenu::TICK_MS : 500;
 }

@@ -1,4 +1,5 @@
 // mishmesh/applets/RepeaterSettingsPanel.cpp
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/applets/RepeaterSettingsPanel.h>
 #include <mishmesh/core/StrUtil.h>
 #include <mishmesh/applets/AppletChrome.h>
@@ -22,7 +23,7 @@ static bool s_fetched[RepeaterSettingsPanel::MAX_FIELDS];
 const char* RepeaterSettingsPanel::displayValueForTest(int i) const {
   if (i < 0 || i >= _n) return "";
   if (_defs[i].kind == SettingFieldDef::Toggle)
-    return strcmp(_engine.value(i), "on") == 0 ? "On" : "Off";
+    return strcmp(_engine.value(i), "on") == 0 ? L10N("On") : L10N("Off");
   const char* v = _engine.value(i);
   if (_defs[i].longValue) {
     strncpy(_truncBuf, v, 6); _truncBuf[6] = 0; strcat(_truncBuf, "...");
@@ -45,7 +46,7 @@ void RepeaterSettingsPanel::setTarget(const uint8_t* pubKey, const char* name) {
 void RepeaterSettingsPanel::setModel(const SettingFieldDef* defs, int n, const char* title) {
   _defs = defs;
   _n = n < MAX_FIELDS ? n : MAX_FIELDS;
-  _title = title ? title : "Settings";
+  _title = title ? title : L10N("Settings");
 }
 
 void RepeaterSettingsPanel::onStart(AppletContext& ctx) {
@@ -81,8 +82,8 @@ void RepeaterSettingsPanel::editField(int i) {
   _editIdx = i;
   _phase = Phase::Editing;
   if (f.kind == SettingFieldDef::Number && (f.minVal != f.maxVal))
-    snprintf(_editTitle, sizeof(_editTitle), "%s (%ld-%ld)", f.label, (long)f.minVal, (long)f.maxVal);
-  else { copyStr(_editTitle, sizeof(_editTitle), f.label); }
+    snprintf(_editTitle, sizeof(_editTitle), "%s (%ld-%ld)", translate(f.label), (long)f.minVal, (long)f.maxVal);
+  else { copyStr(_editTitle, sizeof(_editTitle), translate(f.label)); }
   char* buf = _engine.value(i);
   if (f.kind == SettingFieldDef::Number || f.kind == SettingFieldDef::Float)
     keypadApplet().configureNumeric(buf, FIELD_CAP - 1, _editTitle, &RepeaterSettingsPanel::onEditDone, this);
@@ -140,7 +141,7 @@ int RepeaterSettingsPanel::onRender(Canvas& c) {
 
   // Loading screen: while fetching, show a centered "Loading..." and skip the form.
   if (ep == RemoteSettingsEngine::Phase::Fetching) {
-    c.drawTextCentered(body, 0, top, w, bottom - top, "Loading...", DisplayDriver::LIGHT);
+    c.drawTextCentered(body, 0, top, w, bottom - top, L10N("Loading..."), DisplayDriver::LIGHT);
     return 150;
   }
 
@@ -168,12 +169,12 @@ int RepeaterSettingsPanel::onRender(Canvas& c) {
   const char* status = "";
   char sbuf[40];
   if (ep == RemoteSettingsEngine::Phase::Saving) {
-    snprintf(sbuf, sizeof(sbuf), "Saving %d/%d...", _engine.activeIndex() + 1, _n); status = sbuf;
+    snprintf(sbuf, sizeof(sbuf), L10N("Saving %d/%d..."), _engine.activeIndex() + 1, _n); status = sbuf;
   } else if (ep == RemoteSettingsEngine::Phase::Error) {
     int ei = _engine.errorIndex();
-    snprintf(sbuf, sizeof(sbuf), "Save failed: %s", (ei >= 0 && ei < _n) ? _defs[ei].label : "?"); status = sbuf;
+    snprintf(sbuf, sizeof(sbuf), L10N("Save failed: %s"), (ei >= 0 && ei < _n) ? translate(_defs[ei].label) : "?"); status = sbuf;
   } else if (hasEditable() && _engine.anyDirty()) {
-    status = "Select Save to apply";
+    status = L10N("Select Save to apply");
   }
   c.drawText(cap, 2, bottom, status, DisplayDriver::LIGHT, TextAlign::Left);
 
@@ -240,7 +241,7 @@ bool RepeaterSettingsPanel::onInput(InputEvent ev) {
   }
 
   if (ev == InputEvent::Back && _engine.anyDirty()) {
-    _confirm.configure("Discard changes?");
+    _confirm.configure(L10N("Discard changes?"));
     _phase = Phase::Confirm;
     return true;   // swallow Back; the confirm decides
   }

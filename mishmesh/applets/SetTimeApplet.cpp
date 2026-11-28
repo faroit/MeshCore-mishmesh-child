@@ -1,3 +1,4 @@
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/applets/SetTimeApplet.h>
 #include <mishmesh/core/AppletHost.h>
 #include <mishmesh/core/Canvas.h>
@@ -91,7 +92,7 @@ bool SetTimeApplet::onInput(InputEvent ev) {
 int SetTimeApplet::onRender(Canvas& c) {
   int w = c.width(), h = c.height();
   int fh = c.fontHeight(fontBody());
-  c.drawText(fontBody(), w / 2, 2, "Set date & time",
+  c.drawText(fontBody(), w / 2, 2, L10N("Set date & time"),
              DisplayDriver::LIGHT, TextAlign::Center);
 
   // Field text, indexed by logical Field, rendered to match the chosen format.
@@ -100,7 +101,7 @@ int SetTimeApplet::onRender(Canvas& c) {
   snprintf(s[Day], sizeof(s[Day]), nameMonth ? "%u" : "%02u", _lt.day);
   if (nameMonth)
     snprintf(s[Month], sizeof(s[Month]), "%s",
-             (_lt.month >= 1 && _lt.month <= 12) ? MONTHS[_lt.month - 1] : "");
+             (_lt.month >= 1 && _lt.month <= 12) ? translate(MONTHS[_lt.month - 1]) : "");
   else
     snprintf(s[Month], sizeof(s[Month]), "%02u", _lt.month);
   snprintf(s[Year],   sizeof(s[Year]),   "%u",   _lt.year);
@@ -136,7 +137,7 @@ int SetTimeApplet::onRender(Canvas& c) {
   c.drawText(fontBody(), x, timeY, ":", DisplayDriver::LIGHT, TextAlign::Left); x += sepW(":");
   x += drawField(x, timeY, s[_order[4]], _field == 4);
 
-  c.drawText(fontBody(), w / 2, h - fh, "Select to save",
+  c.drawText(fontBody(), w / 2, h - fh, L10N("Select to save"),
              DisplayDriver::LIGHT, TextAlign::Center);
   return 500;
 }

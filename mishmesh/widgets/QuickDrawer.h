@@ -8,17 +8,17 @@ namespace mishmesh {
 
 class Canvas;
 
-// The Home quick-toggles shade: BLE / Sound / GPS / Advert / Theme tiles.
+// The Home quick-toggles shade.
 // Owned and drawn by HomeApplet (not pushed onto the applet stack) so the
 // real face stays visible under the panel while it slides. While open it
 // consumes all input; Back or NavUp starts the slide-out.
 //
-// Tile language: FILL is state (filled = on/audible, outline = off or a
-// stateless action), the RING around a tile is focus. The BLE tile is
-// omitted entirely on builds without BLE (bleSupported() false).
+// Fill shows on/off state, marks beneath the sun show the brightness level,
+// and the ring around a tile is focus. The BLE tile is omitted on builds
+// without BLE (bleSupported() false).
 class QuickDrawer {
 public:
-  enum Tile : int { Ble = 0, Sound, Gps, Advert, Theme, TILE_COUNT };
+  enum Tile : int { Ble = 0, Sound, Brightness, Gps, Advert, Theme, TILE_COUNT };
 
   void bind(const AppletContext& ctx);
   void open();

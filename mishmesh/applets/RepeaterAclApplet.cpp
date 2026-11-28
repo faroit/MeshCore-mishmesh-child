@@ -1,4 +1,5 @@
 // mishmesh/applets/RepeaterAclApplet.cpp
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/applets/RepeaterAclApplet.h>
 #include <mishmesh/core/StrUtil.h>
 #include <mishmesh/applets/AppletChrome.h>
@@ -14,7 +15,7 @@
 namespace mishmesh {
 
 static const char* roleName(uint8_t p) {
-  switch (p & 3) { case 1: return "RO"; case 2: return "RW"; case 3: return "Admin"; default: return "-"; }
+  switch (p & 3) { case 1: return L10N("RO"); case 2: return L10N("RW"); case 3: return L10N("Admin"); default: return "-"; }
 }
 static void hex12(char* out, const uint8_t* pk) {
   static const char* H = "0123456789abcdef";
@@ -24,14 +25,14 @@ static void hex12(char* out, const uint8_t* pk) {
 
 const char* RepeaterAclApplet::ListModel_::label(int i) const {
   static char buf[24];
-  if (i >= p->_view.count) return "Add user";
+  if (i >= p->_view.count) return L10N("Add user");
   char h[13]; hex12(h, p->_view.entries[i].pubkey);
   snprintf(buf, sizeof(buf), "%s %s", h, roleName(p->_view.entries[i].perms));
   return buf;
 }
 
 // Level chooser model: Read-only / Read-write / Admin / Remove.
-static const char* const LEVEL_LABELS[] = {"Read-only", "Read-write", "Admin", "Remove"};
+static const char* const LEVEL_LABELS[] = {L10N_MARK("Read-only"), L10N_MARK("Read-write"), L10N_MARK("Admin"), L10N_MARK("Remove")};
 static StaticListModel s_levelModel(LEVEL_LABELS, 4);
 static const uint8_t LEVEL_PERMS[4] = {1, 2, 3, 0};   // RO, RW, Admin, Remove(=0)
 
@@ -99,17 +100,17 @@ int RepeaterAclApplet::onRender(Canvas& c) {
         } else _req.rearm(seq);
       }
     } else if (st == PendingRequest::State::TimedOut) {
-      strncpy(_status, "[no response]", sizeof(_status) - 1); _op = Op::None; _phase = Phase::List;
+      strncpy(_status, L10N("[no response]"), sizeof(_status) - 1); _op = Op::None; _phase = Phase::List;
     }
   }
 
-  int bh = drawTopBar(c, _bar, _name[0] ? _name : "Access", _app, w);
+  int bh = drawTopBar(c, _bar, _name[0] ? _name : L10N("Access"), _app, w);
   int top = bh + 1, bottom = h - caph - 1;
   if (_phase == Phase::Loading) {
-    c.drawTextCentered(fontBody(), 0, top, w, bottom - top, "Loading...", DisplayDriver::LIGHT);
+    c.drawTextCentered(fontBody(), 0, top, w, bottom - top, L10N("Loading..."), DisplayDriver::LIGHT);
   } else {
     _menu.draw(c, 0, top, w, bottom - top);
-    const char* status = _phase == Phase::Busy ? "Working..." : (_view.count == 0 ? "No users" : _status);
+    const char* status = _phase == Phase::Busy ? L10N("Working...") : (_view.count == 0 ? L10N("No users") : _status);
     c.drawText(cap, 2, bottom, status, DisplayDriver::LIGHT, TextAlign::Left);
   }
   if (_phase == Phase::Level) {

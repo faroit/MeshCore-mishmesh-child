@@ -35,9 +35,11 @@ class ScrollText : public Widget {
   static const int MAX_LINES = 16;
 public:
   static const int LINE_LEN = 64;
+  static const int MAX_BORROWED_LINES = 32;
 private:
   char        _lines[MAX_LINES][LINE_LEN];
   int         _count;
+  const char* const* _borrowed = nullptr;
   Widget*     _header;
   int         _headerH;
   Widget*     _footer = nullptr;   // optional widget below the lines, scrolls with them
@@ -57,6 +59,7 @@ public:
   // that shouldn't jump the user back to the top); default snaps to the top.
   void clear(bool keepScroll = false) {
     _count = 0;
+    _borrowed = nullptr;
     if (!keepScroll) { _scrollPx = _scrollTarget = 0; _animReady = false; }
   }
   void setHeader(Widget* hdr, int height) { _header = hdr; _headerH = height; }
@@ -70,13 +73,15 @@ public:
   // Opt-in (default off) so existing single-line callers are unchanged. For consoles
   // / long-form text where full readability matters more than one row per entry.
   void setWrap(bool on) { _wrap = on; }
+  // Read from caller-owned lines until clear(); no text is copied.
+  void setLines(const char* const* lines, int count);
   void addLine(const char* s);
   void addf(const char* fmt, ...);
   // Snap the view to the bottom on the next draw (e.g. after appending output).
   // draw() clamps the oversized target to the real max scroll.
   void scrollToEnd() { _scrollTarget = (1 << 20); _animReady = false; }
   int  count() const { return _count; }
-  const char* lineForTest(int i) const { return (i >= 0 && i < _count) ? _lines[i] : ""; }
+  const char* lineForTest(int i) const { return (i >= 0 && i < _count) ? line(i) : ""; }
   bool needsAnimation() const { return _animating; }
   // Unwrapped height of the current lines plus header/footer - what a modal
   // frame around this panel should size itself to. A setWrap(true) caller can
@@ -91,6 +96,9 @@ public:
   }
   bool onInput(InputEvent ev) override;     // NavUp/Down scroll; else false
   void draw(Canvas& c, int x, int y, int w, int h) override;
+
+private:
+  const char* line(int i) const { return _borrowed ? _borrowed[i] : _lines[i]; }
 };
 
 }  // namespace mishmesh

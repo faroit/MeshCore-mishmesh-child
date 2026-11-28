@@ -1,3 +1,4 @@
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/applets/settings/RepeatAlertPanel.h>
 #include <mishmesh/core/Canvas.h>
 #include <stdio.h>
@@ -13,14 +14,14 @@ static int optIndex(const uint8_t* opts, int n, int mins) {
 }
 
 void repeatIntervalLabel(int mins, char* out, uint16_t cap) {
-  if (mins <= 0) snprintf(out, cap, "Off");
-  else           snprintf(out, cap, "%d min", mins);
+  if (mins <= 0) snprintf(out, cap, L10N("Off"));
+  else           snprintf(out, cap, L10N("%d min"), mins);
 }
 
 void repeatStopLabel(int mins, char* out, uint16_t cap) {
-  if (mins <= 0)      snprintf(out, cap, "Never");
-  else if (mins == 60) snprintf(out, cap, "1 hour");
-  else                 snprintf(out, cap, "%d min", mins);
+  if (mins <= 0)      snprintf(out, cap, L10N("Never"));
+  else if (mins == 60) snprintf(out, cap, L10N("1 hour"));
+  else                 snprintf(out, cap, L10N("%d min"), mins);
 }
 
 static void intervalStepLabel(int idx, char* out, uint16_t cap) {
@@ -31,7 +32,7 @@ static void stopStepLabel(int idx, char* out, uint16_t cap) {
 }
 
 const char* RepeatAlertPanel::Model::label(int i) const {
-  return i == 0 ? "Every" : "Stop after";
+  return i == 0 ? L10N("Every") : L10N("Stop after");
 }
 
 const char* RepeatAlertPanel::Model::value(int i) const {
@@ -79,11 +80,11 @@ bool RepeatAlertPanel::onInput(InputEvent ev) {
   if (ev == InputEvent::Select) {
     MessagesConfig cfg = _svc ? _svc->getMessagesConfig() : MessagesConfig();
     if (_list.selected() == (int)Row::Every) {
-      _stepper.configure("Every", optIndex(INTERVAL_OPTS, 7, cfg.repeatMins),
+      _stepper.configure(L10N("Every"), optIndex(INTERVAL_OPTS, 7, cfg.repeatMins),
                          0, 6, intervalStepLabel);
       _editing = Row::Every;
     } else {
-      _stepper.configure("Stop after", optIndex(STOP_OPTS, 5, cfg.repeatStopMins),
+      _stepper.configure(L10N("Stop after"), optIndex(STOP_OPTS, 5, cfg.repeatStopMins),
                          0, 4, stopStepLabel);
       _editing = Row::StopAfter;
     }

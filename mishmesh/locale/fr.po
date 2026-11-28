@@ -1,0 +1,2946 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: mishmesh/applets/MessagePathApplet.cpp
+msgid "  (direct)"
+msgstr "  (direct)"
+
+#: mishmesh/core/TelemetryDecode.cpp
+#, c-format
+msgid "%.0fW"
+msgstr "%.0fW"
+
+#: mishmesh/core/TelemetryDecode.cpp
+#, c-format
+msgid "%.0fhPa"
+msgstr "%.0fhPa"
+
+#: mishmesh/core/TelemetryDecode.cpp
+#, c-format
+msgid "%.0fm"
+msgstr "%.0fm"
+
+#: mishmesh/core/TelemetryDecode.cpp
+#, c-format
+msgid "%.1fC"
+msgstr "%.1fC"
+
+#: mishmesh/core/TelemetryDecode.cpp
+#, c-format
+msgid "%.2fV"
+msgstr "%.2fV"
+
+#: mishmesh/core/TelemetryDecode.cpp
+#, c-format
+msgid "%.3fA"
+msgstr "%.3fA"
+
+#: mishmesh/applets/settings/RadioFormat.cpp
+#, c-format
+msgid "%d dBm chip"
+msgstr "%d dBm puce"
+
+#: mishmesh/applets/ContactDetailApplet.cpp
+#: mishmesh/applets/settings/ContactsSettingsPanel.cpp
+#, c-format
+msgid "%d hops"
+msgstr "%d sauts"
+
+#: mishmesh/applets/settings/RepeatAlertPanel.cpp
+#, c-format
+msgid "%d min"
+msgstr "%d min"
+
+#: mishmesh/applets/settings/BatterySettingsPanel.cpp
+#, c-format
+msgid "%d%%  %u.%02uV"
+msgstr "%d%%  %u.%02uV"
+
+#: mishmesh/applets/ContactDetailApplet.cpp
+#, c-format
+msgid "%d-byte (%d hops)"
+msgstr "%d octets (%d sauts)"
+
+#: mishmesh/core/ContactFormat.h
+#, c-format
+msgid "%ud"
+msgstr "%uj"
+
+#: mishmesh/applets/KeypadApplet.cpp
+msgid "(empty)"
+msgstr "(vide)"
+
+#: mishmesh/applets/JoinPrivateApplet.cpp
+msgid "(none)"
+msgstr "(aucun)"
+
+#: mishmesh/applets/OnboardingApplet.cpp
+msgid "(set)"
+msgstr "(défini)"
+
+#: mishmesh/applets/OnboardingApplet.cpp
+msgid "(unset)"
+msgstr "(non déf.)"
+
+#: mishmesh/applets/PathHashApplet.cpp
+#: mishmesh/applets/settings/ExperimentalSettingsPanel.cpp
+msgid "1 byte"
+msgstr "1 octet"
+
+#: mishmesh/applets/PathHashApplet.cpp
+msgid "1 byte is safest. 2/3 need fw 1.14+ repeaters."
+msgstr "1 octet sûr. 2/3 : relais FW 1.14+."
+
+#: mishmesh/applets/ContactDetailApplet.cpp
+#: mishmesh/applets/settings/ContactsSettingsPanel.cpp
+msgid "1 hop"
+msgstr "1 saut"
+
+#: mishmesh/applets/settings/RepeatAlertPanel.cpp
+msgid "1 hour"
+msgstr "1 heure"
+
+#: mishmesh/applets/PathHashApplet.cpp
+#: mishmesh/applets/settings/ExperimentalSettingsPanel.cpp
+msgid "2 byte"
+msgstr "2 octets"
+
+#: mishmesh/applets/PathHashApplet.cpp
+#: mishmesh/applets/settings/ExperimentalSettingsPanel.cpp
+msgid "3 byte"
+msgstr "3 octets"
+
+#: mishmesh/applets/AboutApplet.cpp
+msgid "About"
+msgstr "À propos"
+
+#: mishmesh/applets/RepeaterAclApplet.cpp
+msgid "Access"
+msgstr "Accès"
+
+#: mishmesh/applets/RepeaterSettingsApplet.cpp
+msgid "Access control"
+msgstr "Contrôle d'accès"
+
+#: mishmesh/sound/Sounds.cpp
+msgid "Ack"
+msgstr "Accusé"
+
+#: mishmesh/applets/RepeaterActionsPanel.cpp
+#: mishmesh/applets/RepeaterSettingsApplet.cpp
+msgid "Actions"
+msgstr "Actions"
+
+#: mishmesh/applets/ParentControlsApplet.cpp
+msgid "Add allowed contact"
+msgstr "Autoriser un contact"
+
+#: mishmesh/applets/ClockApplet.cpp
+msgid "Add city"
+msgstr "Nouvelle ville"
+
+#: mishmesh/applets/RepeaterRegionsApplet.cpp
+msgid "Add region"
+msgstr "Nouvelle région"
+
+#: mishmesh/applets/settings/QuickRepliesPanel.h
+msgid "Add reply..."
+msgstr "Nouvelle réponse"
+
+#: mishmesh/applets/DiscoverDetailApplet.cpp
+msgid "Add to contacts"
+msgstr "Ajouter aux contacts"
+
+#: mishmesh/applets/ContactDetailApplet.cpp
+msgid "Add to favorites"
+msgstr "Ajouter aux favoris"
+
+#: mishmesh/applets/RepeaterAclApplet.cpp
+msgid "Add user"
+msgstr "Nouvel usager"
+
+#: mishmesh/applets/ParentControlsApplet.cpp
+msgid "Add: "
+msgstr "Ajout : "
+
+#: mishmesh/applets/DiscoverDetailApplet.cpp
+msgid "Added to contacts"
+msgstr "Contact ajouté"
+
+#: mishmesh/applets/ContactDetailApplet.cpp
+msgid "Added to favorites"
+msgstr "Ajouté aux favoris"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Adelaide"
+msgstr "Adelaide"
+
+#: mishmesh/applets/RepeaterAclApplet.cpp
+msgid "Admin"
+msgstr "Admin"
+
+#: mishmesh/applets/ParentControlsApplet.cpp
+msgid "Admin access off"
+msgstr "Accès admin coupé"
+
+#: mishmesh/applets/ParentControlsApplet.cpp
+msgid "Admin access on"
+msgstr "Accès admin actif"
+
+#: mishmesh/applets/RepeaterSettingsApplet.cpp
+msgid "Admin pass"
+msgstr "Mdp admin"
+
+#: mishmesh/applets/AdvertApplet.cpp
+#: mishmesh/applets/RepeaterSettingsApplet.cpp
+#: mishmesh/applets/SettingsApplet.cpp
+#: mishmesh/applets/settings/AdvertSettingsPanel.h
+msgid "Advert"
+msgstr "Annonce"
+
+#: mishmesh/widgets/QuickDrawer.cpp
+msgid "Advert - hold: flood"
+msgstr "Annonce – long : diffusion"
+
+#: mishmesh/applets/AdvertApplet.cpp mishmesh/widgets/QuickDrawer.cpp
+msgid "Advert failed"
+msgstr "Échec de l'annonce"
+
+#: mishmesh/applets/AirtimeApplet.cpp
+msgid "Airtime"
+msgstr "Temps radio"
+
+#: mishmesh/applets/ClockAlertApplet.cpp mishmesh/applets/ClockApplet.cpp
+msgid "Alarm"
+msgstr "Alarme"
+
+#: mishmesh/applets/ClockApplet.cpp
+msgid "Alarm could not be saved"
+msgstr "Alarme non enregistrée"
+
+#: mishmesh/applets/ClockApplet.cpp
+msgid "Alarm set"
+msgstr "Alarme réglée"
+
+#: mishmesh/applets/settings/TimeSettingsPanel.cpp
+msgid "Alarm sound"
+msgstr "Son d'alarme"
+
+#: mishmesh/applets/ClockApplet.cpp
+msgid "Alarm time"
+msgstr "Heure d'alarme"
+
+#: mishmesh/applets/settings/TimeSettingsPanel.cpp
+msgid "Alarm volume"
+msgstr "Volume alarme"
+
+#: mishmesh/applets/ChatNotifyApplet.cpp mishmesh/core/MessagesService.h
+#: mishmesh/widgets/ChatMenu.h
+msgid "All"
+msgstr "Tout"
+
+#: mishmesh/applets/OnboardingApplet.cpp
+msgid "All set"
+msgstr "Tout est prêt"
+
+#: mishmesh/applets/ContactPermissionsApplet.cpp
+msgid "Allow telemetry"
+msgstr "Autoriser la télémétrie"
+
+#: mishmesh/applets/ParentControlsApplet.cpp
+msgid "Allowed contacts"
+msgstr "Contacts autorisés"
+
+#: mishmesh/applets/ParentControlsApplet.cpp
+msgid "Allowed: "
+msgstr "Autorisé : "
+
+#: mishmesh/applets/ClockApplet.cpp
+msgid "Already added"
+msgstr "Déjà ajouté"
+
+#: mishmesh/applets/MessagesApplet.cpp
+msgid "Already joined"
+msgstr "Déjà rejoint"
+
+#: mishmesh/core/TelemetryDecode.cpp
+msgid "Altitude"
+msgstr "Altitude"
+
+#: mishmesh/core/WakeHome.h
+msgid "Always"
+msgstr "Toujours"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Amsterdam"
+msgstr "Amsterdam"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Anchorage"
+msgstr "Anchorage"
+
+#: mishmesh/applets/RepeaterIdentityApplet.cpp
+msgid "Apply failed"
+msgstr "Échec d'application"
+
+#: mishmesh/applets/HomeApplet.cpp
+msgid "Apps"
+msgstr "Apps"
+
+#: mishmesh/core/TimeFormat.cpp
+msgid "Apr"
+msgstr "avr"
+
+#: mishmesh/sound/Sounds.cpp
+msgid "Arpeggio"
+msgstr "Athènes"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Athens"
+msgstr "Athens"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Auckland"
+msgstr "Auckland"
+
+#: mishmesh/core/TimeFormat.cpp
+msgid "Aug"
+msgstr "aoû"
+
+#: mishmesh/applets/settings/RadioPresets.cpp
+msgid "Australia"
+msgstr "Australie"
+
+#: mishmesh/applets/settings/RadioPresets.cpp
+msgid "Australia (Mid)"
+msgstr "Australie (moyen)"
+
+#: mishmesh/applets/settings/RadioPresets.cpp
+msgid "Australia (Narrow)"
+msgstr "Australie (étroit)"
+
+#: mishmesh/applets/settings/RadioPresets.cpp
+msgid "Australia: QLD"
+msgstr "Australie : QLD"
+
+#: mishmesh/applets/settings/RadioPresets.cpp
+msgid "Australia: SA, WA"
+msgstr "Australie : SA, WA"
+
+#: mishmesh/applets/settings/DisplaySettingsPanel.cpp
+#: mishmesh/core/SleepScreen.cpp
+msgid "Auto"
+msgstr "Auto"
+
+#: mishmesh/applets/settings/MessagesSettingsPanel.cpp
+msgid "Auto reset DM paths"
+msgstr "Réinit. auto trajets MP"
+
+#: mishmesh/applets/settings/MessagesSettingsPanel.cpp
+msgid "Auto retry DMs"
+msgstr "Renvoi auto des MP"
+
+#: mishmesh/applets/settings/ContactsSettingsPanel.cpp
+msgid "Auto-add Repeaters"
+msgstr "Auto : relais"
+
+#: mishmesh/applets/settings/ContactsSettingsPanel.cpp
+msgid "Auto-add Rooms"
+msgstr "Auto : salons"
+
+#: mishmesh/applets/settings/ContactsSettingsPanel.cpp
+msgid "Auto-add Sensors"
+msgstr "Auto : capteurs"
+
+#: mishmesh/applets/settings/ContactsSettingsPanel.cpp
+msgid "Auto-add Users"
+msgstr "Auto : usagers"
+
+#: mishmesh/applets/settings/ContactsSettingsPanel.cpp
+msgid "Auto-add all"
+msgstr "Auto : tous"
+
+#: mishmesh/applets/ClockApplet.cpp
+msgid "Auto-advance"
+msgstr "Suite auto"
+
+#: mishmesh/applets/OnboardingApplet.cpp
+msgid "Auto-sync"
+msgstr "Synchro auto"
+
+#: mishmesh/applets/game2048/game/game.cpp
+msgid "BOOM!"
+msgstr "BOOM!"
+
+#: mishmesh/applets/ClockApplet.cpp
+msgid "BREAK"
+msgstr "PAUSE"
+
+#: mishmesh/applets/ServerLoginApplet.cpp
+msgid "Back to cancel"
+msgstr "Retour : annuler"
+
+#: mishmesh/applets/ClockAlertApplet.cpp
+msgid "Back to focus"
+msgstr "Retour au focus"
+
+#: mishmesh/applets/LockApplet.cpp
+msgid "Back x3 to unlock"
+msgstr "Retour 3× : déverr."
+
+#. TRANSLATORS: OLED max 124 px (Caption).
+#: mishmesh/applets/TimerRequestApplet.cpp
+msgid "Back: hide timer"
+msgstr "Retour : masquer"
+
+#: mishmesh/applets/RepeaterIdentityApplet.cpp
+msgid "Bad seed (need 64 hex)"
+msgstr "Graine invalide (64 hex)"
+
+#: mishmesh/applets/RepeaterRadioPanel.cpp
+#: mishmesh/applets/RepeaterRadioPanel.h
+#: mishmesh/applets/settings/RadioSettingsPanel.cpp
+msgid "Bandwidth"
+msgstr "Bande passante"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Bangkok"
+msgstr "Bangkok"
+
+#: mishmesh/applets/SettingsApplet.cpp
+#: mishmesh/applets/settings/BatterySettingsPanel.h
+msgid "Battery"
+msgstr "Batterie"
+
+#: mishmesh/applets/StatusApplet.cpp
+#: mishmesh/applets/settings/SystemInfoPanel.cpp
+#, c-format
+msgid "Battery: %u.%02uV"
+msgstr "Batterie : %u.%02uV"
+
+#: mishmesh/applets/settings/SystemInfoPanel.cpp
+msgid "Battery: --"
+msgstr "Batterie : --"
+
+#: mishmesh/sound/Sounds.cpp
+msgid "Beeper"
+msgstr "Bip"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Beijing"
+msgstr "Pékin"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Berlin"
+msgstr "Berlin"
+
+#: mishmesh/applets/MathGameApplet.cpp
+msgid "Best time"
+msgstr "Meilleur temps"
+
+#: mishmesh/sound/Sounds.cpp
+msgid "Big Ben"
+msgstr "Big Ben"
+
+#: mishmesh/applets/ClockApplet.cpp
+msgid "Blocks per set"
+msgstr "Blocs par série"
+
+#: mishmesh/widgets/QuickDrawer.cpp
+msgid "Bluetooth - connected"
+msgstr "Bluetooth – connecté"
+
+#: mishmesh/widgets/QuickDrawer.cpp
+msgid "Bluetooth - off"
+msgstr "Bluetooth – coupé"
+
+#: mishmesh/widgets/QuickDrawer.cpp
+msgid "Bluetooth - on"
+msgstr "Bluetooth – actif"
+
+#: mishmesh/core/Actions.cpp
+msgid "Bluetooth off"
+msgstr "Bluetooth coupé"
+
+#: mishmesh/core/Actions.cpp
+msgid "Bluetooth on"
+msgstr "Bluetooth actif"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Bogota"
+msgstr "Bogotá"
+
+#: mishmesh/applets/settings/RadioPresets.cpp
+msgid "Brazil"
+msgstr "Brésil"
+
+#: mishmesh/applets/ClockAlertApplet.cpp
+msgid "Break time"
+msgstr "C'est la pause"
+
+#: mishmesh/widgets/QuickDrawer.cpp
+#, c-format
+msgid "Brightness - %s"
+msgstr "Luminosité : %s"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Brisbane"
+msgstr "Brisbane"
+
+#: mishmesh/applets/AirtimeApplet.cpp
+msgid "Budget"
+msgstr "Quota"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Buenos Aires"
+msgstr "Buenos Aires"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Cairo"
+msgstr "Le Caire"
+
+#: mishmesh/applets/settings/BatterySettingsPanel.cpp
+msgid "Calibration"
+msgstr "Étalonnage"
+
+#: mishmesh/applets/CallBellApplet.cpp
+msgid "Calling"
+msgstr "Appel"
+
+#: mishmesh/widgets/ConfirmDialog.cpp
+msgid "Cancel"
+msgstr "Annuler"
+
+#: mishmesh/applets/ChannelShareApplet.cpp
+msgid "Center to show QR"
+msgstr "OK : voir le QR"
+
+#: mishmesh/applets/ChannelShareApplet.cpp
+msgid "Center to show key"
+msgstr "OK : voir la clé"
+
+#: mishmesh/applets/ParentControlsApplet.cpp
+msgid "Change PIN"
+msgstr "Changer le PIN"
+
+#: mishmesh/applets/RepeaterSettingsApplet.cpp
+msgid "Change identity"
+msgstr "Changer l'identité"
+
+#: mishmesh/applets/settings/MessagesSettingsPanel.cpp
+msgid "Channel msgs"
+msgstr "Msg canal"
+
+#: mishmesh/applets/settings/MessagesSettingsPanel.cpp
+msgid "Channel sound"
+msgstr "Son de canal"
+
+#: mishmesh/applets/MessagesApplet.cpp
+msgid "Channels full"
+msgstr "Canaux pleins"
+
+#: mishmesh/widgets/ChatMenu.cpp
+msgid "Chat cleared"
+msgstr "Chat vidé"
+
+#: mishmesh/widgets/ChatMenu.cpp
+msgid "Chat deleted"
+msgstr "Chat supprimé"
+
+#: mishmesh/applets/MessagesApplet.cpp
+msgid "Chats"
+msgstr "Discussions"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Chicago"
+msgstr "Chicago"
+
+#: mishmesh/applets/ParentControlsApplet.cpp
+msgid "Child mode"
+msgstr "Mode enfant"
+
+#: mishmesh/applets/settings/RadioSettingsPanel.cpp
+msgid "Chip power (dBm)"
+msgstr "Puiss. puce (dBm)"
+
+#: mishmesh/sound/Sounds.cpp
+msgid "Chirp"
+msgstr "Gazouillis"
+
+#: mishmesh/applets/HelpApplet.cpp
+msgid "Choose when the alarm repeats."
+msgstr "Choisis les jours de l'alarme."
+
+#: mishmesh/applets/ClockApplet.cpp
+msgid "City removed"
+msgstr "Ville retirée"
+
+#: mishmesh/widgets/ChatMenu.h
+msgid "Clear chat"
+msgstr "Vider le chat"
+
+#: mishmesh/applets/ContactDetailApplet.cpp
+msgid "Clear conversation"
+msgstr "Vider l'historique"
+
+#: mishmesh/applets/ContactDetailApplet.cpp
+msgid "Clear conversation?"
+msgstr "Vider l'historique ?"
+
+#: mishmesh/widgets/ChatMenu.cpp
+msgid "Clear this chat?"
+msgstr "Vider ce chat ?"
+
+#: mishmesh/applets/ContactDetailApplet.cpp
+msgid "Cleared"
+msgstr "Vidé"
+
+#: mishmesh/applets/ClockApplet.cpp mishmesh/core/SleepScreen.cpp
+msgid "Clock"
+msgstr "Horloge"
+
+#: mishmesh/applets/ClockApplet.cpp
+msgid "Clock not set"
+msgstr "Horloge non réglée"
+
+#: mishmesh/applets/StatusApplet.cpp
+#, c-format
+msgid "Clock: %02u:%02u"
+msgstr "Heure : %02u:%02u"
+
+#: mishmesh/applets/StatusApplet.cpp
+msgid "Clock: --"
+msgstr "Heure : --"
+
+#: mishmesh/applets/RepeaterManageApplet.cpp
+msgid "Cmd"
+msgstr "Cmd"
+
+#: mishmesh/applets/RepeaterRadioPanel.cpp
+#: mishmesh/applets/RepeaterRadioPanel.h
+#: mishmesh/applets/settings/RadioSettingsPanel.cpp
+msgid "Coding rate"
+msgstr "Taux de codage"
+
+#: mishmesh/applets/RepeaterSettingsApplet.cpp
+msgid "Coming soon"
+msgstr "Bientôt"
+
+#: mishmesh/applets/CommandLineApplet.cpp
+msgid "Command"
+msgstr "Commande"
+
+#: mishmesh/sound/Sounds.cpp mishmesh/widgets/ConfirmDialog.cpp
+msgid "Confirm"
+msgstr "Confirmer"
+
+#: mishmesh/core/ContactFormat.h
+msgid "Contact"
+msgstr "Contact"
+
+#: mishmesh/applets/ContactDetailApplet.cpp
+msgid "Contact deleted"
+msgstr "Contact supprimé"
+
+#: mishmesh/applets/ContactsApplet.cpp mishmesh/applets/SettingsApplet.cpp
+#: mishmesh/applets/settings/ContactsSettingsPanel.h
+msgid "Contacts"
+msgstr "Contacts"
+
+#: mishmesh/applets/ContactsFullApplet.cpp
+msgid "Contacts full"
+msgstr "Contacts pleins"
+
+#: mishmesh/applets/settings/SystemInfoPanel.cpp
+#, c-format
+msgid "Contacts: %u/%u"
+msgstr "Contacts : %u/%u"
+
+#: mishmesh/applets/settings/DisplaySettingsPanel.cpp
+msgid "Controls"
+msgstr "Commandes"
+
+#. TRANSLATORS: OLED max 124 px (Body).
+#: mishmesh/applets/ParentControlsApplet.cpp
+msgid "Controls unavailable"
+msgstr "Contrôles indisponibles"
+
+#: mishmesh/applets/DiscoverDetailApplet.cpp
+msgid "Couldn't add contact"
+msgstr "Ajout de contact impossible"
+
+#: mishmesh/applets/MessagesApplet.cpp
+msgid "Create private"
+msgstr "Créer canal privé"
+
+#: mishmesh/applets/MessagesApplet.cpp
+msgid "Create private channel"
+msgstr "Créer un canal privé"
+
+#: mishmesh/applets/MessagesApplet.cpp
+#, c-format
+msgid "Created %s"
+msgstr "Créé : %s"
+
+#: mishmesh/core/TelemetryDecode.cpp
+msgid "Current"
+msgstr "Courant"
+
+#: mishmesh/applets/RepeaterRadioPanel.h
+#: mishmesh/applets/settings/RadioSettingsPanel.cpp
+msgid "Custom"
+msgstr "Perso"
+
+#: mishmesh/applets/settings/RadioPresets.cpp
+msgid "Czech Republic (Narrow)"
+msgstr "Tchéquie (étroit)"
+
+#: mishmesh/applets/KeypadApplet.cpp
+msgid "DEL"
+msgstr "EFF"
+
+#: mishmesh/applets/settings/MessagesSettingsPanel.cpp
+msgid "DM acks"
+msgstr "Accusés MP"
+
+#: mishmesh/core/ClockService.cpp
+msgid "Daily"
+msgstr "Chaque jour"
+
+#: mishmesh/applets/settings/TimeSettingsPanel.cpp
+msgid "Date format"
+msgstr "Format date"
+
+#: mishmesh/applets/ClockApplet.h
+msgid "Days"
+msgstr "Jours"
+
+#: mishmesh/applets/StatusApplet.cpp
+#, c-format
+msgid "Debug: %u"
+msgstr "Débog. : %u"
+
+#: mishmesh/core/TimeFormat.cpp
+msgid "Dec"
+msgstr "déc"
+
+#: mishmesh/applets/ChatNotifyApplet.cpp mishmesh/applets/SoundPickerApplet.cpp
+#: mishmesh/applets/WakeOverrideApplet.cpp mishmesh/sound/Sounds.cpp
+msgid "Default"
+msgstr "Défaut"
+
+#: mishmesh/applets/MessageThreadApplet.h
+#: mishmesh/applets/settings/QuickRepliesPanel.cpp
+msgid "Delete"
+msgstr "Supprimer"
+
+#: mishmesh/widgets/ChatMenu.h
+msgid "Delete chat"
+msgstr "Supprimer le chat"
+
+#: mishmesh/applets/ContactDetailApplet.cpp
+msgid "Delete contact"
+msgstr "Supprimer contact"
+
+#: mishmesh/applets/RepeaterRegionsApplet.cpp
+msgid "Delete region"
+msgstr "Supprimer région"
+
+#: mishmesh/widgets/ChatMenu.cpp
+msgid "Delete this chat?"
+msgstr "Supprimer ce chat ?"
+
+#: mishmesh/applets/ContactDetailApplet.cpp
+msgid "Delete this contact?"
+msgstr "Supprimer ce contact ?"
+
+#: mishmesh/applets/settings/QuickRepliesPanel.cpp
+msgid "Delete this reply?"
+msgstr "Effacer la réponse ?"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Delhi"
+msgstr "Delhi"
+
+#: mishmesh/applets/QuestionApplet.cpp
+msgid "Delivered"
+msgstr "Distribué"
+
+#: mishmesh/applets/MessageThreadApplet.cpp
+#, c-format
+msgid "Delivered %.1fs"
+msgstr "Distribué %.1fs"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Denver"
+msgstr "Denver"
+
+#: mishmesh/applets/MessagePathApplet.cpp
+msgid "Details not available"
+msgstr "Détails indisponibles"
+
+#: mishmesh/applets/OnboardingApplet.cpp
+#: mishmesh/applets/settings/AdvertSettingsPanel.cpp
+#: mishmesh/applets/settings/AdvertSettingsPanel.h
+msgid "Device name"
+msgstr "Nom de l'appareil"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Dhaka"
+msgstr "Dacca"
+
+#: mishmesh/sound/Sounds.cpp
+msgid "Ding"
+msgstr "Ting"
+
+#: mishmesh/applets/MessagePathApplet.cpp
+#: mishmesh/applets/settings/ContactsSettingsPanel.cpp
+msgid "Direct"
+msgstr "Direct"
+
+#: mishmesh/applets/MessagePathApplet.cpp
+msgid "Direct (no path)"
+msgstr "Direct (sans trajet)"
+
+#: mishmesh/applets/settings/MessagesSettingsPanel.cpp
+msgid "Direct msg acks"
+msgstr "Accusés des MP"
+
+#: mishmesh/applets/settings/MessagesSettingsPanel.cpp
+msgid "Direct msgs"
+msgstr "Msg privés"
+
+#: mishmesh/applets/settings/MessagesSettingsPanel.cpp
+msgid "Direct sound"
+msgstr "Son des MP"
+
+#: mishmesh/applets/KeypadApplet.cpp mishmesh/applets/RepeaterRadioPanel.cpp
+#: mishmesh/applets/RepeaterSettingsPanel.cpp
+msgid "Discard changes?"
+msgstr "Annuler les modifs ?"
+
+#: mishmesh/applets/ContactsApplet.cpp
+msgid "Discover"
+msgstr "Découvrir"
+
+#: mishmesh/applets/DiscoverApplet.cpp
+msgid "Discover Repeaters"
+msgstr "Chercher des relais"
+
+#: mishmesh/applets/DiscoverApplet.cpp
+msgid "Discover Sensors"
+msgstr "Chercher des capteurs"
+
+#: mishmesh/applets/ContactsApplet.cpp
+msgid "Discover nodes"
+msgstr "Chercher des nœuds"
+
+#: mishmesh/applets/DiscoverApplet.cpp
+msgid "Discovery sent"
+msgstr "Recherche envoyée"
+
+#: mishmesh/applets/SettingsApplet.cpp
+#: mishmesh/applets/settings/BatterySettingsPanel.cpp
+#: mishmesh/applets/settings/DisplaySettingsPanel.h
+msgid "Display"
+msgstr "Affichage"
+
+#: mishmesh/applets/settings/DisplaySettingsPanel.cpp
+msgid "Display language"
+msgstr "Langue d'affichage"
+
+#: mishmesh/applets/ContactDetailApplet.cpp
+#: mishmesh/applets/DiscoverDetailApplet.cpp
+#, c-format
+msgid "Distance: %.2f km"
+msgstr "Distance : %.2f km"
+
+#: mishmesh/applets/RepeaterActionsPanel.cpp
+msgid "Done"
+msgstr "Terminé"
+
+#: mishmesh/sound/Sounds.cpp
+msgid "Droplet"
+msgstr "Goutte"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Dubai"
+msgstr "Dubaï"
+
+#: mishmesh/applets/StatusApplet.cpp
+#, c-format
+msgid "Dups f%u d%u"
+msgstr "Doubl. f%u d%u"
+
+#: mishmesh/applets/settings/RadioPresets.cpp
+msgid "EU 433MHz (Long Range)"
+msgstr "UE 433 MHz (longue portée)"
+
+#: mishmesh/applets/settings/RadioPresets.cpp
+msgid "EU/UK (Narrow)"
+msgstr "UE/RU (étroit)"
+
+#: mishmesh/applets/settings/QuickRepliesPanel.cpp
+msgid "Edit"
+msgstr "Modifier"
+
+#: mishmesh/widgets/ListMenu.cpp
+msgid "Empty"
+msgstr "Vide"
+
+#: mishmesh/applets/OnboardingApplet.cpp
+msgid "Enable GPS"
+msgstr "Activer le GPS"
+
+#: mishmesh/applets/ClockApplet.h
+msgid "Enabled"
+msgstr "Actif"
+
+#: mishmesh/applets/ParentControlsApplet.cpp
+msgid "Enter parent PIN"
+msgstr "Saisir le PIN parent"
+
+#: mishmesh/applets/RepeaterIdentityApplet.cpp
+msgid "Enter seed"
+msgstr "Saisir la graine"
+
+#: mishmesh/applets/settings/SystemInfoPanel.cpp
+msgid "Erase all incl. identity. Can't undo."
+msgstr "Tout effacer, identité incluse. Irréversible."
+
+#: mishmesh/applets/settings/SystemInfoPanel.cpp
+msgid "Erase data, keep identity. Can't undo."
+msgstr "Effacer sauf identité. Irréversible."
+
+#: mishmesh/sound/Sounds.cpp
+msgid "Error"
+msgstr "Erreur"
+
+#: mishmesh/applets/settings/RepeatAlertPanel.cpp
+msgid "Every"
+msgstr "Toutes les"
+
+#: mishmesh/applets/SettingsApplet.cpp
+#: mishmesh/applets/settings/ExperimentalSettingsPanel.h
+msgid "Experimental"
+msgstr "Expérimental"
+
+#: mishmesh/applets/ClockApplet.cpp
+msgid "FOCUS"
+msgstr "FOCUS"
+
+#: mishmesh/applets/settings/SystemInfoPanel.cpp
+msgid "Factory Reset (full wipe)"
+msgstr "Réinitialiser (tout)"
+
+#: mishmesh/applets/settings/SystemInfoPanel.cpp
+msgid "Factory Reset (keep identity)"
+msgstr "Réinitialiser (garder ID)"
+
+#: mishmesh/applets/ContactDetailApplet.cpp
+#: mishmesh/applets/MessageThreadApplet.cpp mishmesh/applets/MessagesApplet.cpp
+msgid "Failed"
+msgstr "Échec"
+
+#: mishmesh/applets/QuestionApplet.cpp
+msgid "Failed - press to retry"
+msgstr "Échec – OK pour réessayer"
+
+#: mishmesh/applets/ContactsApplet.cpp
+msgid "Favorites"
+msgstr "Favoris"
+
+#: mishmesh/core/TimeFormat.cpp
+msgid "Feb"
+msgstr "fév"
+
+#: mishmesh/core/TelemetryDecode.cpp
+msgid "Field"
+msgstr "Champ"
+
+#: mishmesh/applets/OnboardingApplet.cpp
+msgid "Finish"
+msgstr "Terminer"
+
+#: mishmesh/applets/AdvertApplet.cpp mishmesh/widgets/QuickDrawer.cpp
+msgid "Flood advert sent"
+msgstr "Annonce diffusée"
+
+#: mishmesh/applets/RepeaterSettingsApplet.cpp
+msgid "Flood hr"
+msgstr "Diffusion (h)"
+
+#: mishmesh/applets/AdvertApplet.cpp
+msgid "Flood routed"
+msgstr "Diffusion"
+
+#: mishmesh/applets/ClockApplet.cpp
+msgid "Focus"
+msgstr "Focus"
+
+#: mishmesh/applets/ClockApplet.cpp
+msgid "Focus min"
+msgstr "Focus (min)"
+
+#: mishmesh/applets/RepeaterRadioPanel.h
+#: mishmesh/applets/settings/RadioSettingsPanel.cpp
+msgid "Frequency"
+msgstr "Fréquence"
+
+#: mishmesh/applets/RepeaterRadioPanel.cpp
+#: mishmesh/applets/settings/RadioSettingsPanel.cpp
+msgid "Frequency (MHz)"
+msgstr "Fréquence (MHz)"
+
+#: mishmesh/core/TimeFormat.cpp
+msgid "Fri"
+msgstr "ven"
+
+#: mishmesh/sound/Sounds.cpp
+msgid "Fur Elise"
+msgstr "Lettre à Élise"
+
+#: mishmesh/widgets/QuickDrawer.cpp
+#, c-format
+msgid "GPS - %d sats"
+msgstr "GPS – %d sat."
+
+#: mishmesh/widgets/QuickDrawer.cpp
+msgid "GPS - fix"
+msgstr "GPS – position"
+
+#: mishmesh/widgets/QuickDrawer.cpp
+msgid "GPS - none"
+msgstr "Pas de GPS"
+
+#: mishmesh/widgets/QuickDrawer.cpp
+msgid "GPS - off"
+msgstr "GPS – coupé"
+
+#: mishmesh/widgets/QuickDrawer.cpp
+msgid "GPS - searching"
+msgstr "GPS – recherche"
+
+#: mishmesh/applets/settings/BatterySettingsPanel.cpp
+msgid "Gauge"
+msgstr "Jauge"
+
+#: mishmesh/applets/RepeaterIdentityApplet.cpp
+msgid "Generate random"
+msgstr "Générer au hasard"
+
+#: mishmesh/applets/OnboardingApplet.cpp
+msgid "Get started"
+msgstr "Démarrer"
+
+#: mishmesh/applets/RepeaterSettingsApplet.cpp
+msgid "Guest pass"
+msgstr "Mdp invité"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Halifax"
+msgstr "Halifax"
+
+#: mishmesh/applets/SetPathApplet.cpp
+msgid "Hash size"
+msgstr "Taille du hash"
+
+#: mishmesh/applets/MessagesApplet.cpp
+msgid "Hashtag required"
+msgstr "Hashtag requis"
+
+#: mishmesh/applets/settings/SystemInfoPanel.cpp
+#, c-format
+msgid "Heap free: %s"
+msgstr "Tas libre : %s"
+
+#: mishmesh/applets/settings/SystemInfoPanel.cpp
+#, c-format
+msgid "Heap min: %s"
+msgstr "Tas min. : %s"
+
+#: mishmesh/applets/settings/SystemInfoPanel.cpp
+#, c-format
+msgid "Heap total: %s"
+msgstr "Tas total : %s"
+
+#: mishmesh/applets/MessageThreadApplet.cpp
+#, c-format
+msgid "Heard %u"
+msgstr "Reçu : %u"
+
+#: mishmesh/applets/MessagePathApplet.cpp
+#, c-format
+msgid "Heard %u times"
+msgstr "Entendu %u fois"
+
+#: mishmesh/applets/MessagePathApplet.cpp
+msgid "Heard 1 time"
+msgstr "Entendu 1 fois"
+
+#: mishmesh/applets/MessageThreadApplet.h
+msgid "Heard Repeats"
+msgstr "Répétitions"
+
+#: mishmesh/applets/MessagePathApplet.cpp
+msgid "Heard repeats"
+msgstr "Répétitions"
+
+#: mishmesh/applets/HelpApplet.cpp
+msgid "Help"
+msgstr "Aide"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Helsinki"
+msgstr "Helsinki"
+
+#: mishmesh/applets/game2048/game/draw.cpp
+msgid "HiSco"
+msgstr "Top"
+
+#: mishmesh/applets/settings/DisplaySettingsPanel.cpp mishmesh/core/Actions.cpp
+msgid "High"
+msgstr "Fort"
+
+#: mishmesh/applets/AirtimeApplet.cpp
+msgid "History"
+msgstr "Historique"
+
+#: mishmesh/applets/SettingsApplet.cpp
+#: mishmesh/applets/settings/HomeSettingsPanel.h
+msgid "Home"
+msgstr "Accueil"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Hong Kong"
+msgstr "Hong Kong"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Honolulu"
+msgstr "Honolulu"
+
+#: mishmesh/core/TelemetryDecode.cpp
+msgid "Humidity"
+msgstr "Humidité"
+
+#: mishmesh/applets/RepeaterIdentityApplet.cpp
+msgid "Identity"
+msgstr "Identité"
+
+#: mishmesh/applets/ContactPermissionsApplet.cpp
+msgid "Include location"
+msgstr "Inclure position"
+
+#: mishmesh/applets/ContactPermissionsApplet.cpp
+msgid "Include sensors"
+msgstr "Inclure capteurs"
+
+#: mishmesh/applets/settings/DisplaySettingsPanel.cpp
+msgid "Interface size"
+msgstr "Taille interface"
+
+#: mishmesh/applets/MessagesApplet.cpp
+msgid "Invalid key"
+msgstr "Clé invalide"
+
+#: mishmesh/applets/ContactDetailApplet.cpp
+msgid "Invalid path"
+msgstr "Trajet invalide"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Istanbul"
+msgstr "Istanbul"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Jakarta"
+msgstr "Jakarta"
+
+#: mishmesh/core/TimeFormat.cpp
+msgid "Jan"
+msgstr "jan"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Johannesburg"
+msgstr "Johannesburg"
+
+#: mishmesh/applets/JoinPrivateApplet.cpp
+msgid "Join"
+msgstr "Rejoindre"
+
+#: mishmesh/applets/MessagesApplet.cpp
+msgid "Join hashtag"
+msgstr "Rejoindre hashtag"
+
+#: mishmesh/applets/MessagesApplet.cpp
+msgid "Join hashtag channel"
+msgstr "Rejoindre un canal hashtag"
+
+#: mishmesh/applets/JoinPrivateApplet.cpp
+msgid "Join private"
+msgstr "Canal privé"
+
+#: mishmesh/applets/MessagesApplet.cpp
+msgid "Join private channel"
+msgstr "Rejoindre un canal privé"
+
+#: mishmesh/applets/MessagesApplet.cpp
+msgid "Join public channel"
+msgstr "Rejoindre un canal public"
+
+#: mishmesh/applets/MessagesApplet.cpp
+#, c-format
+msgid "Joined %s"
+msgstr "Rejoint : %s"
+
+#: mishmesh/applets/MessagesApplet.cpp
+msgid "Joined Public"
+msgstr "Canal Public rejoint"
+
+#: mishmesh/applets/MessagesApplet.cpp
+msgid "Joined channel"
+msgstr "Canal rejoint"
+
+#: mishmesh/core/TimeFormat.cpp
+msgid "Jul"
+msgstr "juil"
+
+#: mishmesh/core/TimeFormat.cpp
+msgid "Jun"
+msgstr "juin"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Karachi"
+msgstr "Karachi"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Kathmandu"
+msgstr "Katmandou"
+
+#: mishmesh/applets/JoinPrivateApplet.cpp
+msgid "Key"
+msgstr "Clé"
+
+#: mishmesh/applets/JoinPrivateApplet.cpp
+msgid "Key (32 hex)"
+msgstr "Clé (32 hex)"
+
+#: mishmesh/applets/JoinPrivateApplet.cpp
+msgid "Key: 32 hex chars"
+msgstr "Clé : 32 caractères hex"
+
+#: mishmesh/applets/RepeaterIdentityApplet.cpp
+msgid "Keygen failed"
+msgstr "Échec de clé"
+
+#: mishmesh/sound/Sounds.cpp
+msgid "Knock"
+msgstr "Toc"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Kyiv"
+msgstr "Kyiv"
+
+#: mishmesh/applets/ClockApplet.cpp
+msgid "LONG BREAK"
+msgstr "PAUSE LONGUE"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Lagos"
+msgstr "Lagos"
+
+#: mishmesh/applets/settings/DisplaySettingsPanel.cpp
+#: mishmesh/core/SleepScreen.cpp
+msgid "Landscape"
+msgstr "Paysage"
+
+#: mishmesh/applets/settings/DisplaySettingsPanel.cpp
+#: mishmesh/core/SleepScreen.cpp
+msgid "Landscape flipped"
+msgstr "Paysage inversé"
+
+#: mishmesh/applets/settings/DisplaySettingsPanel.cpp
+msgid "Large"
+msgstr "Grand"
+
+#: mishmesh/applets/HomeApplet.cpp
+msgid "Last"
+msgstr "Dern."
+
+#: mishmesh/applets/ContactDetailApplet.cpp
+#: mishmesh/applets/DiscoverDetailApplet.cpp
+#, c-format
+msgid "Last heard: %s ago"
+msgstr "Entendu il y a %s"
+
+#: mishmesh/applets/RepeaterSettingsApplet.cpp
+msgid "Latitude"
+msgstr "Latitude"
+
+#: mishmesh/applets/settings/HomeSettingsPanel.cpp
+#: mishmesh/applets/settings/HomeSettingsPanel.h
+msgid "Left shortcut"
+msgstr "Racc. gauche"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Lima"
+msgstr "Lima"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Lisbon"
+msgstr "Lisbonne"
+
+#: mishmesh/applets/RepeaterAclApplet.cpp
+#: mishmesh/applets/RepeaterNeighborsApplet.cpp
+#: mishmesh/applets/RepeaterRadioPanel.cpp
+#: mishmesh/applets/RepeaterRegionsApplet.cpp
+#: mishmesh/applets/RepeaterSettingsPanel.cpp mishmesh/applets/StatusApplet.cpp
+msgid "Loading..."
+msgstr "Chargement..."
+
+#: mishmesh/applets/ParentControlsApplet.cpp
+msgid "Lock parent controls"
+msgstr "Verrouiller le menu parent"
+
+#: mishmesh/applets/LockApplet.cpp
+msgid "Locked"
+msgstr "Verrouillé"
+
+#: mishmesh/applets/ParentControlsApplet.cpp
+msgid "Locked: wait and retry"
+msgstr "Verrouillé : attends"
+
+#: mishmesh/applets/ServerLoginApplet.cpp
+msgid "Logging in..."
+msgstr "Connexion..."
+
+#: mishmesh/applets/ServerLoginApplet.cpp
+msgid "Login failed"
+msgstr "Connexion KO"
+
+#: mishmesh/core/SleepScreen.cpp
+msgid "Logo"
+msgstr "Logo"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "London"
+msgstr "Londres"
+
+#: mishmesh/applets/ClockApplet.cpp
+msgid "Long break"
+msgstr "Pause longue"
+
+#: mishmesh/applets/ClockApplet.cpp
+msgid "Long break min"
+msgstr "Pause longue (min)"
+
+#: mishmesh/applets/RepeaterSettingsApplet.cpp
+msgid "Longitude"
+msgstr "Longitude"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Los Angeles"
+msgstr "Los Angeles"
+
+#: mishmesh/applets/settings/DisplaySettingsPanel.cpp mishmesh/core/Actions.cpp
+msgid "Low"
+msgstr "Faible"
+
+#: mishmesh/applets/settings/SystemInfoPanel.cpp
+#, c-format
+msgid "MCU temp: %s%d.%dC"
+msgstr "Temp. MCU : %s%d.%dC"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Madrid"
+msgstr "Madrid"
+
+#: mishmesh/applets/ContactDetailApplet.cpp
+msgid "Manage"
+msgstr "Gérer"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Manila"
+msgstr "Manille"
+
+#: mishmesh/core/TimeFormat.cpp
+msgid "Mar"
+msgstr "mars"
+
+#: mishmesh/widgets/ChatMenu.h
+msgid "Mark unread"
+msgstr "Marquer non lu"
+
+#: mishmesh/widgets/ChatMenu.cpp
+msgid "Marked unread"
+msgstr "Marqué non lu"
+
+#: mishmesh/applets/game2048/game/draw.cpp
+msgid "Max"
+msgstr "Max"
+
+#: mishmesh/applets/settings/ContactsSettingsPanel.cpp
+msgid "Max hops"
+msgstr "Sauts max."
+
+#: mishmesh/core/TimeFormat.cpp
+msgid "May"
+msgstr "mai"
+
+#: mishmesh/applets/settings/DisplaySettingsPanel.cpp
+msgid "Medium"
+msgstr "Moyen"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Melbourne"
+msgstr "Melbourne"
+
+#: mishmesh/core/MessagesService.h
+msgid "Mentions"
+msgstr "Mentions"
+
+#: mishmesh/applets/ChatNotifyApplet.cpp
+msgid "Mentions only"
+msgstr "Mentions seules"
+
+#: mishmesh/applets/MessageThreadApplet.cpp
+msgid "Message"
+msgstr "Message"
+
+#: mishmesh/applets/MessagesApplet.cpp mishmesh/applets/SettingsApplet.cpp
+#: mishmesh/applets/settings/MessagesSettingsPanel.h
+msgid "Messages"
+msgstr "Messages"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Mexico City"
+msgstr "Mexico"
+
+#: mishmesh/core/Actions.cpp
+msgid "Mid"
+msgstr "Moyen"
+
+#: mishmesh/core/TimeFormat.cpp
+msgid "Mon"
+msgstr "lun"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Moscow"
+msgstr "Moscou"
+
+#: mishmesh/applets/settings/QuickRepliesPanel.cpp
+msgid "Move"
+msgstr "Déplacer"
+
+#: mishmesh/applets/settings/QuickRepliesPanel.cpp
+msgid "Moving: ↑/↓, OK drops"
+msgstr "↑/↓ déplacer  OK poser"
+
+#: mishmesh/applets/ChatNotifyApplet.cpp mishmesh/core/Actions.cpp
+#: mishmesh/core/MessagesService.h
+msgid "Mute"
+msgstr "Muet"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Nairobi"
+msgstr "Nairobi"
+
+#: mishmesh/applets/JoinPrivateApplet.cpp mishmesh/applets/OnboardingApplet.cpp
+#: mishmesh/applets/RepeaterSettingsApplet.cpp
+msgid "Name"
+msgstr "Nom"
+
+#: mishmesh/applets/JoinPrivateApplet.cpp mishmesh/applets/MessagesApplet.cpp
+msgid "Name required"
+msgstr "Nom requis"
+
+#: mishmesh/applets/RepeaterNeighborsApplet.cpp
+#: mishmesh/applets/RepeaterSettingsApplet.cpp
+msgid "Neighbors"
+msgstr "Voisins"
+
+#: mishmesh/applets/settings/RadioPresets.cpp
+msgid "Netherlands"
+msgstr "Pays-Bas"
+
+#: mishmesh/applets/settings/RepeatAlertPanel.cpp mishmesh/core/ScreenSleep.h
+#: mishmesh/core/WakeHome.h
+msgid "Never"
+msgstr "Jamais"
+
+#: mishmesh/applets/MessagesApplet.cpp
+msgid "New"
+msgstr "Nouveau"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "New York"
+msgstr "New York"
+
+#: mishmesh/applets/settings/RadioPresets.cpp
+msgid "New Zealand"
+msgstr "Nouvelle-Zélande"
+
+#: mishmesh/applets/settings/RadioPresets.cpp
+msgid "New Zealand (Narrow)"
+msgstr "N.-Zélande (étroit)"
+
+#: mishmesh/applets/MessagesApplet.cpp mishmesh/applets/NotificationApplet.cpp
+msgid "New message"
+msgstr "Nouveau message"
+
+#: mishmesh/applets/RepeaterIdentityApplet.cpp
+msgid "New pubkey: "
+msgstr "Nouv. clé pub. : "
+
+#: mishmesh/applets/OnboardingApplet.cpp
+msgid "Next"
+msgstr "Suivant"
+
+#: mishmesh/widgets/QuickDrawer.cpp
+msgid "No GPS"
+msgstr "Pas de GPS"
+
+#: mishmesh/applets/AdvertApplet.cpp
+msgid "No adverts yet"
+msgstr "Aucune annonce"
+
+#: mishmesh/applets/AirtimeApplet.cpp
+msgid "No airtime data"
+msgstr "Pas de données radio"
+
+#. TRANSLATORS: OLED max 124 px (Body).
+#: mishmesh/applets/ParentControlsApplet.cpp
+msgid "No chat contacts yet"
+msgstr "Pas de contacts de chat"
+
+#: mishmesh/applets/ContactsApplet.cpp
+msgid "No contacts"
+msgstr "Aucun contact"
+
+#: mishmesh/applets/StatusApplet.cpp
+msgid "No data"
+msgstr "Sans données"
+
+#: mishmesh/applets/ContactsApplet.cpp
+msgid "No favourites"
+msgstr "Aucun favori"
+
+#: mishmesh/widgets/TelemetryDialog.cpp
+msgid "No fields"
+msgstr "Aucun champ"
+
+#: mishmesh/applets/AirtimeApplet.cpp
+msgid "No history"
+msgstr "Pas d'historique"
+
+#: mishmesh/applets/ChannelShareApplet.cpp
+msgid "No key"
+msgstr "Pas de clé"
+
+#: mishmesh/applets/settings/ContactsSettingsPanel.cpp
+msgid "No limit"
+msgstr "Sans limite"
+
+#: mishmesh/applets/MessageThreadApplet.cpp
+msgid "No messages"
+msgstr "Aucun message"
+
+#: mishmesh/applets/MessagesApplet.cpp
+msgid "No messages yet"
+msgstr "Aucun message"
+
+#: mishmesh/applets/DiscoverApplet.cpp
+msgid "No nodes found - press to scan"
+msgstr "Aucun nœud – OK : rechercher"
+
+#: mishmesh/applets/MessageThreadApplet.cpp
+msgid ""
+"No quick replies\n"
+"Add in Settings"
+msgstr ""
+"Pas de rép. rapides\n"
+"Voir Réglages"
+
+#: mishmesh/applets/ContactsApplet.cpp
+msgid "No repeaters"
+msgstr "Pas de relais"
+
+#: mishmesh/applets/ServerLoginApplet.cpp mishmesh/applets/StatusApplet.cpp
+#: mishmesh/widgets/PingDialog.cpp mishmesh/widgets/TelemetryDialog.cpp
+msgid "No response"
+msgstr "Pas de réponse"
+
+#: mishmesh/applets/ContactsApplet.cpp
+msgid "No rooms"
+msgstr "Pas de salons"
+
+#: mishmesh/applets/ContactsApplet.cpp
+msgid "No sensors"
+msgstr "Pas de capteurs"
+
+#: mishmesh/applets/RepeaterAclApplet.cpp
+msgid "No users"
+msgstr "Pas d'usagers"
+
+#: mishmesh/applets/StatusApplet.cpp
+#, c-format
+msgid "Noise %d dBm"
+msgstr "Bruit %d dBm"
+
+#: mishmesh/sound/Sounds.cpp
+msgid "Nokia"
+msgstr "Nokia"
+
+#: mishmesh/widgets/ChatMenu.h
+msgid "None"
+msgstr "Aucun"
+
+#: mishmesh/applets/MessagePathApplet.cpp
+msgid "Not heard yet"
+msgstr "Pas encore entendu"
+
+#: mishmesh/applets/ParentControlsApplet.cpp
+#: mishmesh/applets/settings/DisplaySettingsPanel.cpp
+msgid "Not saved"
+msgstr "Non enregistré"
+
+#: mishmesh/applets/ParentControlsApplet.cpp
+msgid "Not saved / list full"
+msgstr "Échec / liste pleine"
+
+#: mishmesh/widgets/ChatMenu.h
+msgid "Notifications"
+msgstr "Notifications"
+
+#: mishmesh/applets/settings/ContactsSettingsPanel.cpp
+msgid "Notify when full"
+msgstr "Alerter si plein"
+
+#: mishmesh/core/TimeFormat.cpp
+msgid "Nov"
+msgstr "nov"
+
+#: mishmesh/widgets/Toggle.h
+msgid "OFF"
+msgstr "NON"
+
+#: mishmesh/applets/KeypadApplet.cpp
+msgid "OK"
+msgstr "OK"
+
+#. TRANSLATORS: OLED max 124 px (Caption).
+#: mishmesh/applets/TimerRequestApplet.cpp
+msgid "OK Accept / Back Dismiss"
+msgstr "OK Lancer / Retour Non"
+
+#. TRANSLATORS: OLED max 124 px (Caption).
+#: mishmesh/applets/TimerRequestApplet.cpp
+msgid "OK or Back: dismiss"
+msgstr "OK/Retour : fermer"
+
+#. TRANSLATORS: OLED max 58 px (Caption).
+#: mishmesh/applets/ParentControlsApplet.cpp
+msgid "OK: Remove"
+msgstr "OK : retirer"
+
+#: mishmesh/widgets/Toggle.h
+msgid "ON"
+msgstr "OUI"
+
+#: mishmesh/core/TimeFormat.cpp
+msgid "Oct"
+msgstr "oct"
+
+#: mishmesh/sound/Sounds.cpp
+msgid "Ode to Joy"
+msgstr "Ode à la joie"
+
+#: mishmesh/applets/MathGameApplet.cpp
+msgid "OK: play again"
+msgstr "OK : rejouer"
+
+#: mishmesh/applets/TimerRequestApplet.cpp
+msgid "OK: start"
+msgstr "OK : démarrer"
+
+#: mishmesh/applets/ChatNotifyApplet.cpp mishmesh/applets/RepeaterApplet.cpp
+#: mishmesh/applets/RepeaterSettingsPanel.cpp
+#: mishmesh/applets/WakeOverrideApplet.cpp
+#: mishmesh/applets/settings/RadioSettingsPanel.cpp
+#: mishmesh/applets/settings/RepeatAlertPanel.cpp
+msgid "Off"
+msgstr "Non"
+
+#: mishmesh/applets/RepeaterApplet.cpp
+msgid "Off-grid repeater. Leaves your normal mesh while on."
+msgstr "Relais autonome : quitte ton réseau actuel."
+
+#: mishmesh/applets/HelpApplet.cpp
+msgid "Omit the text to remove the preset."
+msgstr "Omettre le texte pour effacer."
+
+#: mishmesh/applets/ChatNotifyApplet.cpp
+#: mishmesh/applets/RepeaterSettingsPanel.cpp
+#: mishmesh/applets/WakeOverrideApplet.cpp
+msgid "On"
+msgstr "Oui"
+
+#: mishmesh/applets/settings/MessagesSettingsPanel.cpp
+msgid "Open at unread"
+msgstr "Ouvrir aux non lus"
+
+#: mishmesh/applets/settings/DisplaySettingsPanel.cpp
+msgid "Orientation"
+msgstr "Orientation"
+
+#: mishmesh/applets/settings/ContactsSettingsPanel.cpp
+msgid "Overwrite oldest"
+msgstr "Écraser les plus anciens"
+
+#: mishmesh/applets/RepeaterSettingsApplet.cpp
+msgid "Owner"
+msgstr "Propriétaire"
+
+#: mishmesh/applets/RepeaterSettingsApplet.cpp
+msgid "Owner info"
+msgstr "Infos propriétaire"
+
+#: mishmesh/applets/ParentControlsApplet.cpp
+msgid "PIN not saved"
+msgstr "PIN non enregistré"
+
+#: mishmesh/applets/ParentControlsApplet.cpp
+msgid "PINs did not match"
+msgstr "Les PIN diffèrent"
+
+#: mishmesh/applets/CallBellApplet.cpp mishmesh/applets/QuestionApplet.cpp
+msgid "Parent"
+msgstr "Parent"
+
+#: mishmesh/applets/ParentControlsApplet.cpp
+msgid "Parent controls"
+msgstr "Menu parent"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Paris"
+msgstr "Paris"
+
+#: mishmesh/applets/RepeaterSettingsApplet.cpp
+msgid "Passwords"
+msgstr "Mots de passe"
+
+#: mishmesh/applets/SetPathApplet.cpp
+msgid "Path"
+msgstr "Trajet"
+
+#: mishmesh/applets/SetPathApplet.cpp
+msgid "Path (hex)"
+msgstr "Trajet (hex)"
+
+#: mishmesh/applets/ContactDetailApplet.cpp
+msgid "Path cleared"
+msgstr "Trajet effacé"
+
+#: mishmesh/applets/PathHashApplet.cpp
+#: mishmesh/applets/settings/ExperimentalSettingsPanel.cpp
+msgid "Path hash size"
+msgstr "Taille hash du trajet"
+
+#: mishmesh/applets/ContactDetailApplet.cpp
+msgid "Path reset"
+msgstr "Trajet réinit."
+
+#: mishmesh/applets/ContactDetailApplet.cpp
+msgid "Path saved"
+msgstr "Trajet enregistré"
+
+#: mishmesh/applets/MessagePathApplet.cpp
+#, c-format
+msgid "Path: %u hops"
+msgstr "Trajet : %u sauts"
+
+#: mishmesh/applets/MessagePathApplet.cpp
+msgid "Path: 1 hop"
+msgstr "Trajet : 1 saut"
+
+#: mishmesh/applets/ContactDetailApplet.cpp
+#, c-format
+msgid "Path: Direct (%u hop)"
+msgstr "Trajet : direct (%u saut)"
+
+#: mishmesh/applets/ContactDetailApplet.cpp
+msgid "Path: Flood"
+msgstr "Trajet : diffusion"
+
+#: mishmesh/applets/ClockApplet.cpp
+msgid "Paused"
+msgstr "En pause"
+
+#: mishmesh/applets/settings/BatterySettingsPanel.cpp
+msgid "Percent"
+msgstr "Pourcentage"
+
+#: mishmesh/applets/ContactDetailApplet.cpp
+msgid "Permissions"
+msgstr "Autorisations"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Perth"
+msgstr "Perth"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Phoenix"
+msgstr "Phoenix"
+
+#: mishmesh/applets/ContactDetailApplet.cpp
+msgid "Ping (0 hop)"
+msgstr "Ping (0 saut)"
+
+#: mishmesh/widgets/PingDialog.cpp
+msgid "Pinging..."
+msgstr "Pinging..."
+
+#: mishmesh/applets/AirtimeApplet.cpp
+msgid "Pkt"
+msgstr "Pqt"
+
+#: mishmesh/applets/ClockApplet.cpp
+msgid "Pomodoro"
+msgstr "Pomodoro"
+
+#: mishmesh/applets/settings/DisplaySettingsPanel.cpp
+#: mishmesh/core/SleepScreen.cpp
+msgid "Portrait"
+msgstr "Portrait"
+
+#: mishmesh/applets/settings/DisplaySettingsPanel.cpp
+#: mishmesh/core/SleepScreen.cpp
+msgid "Portrait flipped"
+msgstr "Portrait inversé"
+
+#: mishmesh/applets/settings/RadioPresets.cpp
+msgid "Portugal 433"
+msgstr "Portugal 433"
+
+#: mishmesh/applets/settings/RadioPresets.cpp
+msgid "Portugal 868"
+msgstr "Portugal 868"
+
+#: mishmesh/applets/RepeaterSettingsApplet.cpp
+msgid "Position"
+msgstr "Position"
+
+#: mishmesh/core/TelemetryDecode.cpp
+msgid "Power"
+msgstr "Puissance"
+
+#: mishmesh/applets/RepeaterRadioPanel.h
+#: mishmesh/applets/settings/RadioSettingsPanel.cpp
+msgid "Preset"
+msgstr "Préréglage"
+
+#: mishmesh/applets/RadioPresetPickerApplet.cpp
+msgid "Presets"
+msgstr "Préréglages"
+
+#. TRANSLATORS: OLED max 120 px (Body).
+#: mishmesh/applets/CallBellApplet.cpp
+msgid "Press = I'm here"
+msgstr "Appuie : je suis là"
+
+#: mishmesh/applets/ClockAlertApplet.cpp
+#: mishmesh/applets/ContactsFullApplet.cpp
+msgid "Press any key to dismiss"
+msgstr "Une touche pour fermer"
+
+#: mishmesh/core/TelemetryDecode.cpp
+msgid "Pressure"
+msgstr "Pression"
+
+#: mishmesh/applets/RepeaterSettingsApplet.cpp
+msgid "Public info"
+msgstr "Infos publiques"
+
+#: mishmesh/applets/RepeaterSettingsApplet.cpp
+msgid "Public key"
+msgstr "Clé publique"
+
+#: mishmesh/applets/ContactDetailApplet.cpp
+#: mishmesh/applets/DiscoverDetailApplet.cpp
+#: mishmesh/applets/settings/SystemInfoPanel.cpp
+msgid "Public key:"
+msgstr "Clé publique :"
+
+#: mishmesh/applets/AboutApplet.cpp mishmesh/applets/ChannelShareApplet.cpp
+msgid "QR too big"
+msgstr "QR trop grand"
+
+#: mishmesh/applets/NotificationApplet.cpp
+msgid "Question"
+msgstr "Question"
+
+#: mishmesh/applets/NotificationApplet.cpp mishmesh/applets/QuestionApplet.cpp
+msgid "Question unavailable"
+msgstr "Question indisponible"
+
+#: mishmesh/applets/StatusApplet.cpp
+#, c-format
+msgid "Queue: %u"
+msgstr "File : %u"
+
+#: mishmesh/applets/MessageThreadApplet.cpp
+#: mishmesh/applets/settings/MessagesSettingsPanel.cpp
+#: mishmesh/applets/settings/QuickRepliesPanel.h
+msgid "Quick replies"
+msgstr "Réponses rapides"
+
+#: mishmesh/applets/RepeaterAclApplet.cpp
+msgid "RO"
+msgstr "L seule"
+
+#: mishmesh/applets/RepeaterAclApplet.cpp
+msgid "RW"
+msgstr "L/É"
+
+#: mishmesh/applets/RepeaterRadioPanel.cpp
+#: mishmesh/applets/RepeaterSettingsApplet.cpp
+#: mishmesh/applets/SettingsApplet.cpp
+#: mishmesh/applets/settings/RadioSettingsPanel.h
+msgid "Radio"
+msgstr "Radio"
+
+#: mishmesh/applets/OnboardingApplet.cpp
+msgid "Radio region"
+msgstr "Région radio"
+
+#: mishmesh/applets/HelpApplet.cpp
+msgid "Read the pager clock."
+msgstr "Lis l'heure du pager."
+
+#: mishmesh/applets/RepeaterAclApplet.cpp
+msgid "Read-only"
+msgstr "Lecture seule"
+
+#: mishmesh/applets/RepeaterAclApplet.cpp
+msgid "Read-write"
+msgstr "Lecture/écriture"
+
+#: mishmesh/applets/RepeaterActionsPanel.cpp
+msgid "Reboot"
+msgstr "Redémarrer"
+
+#: mishmesh/applets/RepeaterActionsPanel.cpp
+msgid "Reboot repeater?"
+msgstr "Redémarrer le relais ?"
+
+#: mishmesh/applets/RepeaterActionsPanel.cpp
+#: mishmesh/applets/RepeaterIdentityApplet.cpp
+msgid "Rebooting..."
+msgstr "Redémarrage..."
+
+#: mishmesh/applets/AdvertApplet.cpp
+msgid "Recent"
+msgstr "Récent"
+
+#: mishmesh/applets/StatusApplet.cpp
+#, c-format
+msgid "Recv %u f%u d%u"
+msgstr "Reçu %u f%u d%u"
+
+#: mishmesh/applets/StatusApplet.cpp
+msgid "Refresh"
+msgstr "Actualiser"
+
+#: mishmesh/applets/MessageThreadApplet.cpp mishmesh/applets/MessagesApplet.cpp
+#: mishmesh/widgets/ChatMenu.h
+msgid "Region"
+msgstr "Région"
+
+#: mishmesh/applets/RepeaterRegionsApplet.cpp
+msgid "Region name"
+msgstr "Nom de région"
+
+#: mishmesh/applets/RepeaterRegionsApplet.cpp
+#: mishmesh/applets/RepeaterSettingsApplet.cpp
+msgid "Regions"
+msgstr "Régions"
+
+#. TRANSLATORS: OLED max 122 px (Body).
+#: mishmesh/applets/HelpApplet.cpp
+msgid "Remote commands"
+msgstr "Commandes à distance"
+
+#: mishmesh/applets/RepeaterAclApplet.cpp
+msgid "Remove"
+msgstr "Retirer"
+
+#: mishmesh/applets/settings/ContactsSettingsPanel.cpp
+msgid "Remove ALL contacts?"
+msgstr "Retirer TOUS les contacts ?"
+
+#: mishmesh/applets/settings/ContactsSettingsPanel.cpp
+msgid "Remove all contacts"
+msgstr "Retirer tous les contacts"
+
+#: mishmesh/applets/settings/ContactsSettingsPanel.cpp
+msgid "Remove all non-favourites?"
+msgstr "Retirer tous les non-favoris ?"
+
+#: mishmesh/applets/ContactDetailApplet.cpp
+msgid "Remove from favorites"
+msgstr "Retirer des favoris"
+
+#: mishmesh/applets/settings/ContactsSettingsPanel.cpp
+msgid "Remove non-favourites"
+msgstr "Garder les favoris"
+
+#: mishmesh/applets/settings/ContactsSettingsPanel.cpp
+msgid "Remove non-user contacts?"
+msgstr "Garder uniquement les usagers ?"
+
+#: mishmesh/applets/settings/ContactsSettingsPanel.cpp
+msgid "Remove non-users"
+msgstr "Garder les usagers"
+
+#: mishmesh/applets/settings/ContactsSettingsPanel.cpp
+#, c-format
+msgid "Removed %d"
+msgstr "%d retirés"
+
+#: mishmesh/applets/ContactDetailApplet.cpp
+msgid "Removed from favorites"
+msgstr "Retiré des favoris"
+
+#: mishmesh/applets/ContactDetailApplet.cpp
+msgid "Rename"
+msgstr "Renommer"
+
+#: mishmesh/applets/RepeaterSettingsApplet.cpp
+msgid "Repeat"
+msgstr "Répéter"
+
+#: mishmesh/applets/settings/MessagesSettingsPanel.cpp
+#: mishmesh/applets/settings/RepeatAlertPanel.h
+msgid "Repeat alert"
+msgstr "Rappel d'alerte"
+
+#: mishmesh/applets/RepeaterSettingsApplet.cpp
+msgid "Repeat mode"
+msgstr "Mode relais"
+
+#: mishmesh/applets/ParentControlsApplet.cpp
+msgid "Repeat new PIN"
+msgstr "Répète le PIN"
+
+#: mishmesh/applets/RepeaterApplet.cpp mishmesh/applets/ServerLoginApplet.cpp
+#: mishmesh/applets/settings/RadioSettingsPanel.cpp
+#: mishmesh/core/ContactFormat.h
+msgid "Repeater"
+msgstr "Relais"
+
+#: mishmesh/applets/ServerLoginApplet.cpp
+msgid "Repeater password"
+msgstr "Mot de passe relais"
+
+#: mishmesh/applets/ContactsApplet.cpp
+msgid "Repeaters"
+msgstr "Relais"
+
+#: mishmesh/applets/RepeaterIdentityApplet.cpp
+msgid "Replace repeater key + reboot? You must re-add it."
+msgstr "Changer la clé et redémarrer ? Rajoute le relais."
+
+#: mishmesh/applets/MessageThreadApplet.h
+#: mishmesh/applets/settings/QuickRepliesPanel.cpp
+msgid "Reply"
+msgstr "Réponse"
+
+#: mishmesh/applets/QuestionApplet.cpp
+msgid "Reply queued"
+msgstr "Réponse en attente"
+
+#: mishmesh/applets/QuestionApplet.cpp
+msgid "Reply queued; not saved"
+msgstr "Réponse en file, non sauvée"
+
+#: mishmesh/widgets/TelemetryDialog.cpp
+msgid "Requesting..."
+msgstr "Requête..."
+
+#: mishmesh/applets/MessageThreadApplet.h
+msgid "Resend"
+msgstr "Renvoyer"
+
+#: mishmesh/applets/MessageThreadApplet.cpp
+msgid "Resend failed"
+msgstr "Échec du renvoi"
+
+#: mishmesh/applets/MessageThreadApplet.cpp
+msgid "Resending"
+msgstr "Renvoi"
+
+#: mishmesh/applets/SettingsApplet.cpp
+#: mishmesh/applets/settings/DevResetOnboardingPanel.h
+msgid "Reset onboarding"
+msgstr "Réinit. démarrage"
+
+#: mishmesh/applets/settings/DevResetOnboardingPanel.h
+msgid "Reset onboarding & reboot?"
+msgstr "Réinitialiser et redémarrer ?"
+
+#: mishmesh/applets/ContactDetailApplet.cpp
+msgid "Reset path"
+msgstr "Réinit. trajet"
+
+#: mishmesh/applets/game2048/Game2048Applet.cpp
+msgid "Restart?"
+msgstr "Redémarrer ?"
+
+#: mishmesh/applets/MessageThreadApplet.cpp
+#, c-format
+msgid "Retrying %u"
+msgstr "Tentative %u"
+
+#: mishmesh/applets/settings/DisplaySettingsPanel.cpp
+msgid "Return to home"
+msgstr "Retour à l'accueil"
+
+#: mishmesh/sound/Sounds.cpp
+msgid "Reveille"
+msgstr "Réveil"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Reykjavik"
+msgstr "Reykjavik"
+
+#: mishmesh/applets/settings/HomeSettingsPanel.cpp
+#: mishmesh/applets/settings/HomeSettingsPanel.h
+msgid "Right shortcut"
+msgstr "Racc. droit"
+
+#. TRANSLATORS: OLED max 58 px (Caption).
+#: mishmesh/applets/ParentControlsApplet.cpp
+msgid "Right: Admin"
+msgstr "Droite : admin"
+
+#: mishmesh/applets/ClockApplet.cpp
+#, c-format
+msgid "Rings in %ldd %ldh"
+msgstr "Dans %ldj %ldh"
+
+#: mishmesh/applets/ClockApplet.cpp
+#, c-format
+msgid "Rings in %ldh %02ldm"
+msgstr "Dans %ldh %02ldm"
+
+#: mishmesh/applets/ClockApplet.cpp
+#, c-format
+msgid "Rings in %ldm"
+msgstr "Dans %ldm"
+
+#: mishmesh/applets/ClockApplet.cpp
+msgid "Rings now"
+msgstr "Sonne ici"
+
+#: mishmesh/applets/RepeaterSettingsApplet.cpp
+msgid "Role"
+msgstr "Rôle"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Rome"
+msgstr "Rome"
+
+#: mishmesh/applets/ServerLoginApplet.cpp mishmesh/core/ContactFormat.h
+msgid "Room"
+msgstr "Salon"
+
+#: mishmesh/applets/ServerLoginApplet.cpp
+msgid "Room password"
+msgstr "Mot de passe salon"
+
+#: mishmesh/applets/ContactsApplet.cpp
+msgid "Rooms"
+msgstr "Salons"
+
+#: mishmesh/widgets/PingDialog.cpp
+#, c-format
+msgid "Round trip: %u ms"
+msgstr "Aller-retour : %u ms"
+
+#: mishmesh/applets/StatusApplet.cpp
+#, c-format
+msgid "RxErr: %u"
+msgstr "Err. RX : %u"
+
+#: mishmesh/sound/Sounds.cpp
+msgid "SMS"
+msgstr "SMS"
+
+#: mishmesh/widgets/PingDialog.cpp
+#, c-format
+msgid "SNR them: %.1f dB"
+msgstr "SNR distant : %.1f dB"
+
+#: mishmesh/widgets/PingDialog.cpp
+#, c-format
+msgid "SNR us: %.1f dB"
+msgstr "SNR local : %.1f dB"
+
+#: mishmesh/applets/KeypadApplet.cpp
+msgid "SPC"
+msgstr "ESP"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Santiago"
+msgstr "Santiago"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Sao Paulo"
+msgstr "São Paulo"
+
+#: mishmesh/core/TimeFormat.cpp
+msgid "Sat"
+msgstr "sam"
+
+#: mishmesh/applets/RepeaterRadioPanel.h
+#: mishmesh/applets/RepeaterRegionsApplet.cpp
+#: mishmesh/applets/RepeaterSettingsPanel.h mishmesh/applets/SetPathApplet.cpp
+msgid "Save"
+msgstr "Enregistrer"
+
+#: mishmesh/applets/RepeaterRadioPanel.cpp
+#: mishmesh/applets/RepeaterRegionsApplet.cpp
+msgid "Save failed"
+msgstr "Échec sauvegarde"
+
+#: mishmesh/applets/RepeaterSettingsPanel.cpp
+#, c-format
+msgid "Save failed: %s"
+msgstr "Échec d'enreg. : %s"
+
+#: mishmesh/applets/ServerLoginApplet.cpp
+msgid "Save password?"
+msgstr "Enregistrer le mdp ?"
+
+#: mishmesh/applets/KeypadApplet.cpp mishmesh/applets/ParentControlsApplet.cpp
+#: mishmesh/applets/RepeaterRegionsApplet.cpp
+msgid "Saved"
+msgstr "Enregistré"
+
+#: mishmesh/applets/RepeaterRadioPanel.cpp
+msgid "Saved - reboot to apply"
+msgstr "Enregistré – redémarre"
+
+#: mishmesh/applets/RepeaterSettingsPanel.cpp
+#, c-format
+msgid "Saving %d/%d..."
+msgstr "Enreg. %d/%d..."
+
+#: mishmesh/applets/RepeaterRadioPanel.cpp
+msgid "Saving..."
+msgstr "Sauvegarde..."
+
+#: mishmesh/applets/DiscoverApplet.cpp
+msgid "Scanning..."
+msgstr "Recherche..."
+
+#: mishmesh/applets/game2048/game/draw.cpp
+msgid "Score"
+msgstr "Score"
+
+#: mishmesh/applets/settings/DisplaySettingsPanel.cpp
+msgid "Screen brightness"
+msgstr "Luminosité"
+
+#: mishmesh/core/SleepScreen.cpp
+msgid "Screen off"
+msgstr "Écran éteint"
+
+#: mishmesh/applets/settings/DisplaySettingsPanel.cpp
+msgid "Screen sleep"
+msgstr "Veille écran"
+
+#: mishmesh/applets/ChatNotifyApplet.cpp
+msgid "Screen wake"
+msgstr "Réveil écran"
+
+#: mishmesh/applets/RepeaterIdentityApplet.cpp
+msgid "Seed (64 hex)"
+msgstr "Graine (64 hex)"
+
+#: mishmesh/applets/ClockApplet.cpp
+msgid "Sel pause / hold reset"
+msgstr "OK pause / maintien RAZ"
+
+#: mishmesh/applets/ClockApplet.cpp
+msgid "Sel resume / hold reset"
+msgstr "OK reprise / maintien RAZ"
+
+#: mishmesh/applets/ClockApplet.cpp
+msgid "Sel start / hold reset"
+msgstr "OK départ / maintien RAZ"
+
+#: mishmesh/applets/ClockApplet.cpp
+msgid "Sel start / hold setup"
+msgstr "OK départ / long réglage"
+
+#: mishmesh/applets/ClockApplet.cpp
+msgid "Sel stop / ↑ lap / hold reset"
+msgstr "OK stop / ↑ tour / maintien RAZ"
+
+#: mishmesh/applets/RepeaterRadioPanel.cpp
+#: mishmesh/applets/RepeaterSettingsPanel.cpp
+msgid "Select Save to apply"
+msgstr "Enregistrer pour appliquer"
+
+#: mishmesh/applets/ClockApplet.cpp
+msgid "Select at least one day"
+msgstr "Choisis au moins un jour"
+
+#: mishmesh/applets/RepeaterIdentityApplet.cpp
+msgid "Select to apply"
+msgstr "OK : appliquer"
+
+#: mishmesh/applets/ClockApplet.cpp mishmesh/applets/SetTimeApplet.cpp
+msgid "Select to save"
+msgstr "OK : enregistrer"
+
+#: mishmesh/applets/ClockApplet.cpp
+msgid "Select to start"
+msgstr "OK : démarrer"
+
+#: mishmesh/applets/CommandLineApplet.cpp
+msgid "Select: command"
+msgstr "OK : commande"
+
+#: mishmesh/applets/RepeaterActionsPanel.cpp
+msgid "Send advert"
+msgstr "Envoyer annonce"
+
+#: mishmesh/applets/MessageThreadApplet.cpp
+msgid "Send failed"
+msgstr "Échec d'envoi"
+
+#: mishmesh/applets/CallBellApplet.cpp
+msgid "Send failed - press again"
+msgstr "Échec – appuie à nouveau"
+
+#: mishmesh/applets/QuestionApplet.cpp
+msgid "Send failed - try again"
+msgstr "Échec – réessaie"
+
+#: mishmesh/applets/ContactDetailApplet.cpp
+msgid "Send message"
+msgstr "Envoyer un message"
+
+#: mishmesh/applets/HelpApplet.cpp
+msgid "Send these as direct messages from an Admin contact."
+msgstr "À envoyer en MP depuis un contact admin."
+
+#: mishmesh/core/ContactFormat.h
+msgid "Sensor"
+msgstr "Capteur"
+
+#: mishmesh/applets/ContactsApplet.cpp
+msgid "Sensors"
+msgstr "Capteurs"
+
+#: mishmesh/applets/MessageThreadApplet.cpp
+msgid "Sent"
+msgstr "Envoyé"
+
+#: mishmesh/applets/StatusApplet.cpp
+#, c-format
+msgid "Sent %u f%u d%u"
+msgstr "Env. %u f%u d%u"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Seoul"
+msgstr "Séoul"
+
+#: mishmesh/core/TimeFormat.cpp
+msgid "Sep"
+msgstr "sept"
+
+#: mishmesh/applets/ClockApplet.cpp
+msgid "Set"
+msgstr "Série"
+
+#. TRANSLATORS: OLED max 124 px (Body).
+#: mishmesh/applets/ParentControlsApplet.cpp
+msgid "Set 6-digit parent PIN"
+msgstr "PIN parent : 6 chiffres"
+
+#: mishmesh/applets/settings/TimeSettingsPanel.cpp
+msgid "Set automatically"
+msgstr "Réglage auto"
+
+#: mishmesh/applets/OnboardingApplet.cpp
+msgid "Set clock..."
+msgstr "Régler l'horloge..."
+
+#: mishmesh/applets/ClockAlertApplet.cpp
+msgid "Set complete!"
+msgstr "Série terminée !"
+
+#: mishmesh/applets/SetTimeApplet.cpp
+#: mishmesh/applets/settings/TimeSettingsPanel.cpp
+msgid "Set date & time"
+msgstr "Régler date et heure"
+
+#: mishmesh/applets/ContactDetailApplet.cpp
+msgid "Set path"
+msgstr "Régler trajet"
+
+#: mishmesh/applets/HelpApplet.cpp
+msgid "Set the name shown for your contact."
+msgstr "Définis le nom de ton contact."
+
+#: mishmesh/applets/AdvertApplet.cpp mishmesh/applets/ClockApplet.cpp
+#: mishmesh/applets/ContactsApplet.cpp mishmesh/applets/MessageThreadApplet.cpp
+#: mishmesh/applets/MessagesApplet.cpp
+#: mishmesh/applets/RepeaterManageApplet.cpp
+#: mishmesh/applets/RepeaterSettingsPanel.cpp
+#: mishmesh/applets/SettingsApplet.cpp
+msgid "Settings"
+msgstr "Réglages"
+
+#: mishmesh/applets/OnboardingApplet.cpp
+msgid "Setup"
+msgstr "Réglages"
+
+#: mishmesh/widgets/ChatMenu.h
+msgid "Share"
+msgstr "Partager"
+
+#: mishmesh/applets/settings/AdvertSettingsPanel.h
+msgid "Share position"
+msgstr "Partager la position"
+
+#: mishmesh/applets/ClockApplet.cpp
+msgid "Short break"
+msgstr "Pause courte"
+
+#: mishmesh/applets/ClockApplet.cpp
+msgid "Short break min"
+msgstr "Pause courte (min)"
+
+#: mishmesh/sound/Sounds.cpp
+msgid "Shutdown"
+msgstr "Arrêt"
+
+#: mishmesh/applets/SoundPickerApplet.cpp mishmesh/sound/Sounds.cpp
+msgid "Silent"
+msgstr "Silencieux"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Singapore"
+msgstr "Singapour"
+
+#: mishmesh/applets/settings/DisplaySettingsPanel.cpp
+msgid "Sleep orientation"
+msgstr "Orientation veille"
+
+#: mishmesh/applets/settings/DisplaySettingsPanel.cpp
+msgid "Sleep screen"
+msgstr "Écran de veille"
+
+#: mishmesh/applets/NotificationApplet.cpp
+msgid "Someone"
+msgstr "Quelqu'un"
+
+#: mishmesh/applets/ChatNotifyApplet.cpp mishmesh/applets/SoundPickerApplet.cpp
+msgid "Sound"
+msgstr "Son"
+
+#: mishmesh/widgets/QuickDrawer.cpp
+#, c-format
+msgid "Sound - %s"
+msgstr "Son – %s"
+
+#: mishmesh/applets/RepeaterRadioPanel.h
+msgid "Spread factor"
+msgstr "Facteur d'étalement"
+
+#: mishmesh/applets/RepeaterRadioPanel.cpp
+#: mishmesh/applets/settings/RadioSettingsPanel.cpp
+msgid "Spreading factor"
+msgstr "Facteur d'étalement"
+
+#: mishmesh/applets/settings/DisplaySettingsPanel.cpp mishmesh/sound/Sounds.cpp
+msgid "Standard"
+msgstr "Standard"
+
+#: mishmesh/sound/Sounds.cpp
+msgid "Startup"
+msgstr "Démarrage"
+
+#: mishmesh/applets/settings/SystemInfoPanel.cpp
+msgid "Stats unavailable"
+msgstr "Stats indisponibles"
+
+#: mishmesh/applets/RepeaterManageApplet.cpp
+msgid "Status"
+msgstr "État"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Stockholm"
+msgstr "Stockholm"
+
+#: mishmesh/applets/settings/RepeatAlertPanel.cpp
+msgid "Stop after"
+msgstr "Arrêt après"
+
+#: mishmesh/applets/ClockApplet.cpp
+msgid "Stopwatch"
+msgstr "Chrono"
+
+#: mishmesh/applets/settings/SystemInfoPanel.cpp
+#, c-format
+msgid "Storage: %u/%uK"
+msgstr "Stockage : %u/%uK"
+
+#: mishmesh/applets/settings/SystemInfoPanel.cpp
+msgid "Storage: --"
+msgstr "Stockage : --"
+
+#: mishmesh/core/TimeFormat.cpp
+msgid "Sun"
+msgstr "dim"
+
+#: mishmesh/applets/AboutApplet.cpp
+msgid "Support development"
+msgstr "Soutenir le développement"
+
+#: mishmesh/applets/settings/RadioPresets.cpp
+msgid "Switzerland"
+msgstr "Suisse"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Sydney"
+msgstr "Sydney"
+
+#: mishmesh/applets/RepeaterActionsPanel.cpp
+msgid "Sync clock"
+msgstr "Synchro horloge"
+
+#: mishmesh/applets/settings/TimeSettingsPanel.cpp
+msgid "System"
+msgstr "Système"
+
+#: mishmesh/applets/SettingsApplet.cpp
+#: mishmesh/applets/settings/SystemInfoPanel.h
+msgid "System Info"
+msgstr "Infos système"
+
+#: mishmesh/applets/AirtimeApplet.cpp
+msgid "TX free"
+msgstr "TX libre"
+
+#: mishmesh/applets/RepeaterRadioPanel.h
+msgid "TX power"
+msgstr "Puissance TX"
+
+#: mishmesh/applets/RepeaterRadioPanel.cpp
+#: mishmesh/applets/settings/RadioSettingsPanel.cpp
+msgid "TX power (dBm)"
+msgstr "Puiss. TX (dBm)"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Taipei"
+msgstr "Taipei"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Tehran"
+msgstr "Téhéran"
+
+#: mishmesh/applets/ContactDetailApplet.cpp
+#: mishmesh/applets/RepeaterSettingsApplet.cpp
+msgid "Telemetry"
+msgstr "Télémétrie"
+
+#: mishmesh/core/TelemetryDecode.cpp
+msgid "Temp"
+msgstr "Temp."
+
+#: mishmesh/applets/KeypadApplet.cpp
+msgid "Text"
+msgstr "Texte"
+
+#: mishmesh/applets/HomeApplet.cpp
+msgid "Tgls"
+msgstr "Racc"
+
+#: mishmesh/widgets/QuickDrawer.cpp
+#, c-format
+msgid "Theme - %s"
+msgstr "Thème – %s"
+
+#: mishmesh/core/TimeFormat.cpp
+msgid "Thu"
+msgstr "jeu"
+
+#: mishmesh/sound/Sounds.cpp
+msgid "Tick"
+msgstr "Clic"
+
+#: mishmesh/applets/ClockApplet.h mishmesh/applets/OnboardingApplet.cpp
+msgid "Time"
+msgstr "Heure"
+
+#: mishmesh/applets/SettingsApplet.cpp
+#: mishmesh/applets/settings/TimeSettingsPanel.h
+msgid "Time & date"
+msgstr "Date et heure"
+
+#: mishmesh/applets/settings/TimeSettingsPanel.cpp
+msgid "Time format"
+msgstr "Format heure"
+
+#: mishmesh/applets/OnboardingApplet.cpp
+#: mishmesh/applets/TimezonePickerApplet.cpp
+#: mishmesh/applets/settings/TimeSettingsPanel.cpp
+msgid "Time zone"
+msgstr "Fuseau horaire"
+
+#: mishmesh/applets/TimerRequestApplet.cpp
+msgid "Time's up!"
+msgstr "Temps écoulé !"
+
+#: mishmesh/applets/ClockApplet.cpp
+msgid "Timer"
+msgstr "Minuteur"
+
+#: mishmesh/applets/ClockAlertApplet.cpp
+msgid "Timer done"
+msgstr "Minuteur terminé"
+
+#: mishmesh/applets/TimerRequestApplet.cpp
+msgid "Timer reply queue full"
+msgstr "File du minuteur pleine"
+
+#: mishmesh/applets/settings/TimeSettingsPanel.cpp
+msgid "Timer sound"
+msgstr "Son du minuteur"
+
+#: mishmesh/applets/settings/TimeSettingsPanel.cpp
+msgid "Timer volume"
+msgstr "Volume minuteur"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Tokyo"
+msgstr "Tokyo"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Toronto"
+msgstr "Toronto"
+
+#: mishmesh/applets/settings/RadioSettingsPanel.cpp
+msgid "Transmit power"
+msgstr "Puissance TX"
+
+#: mishmesh/sound/Sounds.cpp
+msgid "Tri-tone"
+msgstr "Trois sons"
+
+#: mishmesh/applets/ParentControlsApplet.cpp
+#, c-format
+msgid "Try in %lus"
+msgstr "Attends %lus"
+
+#: mishmesh/core/TimeFormat.cpp
+msgid "Tue"
+msgstr "mar"
+
+#: mishmesh/applets/ContactDetailApplet.cpp
+#: mishmesh/applets/DiscoverDetailApplet.cpp
+#, c-format
+msgid "Type: %s"
+msgstr "Type : %s"
+
+#: mishmesh/applets/settings/RadioPresets.cpp
+msgid "USA/Canada"
+msgstr "É.-U./Canada"
+
+#: mishmesh/applets/HelpApplet.cpp
+msgid "UTC offset in minutes."
+msgstr "Décalage UTC en minutes."
+
+#: mishmesh/applets/NotificationApplet.cpp
+msgid "Unknown"
+msgstr "Inconnu"
+
+#: mishmesh/applets/ParentControlsApplet.cpp
+msgid "Unknown contact"
+msgstr "Contact inconnu"
+
+#: mishmesh/applets/LockApplet.cpp
+msgid "Unlocked"
+msgstr "Déverrouillé"
+
+#: mishmesh/applets/StatusApplet.cpp
+#, c-format
+msgid "Uptime: %uh %02um"
+msgstr "Actif : %uh %02um"
+
+#: mishmesh/applets/HelpApplet.cpp
+msgid "Use six digits for each PIN."
+msgstr "Six chiffres pour chaque PIN."
+
+#: mishmesh/core/ContactFormat.h
+msgid "User"
+msgstr "Usager"
+
+#: mishmesh/applets/RadioValuePickerApplet.cpp
+msgid "Value"
+msgstr "Valeur"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Vancouver"
+msgstr "Vancouver"
+
+#: mishmesh/applets/RepeaterSettingsApplet.cpp
+msgid "Version"
+msgstr "Version"
+
+#: mishmesh/applets/settings/RadioPresets.cpp
+msgid "Vietnam (Narrow)"
+msgstr "Vietnam (étroit)"
+
+#: mishmesh/applets/MessageThreadApplet.h
+msgid "View Path"
+msgstr "Voir le trajet"
+
+#: mishmesh/applets/ContactDetailApplet.cpp
+#: mishmesh/applets/DiscoverDetailApplet.cpp
+msgid "View details"
+msgstr "Voir les détails"
+
+#: mishmesh/applets/settings/BatterySettingsPanel.cpp
+#: mishmesh/core/TelemetryDecode.cpp
+msgid "Voltage"
+msgstr "Tension"
+
+#: mishmesh/applets/CommandLineApplet.cpp
+msgid "Waiting reply..."
+msgstr "Attente de réponse..."
+
+#: mishmesh/applets/settings/MessagesSettingsPanel.cpp
+msgid "Wake screen on message"
+msgstr "Allumer à la réception"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Warsaw"
+msgstr "Varsovie"
+
+#: mishmesh/core/TimeFormat.cpp
+msgid "Wed"
+msgstr "mer"
+
+#: mishmesh/core/ClockService.cpp
+msgid "Weekdays"
+msgstr "Lun–ven"
+
+#: mishmesh/core/ClockService.cpp
+msgid "Weekends"
+msgstr "Week-end"
+
+#: mishmesh/applets/OnboardingApplet.cpp
+msgid "Welcome"
+msgstr "Bienvenue"
+
+#: mishmesh/applets/RepeaterAclApplet.cpp
+#: mishmesh/applets/RepeaterActionsPanel.cpp
+#: mishmesh/applets/RepeaterIdentityApplet.cpp
+#: mishmesh/applets/RepeaterRegionsApplet.cpp
+msgid "Working..."
+msgstr "En cours..."
+
+#: mishmesh/applets/ClockApplet.cpp
+msgid "World"
+msgstr "Monde"
+
+#: mishmesh/applets/MessageThreadApplet.cpp
+msgid "Write a message"
+msgstr "Écrire un message"
+
+#: mishmesh/core/WorldClock.cpp
+msgid "Yangon"
+msgstr "Rangoun"
+
+#: mishmesh/applets/OnboardingApplet.cpp
+msgid "You're all set"
+msgstr "Tout est prêt"
+
+#: mishmesh/applets/AdvertApplet.cpp
+msgid "Zero hop"
+msgstr "Direct"
+
+#: mishmesh/applets/AdvertApplet.cpp mishmesh/widgets/QuickDrawer.cpp
+msgid "Zero-hop advert sent"
+msgstr "Annonce directe envoyée"
+
+#: mishmesh/applets/RepeaterSettingsApplet.cpp
+msgid "Zero-hop min"
+msgstr "Direct (min)"
+
+#: mishmesh/applets/CommandLineApplet.cpp
+#: mishmesh/applets/RepeaterAclApplet.cpp
+#: mishmesh/applets/RepeaterActionsPanel.cpp
+#: mishmesh/applets/RepeaterNeighborsApplet.cpp
+#: mishmesh/applets/RepeaterRegionsApplet.cpp
+msgid "[no response]"
+msgstr "[sans réponse]"
+
+#: mishmesh/applets/CommandLineApplet.cpp
+msgid "[send failed]"
+msgstr "[échec d'envoi]"
+
+#: mishmesh/widgets/QuickDrawer.cpp
+msgid "dark"
+msgstr "sombre"
+
+#: mishmesh/applets/ContactDetailApplet.cpp
+msgid "flood"
+msgstr "diffusion"
+
+#: mishmesh/widgets/QuickDrawer.cpp
+msgid "light"
+msgstr "clair"
+
+#: mishmesh/applets/RepeaterNeighborsApplet.cpp
+msgid "neighbors"
+msgstr "voisins"
+
+#: mishmesh/applets/KeypadApplet.cpp
+msgid "sym"
+msgstr "sym"
+
+#. TRANSLATORS: OLED max 124 px (Caption).
+#: mishmesh/applets/ParentControlsApplet.cpp
+msgid "↑/↓ digit  OK: next"
+msgstr "↑/↓ chiffre  OK suite"
+
+#: mishmesh/applets/TimerRequestApplet.cpp
+msgid "↑/↓ scroll  OK start"
+msgstr "↑/↓ texte  OK départ"
+
+#. TRANSLATORS: OLED max 124 px (Caption).
+#: mishmesh/applets/TimerRequestApplet.cpp
+msgid "↑/↓ scroll  OK start  Back"
+msgstr "↑/↓ texte  OK départ  Retour"
+
+#: mishmesh/applets/ClockApplet.cpp
+msgid "↑/↓ set / sel start"
+msgstr "↑/↓ régler / OK départ"
+
+#: mishmesh/applets/MathGameApplet.cpp
+msgid "Brain Training"
+msgstr "Gym cérébrale"
+
+#: mishmesh/applets/MathGameApplet.cpp
+msgid "presents"
+msgstr "présente"
+
+#: mishmesh/applets/NavigationApplet.cpp
+msgid "Age unknown"
+msgstr "Âge inconnu"
+
+#: mishmesh/applets/NavigationApplet.cpp
+msgid "Follow arrow"
+msgstr "Suivre la flèche"
+
+#: mishmesh/applets/NavigationApplet.cpp
+msgid "GPS location"
+msgstr "Position GPS"
+
+#: mishmesh/applets/NavigationApplet.cpp
+msgid "Location unavailable"
+msgstr "Position indisponible"
+
+#: mishmesh/applets/MessageThreadApplet.h
+msgid "Navigate"
+msgstr "Naviguer"
+
+#: mishmesh/applets/NavigationApplet.cpp
+msgid "You're close"
+msgstr "Tout près"
+
+#: mishmesh/applets/NavigationApplet.cpp
+msgid "Received %s ago"
+msgstr "Reçu il y a %s"
+
+#: mishmesh/applets/NavigationApplet.cpp
+msgid "Walk a little"
+msgstr "Avance un peu"
+
+msgid "Location sharing"
+msgstr "Partage de position"
+
+msgid "Recipient"
+msgstr "Destinataire"
+
+msgid "Auto-advert"
+msgstr "Annonce auto"
+
+msgid "Public GPS"
+msgstr "GPS public"
+
+msgid "GPS"
+msgstr "GPS"
+
+msgid "Live Share"
+msgstr "Suivi en direct"
+
+msgid "Duration"
+msgstr "Durée"
+
+msgid "Movement"
+msgstr "Déplacement"
+
+msgid "Min. interval"
+msgstr "Intervalle min."
+
+msgid "Heartbeat"
+msgstr "À l’arrêt"
+
+msgid "Broadcast GPS to anyone?"
+msgstr "Diffuser le GPS à tous ?"
+
+msgid "GPS is off. Share publicly when on?"
+msgstr "GPS coupé. Partage public si activé ?"
+
+#: mishmesh/applets/settings/LocationSharingPanel.cpp
+msgid "GPS is off"
+msgstr "GPS désactivé"
+
+msgid "Choose a recipient"
+msgstr "Choisir un destinataire"
+
+msgid "Dim"
+msgstr "Faible"
+
+msgid "Bright"
+msgstr "Forte"
+
+msgid "NE"
+msgstr "NE"
+
+msgid "E"
+msgstr "E"
+
+msgid "SE"
+msgstr "SE"
+
+msgid "SW"
+msgstr "SO"
+
+msgid "W"
+msgstr "O"
+
+msgid "NW"
+msgstr "NO"
+
+msgid "Start a timer immediately."
+msgstr "Démarrer un minuteur aussitôt."

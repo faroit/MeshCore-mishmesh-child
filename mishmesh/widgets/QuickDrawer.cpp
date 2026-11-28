@@ -1,3 +1,4 @@
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/widgets/QuickDrawer.h>
 #include <mishmesh/core/Actions.h>
 #include <mishmesh/core/AppletHost.h>
@@ -26,6 +27,7 @@ void QuickDrawer::rebuildTiles() {
   // A null app (host tests) keeps every tile so the fixture stays simple.
   if (!_app || _app->bleSupported()) _tiles[_ntiles++] = Ble;
   _tiles[_ntiles++] = Sound;
+  if (_app && _app->screenBrightnessSupported()) _tiles[_ntiles++] = Brightness;
   if (!_app || _app->gpsControlAllowed()) _tiles[_ntiles++] = Gps;
   _tiles[_ntiles++] = Advert;
   _tiles[_ntiles++] = Theme;
@@ -47,9 +49,11 @@ uint16_t QuickDrawer::tileIcon(int t) const {
     case Ble:    return (uint16_t)Icon::Bluetooth;
     case Sound:  return (uint16_t)((_sound && _sound->volume() == sound::VolumeLevel::Mute)
                                        ? Icon::VolumeMute : Icon::Volume);
+    case Brightness: return (uint16_t)Icon::Sun;
     case Gps:    return (uint16_t)Icon::Gps;
     case Advert: return (uint16_t)Icon::Radio;
-    default:     return (uint16_t)(uiPrefs().darkMode() ? Icon::Moon : Icon::Sun);
+    default:     return (uint16_t)((uiPrefs().darkMode() || (_app && _app->screenBrightnessSupported()))
+                                       ? Icon::Moon : Icon::Sun);
   }
 }
 
@@ -67,31 +71,34 @@ void QuickDrawer::stateLabel(int t, char* out, int cap) const {
   switch (t) {
     case Ble: {
       bool en = _app && _app->bleEnabled();
-      if (!en) snprintf(out, cap, "Bluetooth - off");
-      else if (_app->bleConnected()) snprintf(out, cap, "Bluetooth - connected");
+      if (!en) snprintf(out, cap, L10N("Bluetooth - off"));
+      else if (_app->bleConnected()) snprintf(out, cap, L10N("Bluetooth - connected"));
       else if (_app->blePin())   // waiting for a client: show what pairing asks for
         snprintf(out, cap, "BT PIN %u", (unsigned)_app->blePin());
-      else snprintf(out, cap, "Bluetooth - on");
+      else snprintf(out, cap, L10N("Bluetooth - on"));
       break;
     }
     case Sound: {
       uint8_t v = _sound ? (uint8_t)_sound->volume() : 2;
-      snprintf(out, cap, "Sound - %s", volumeLevelName(v));
+      snprintf(out, cap, L10N("Sound - %s"), volumeLevelName(v));
       break;
     }
+    case Brightness:
+      snprintf(out, cap, L10N("Brightness - %s"), brightnessLevelName(_app->screenBrightnessIndex()));
+      break;
     case Gps:
-      if (_app && !_app->gpsSupported()) snprintf(out, cap, "GPS - none");
-      else if (!(_app && _app->gpsEnabled())) snprintf(out, cap, "GPS - off");
-      else if (!_app->gpsHasFix()) snprintf(out, cap, "GPS - searching");
+      if (_app && !_app->gpsSupported()) snprintf(out, cap, L10N("GPS - none"));
+      else if (!(_app && _app->gpsEnabled())) snprintf(out, cap, L10N("GPS - off"));
+      else if (!_app->gpsHasFix()) snprintf(out, cap, L10N("GPS - searching"));
       else if (_app->gpsSatellites() > 0)
-        snprintf(out, cap, "GPS - %d sats", _app->gpsSatellites());
-      else snprintf(out, cap, "GPS - fix");
+        snprintf(out, cap, L10N("GPS - %d sats"), _app->gpsSatellites());
+      else snprintf(out, cap, L10N("GPS - fix"));
       break;
     case Advert:
-      snprintf(out, cap, "Advert - hold: flood");
+      snprintf(out, cap, L10N("Advert - hold: flood"));
       break;
     default:
-      snprintf(out, cap, "Theme - %s", uiPrefs().darkMode() ? "dark" : "light");
+      snprintf(out, cap, L10N("Theme - %s"), uiPrefs().darkMode() ? L10N("dark") : L10N("light"));
       break;
   }
 }
@@ -104,17 +111,20 @@ void QuickDrawer::activate(bool longPress) {
     case Sound:
       cycleSoundVolume(_app, _sound, _host);   // same path as the Sound settings panel
       break;
+    case Brightness:
+      _app->setScreenBrightnessIndex((_app->screenBrightnessIndex() + 1) % 3);
+      break;
     case Gps:
       if (!_app || !_app->gpsControlAllowed()) break;
-      if (!_app->gpsSupported()) { if (_host) _host->postToast("No GPS"); break; }
+      if (!_app->gpsSupported()) { if (_host) _host->postToast(L10N("No GPS")); break; }
       _app->setGpsEnabled(!_app->gpsEnabled());
       break;
     case Advert: {
       if (!_app) break;
       bool ok = _app->sendAdvert(longPress);
       if (_host)
-        _host->postToast(!ok ? "Advert failed"
-                             : longPress ? "Flood advert sent" : "Zero-hop advert sent");
+        _host->postToast(!ok ? L10N("Advert failed")
+                             : longPress ? L10N("Flood advert sent") : L10N("Zero-hop advert sent"));
       break;
     }
     default:
@@ -158,21 +168,24 @@ void QuickDrawer::draw(Canvas& c) {
   c.fillRect(0, 0, w, _h, DisplayDriver::DARK);            // blank behind the shade
   c.fillRect(0, _h - 1, w, 1, DisplayDriver::LIGHT);       // shade bottom edge
 
-  int rowW = _ntiles * TILE + (_ntiles - 1) * GAP;
+  // Six tiles fit the 128px OLED with a 3px gap and room for the focus ring.
+  int gap = _ntiles == TILE_COUNT && w < _ntiles * TILE + (_ntiles - 1) * GAP + 4 ? 3 : GAP;
+  int rowW = _ntiles * TILE + (_ntiles - 1) * gap;
   int x0 = (w - rowW) / 2;
   for (int i = 0; i < _ntiles; i++) {
     int t = _tiles[i];
-    int tx = x0 + i * (TILE + GAP);
+    int tx = x0 + i * (TILE + gap);
     int ty = top + 4;
     // Fill is state: on = inverted tile, off/action = outline. Focus is the ring.
-    if (tileOn(t)) {
-      c.fillRect(tx, ty, TILE, TILE, DisplayDriver::LIGHT);
-      c.drawGlyph(iconFont(), tx + ICON_PAD, ty + ICON_PAD,
-                  tileIcon(t), DisplayDriver::DARK);
-    } else {
-      c.drawRoundRect(tx, ty, TILE, TILE, DisplayDriver::LIGHT);
-      c.drawGlyph(iconFont(), tx + ICON_PAD, ty + ICON_PAD,
-                  tileIcon(t), DisplayDriver::LIGHT);
+    const bool filled = tileOn(t);
+    if (filled) c.fillRect(tx, ty, TILE, TILE, DisplayDriver::LIGHT);
+    else c.drawRoundRect(tx, ty, TILE, TILE, DisplayDriver::LIGHT);
+    c.drawGlyph(iconFont(), tx + ICON_PAD, ty + (t == Brightness ? 1 : ICON_PAD),
+                tileIcon(t), filled ? DisplayDriver::DARK : DisplayDriver::LIGHT);
+    if (t == Brightness) {
+      const int level = _app->screenBrightnessIndex();
+      for (int mark = 0; mark < 3 && mark <= level; ++mark)
+        c.fillRect(tx + ICON_PAD + 4 * mark, ty + TILE - 4, 3, 2, DisplayDriver::LIGHT);
     }
     if (i == _sel)
       c.drawRoundRect(tx - 2, ty - 2, TILE + 4, TILE + 4, DisplayDriver::LIGHT);

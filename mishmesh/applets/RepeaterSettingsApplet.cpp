@@ -1,4 +1,5 @@
 // mishmesh/applets/RepeaterSettingsApplet.cpp
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/applets/RepeaterSettingsApplet.h>
 #include <mishmesh/applets/AppletChrome.h>
 #include <mishmesh/applets/RepeaterSettingsPanel.h>
@@ -20,57 +21,57 @@ using SF = SettingFieldDef;
 
 // P2a field tables
 static const SF PUBLIC_INFO[] = {
-  {"Name",       "get name",       "set name", SF::Text, 0, 0},
-  {"Public key", "get public.key", nullptr,    SF::ReadOnly, 0, 0, nullptr, true},
-  {"Role",       "get role",       nullptr,    SF::ReadOnly, 0, 0},
+  {L10N_MARK("Name"),       "get name",       "set name", SF::Text, 0, 0},
+  {L10N_MARK("Public key"), "get public.key", nullptr,    SF::ReadOnly, 0, 0, nullptr, true},
+  {L10N_MARK("Role"),       "get role",       nullptr,    SF::ReadOnly, 0, 0},
 };
 static const SF OWNER[] = {
-  {"Owner info", "get owner.info", "set owner.info", SF::Text, 0, 0},
+  {L10N_MARK("Owner info"), "get owner.info", "set owner.info", SF::Text, 0, 0},
 };
 static const SF POSITION[] = {
-  {"Latitude",  "get lat", "set lat", SF::Float, 0, 0},
-  {"Longitude", "get lon", "set lon", SF::Float, 0, 0},
+  {L10N_MARK("Latitude"),  "get lat", "set lat", SF::Float, 0, 0},
+  {L10N_MARK("Longitude"), "get lon", "set lon", SF::Float, 0, 0},
 };
 static const SF ADVERT[] = {
-  {"Zero-hop min", "get advert.interval",       "set advert.interval",       SF::Number, 60, 240},
-  {"Flood hr",     "get flood.advert.interval", "set flood.advert.interval", SF::Number, 3, 168},
+  {L10N_MARK("Zero-hop min"), "get advert.interval",       "set advert.interval",       SF::Number, 60, 240},
+  {L10N_MARK("Flood hr"),     "get flood.advert.interval", "set flood.advert.interval", SF::Number, 3, 168},
 };
 static const SF REPEAT[] = {
-  {"Repeat mode", "get repeat", "set repeat", SF::Toggle, 0, 0},
+  {L10N_MARK("Repeat mode"), "get repeat", "set repeat", SF::Toggle, 0, 0},
 };
 static const SF PASSWORDS[] = {
-  {"Admin pass", nullptr, "password",           SF::Text, 0, 0, "password now:"},
-  {"Guest pass", nullptr, "set guest.password", SF::Text, 0, 0},
+  {L10N_MARK("Admin pass"), nullptr, "password",           SF::Text, 0, 0, "password now:"},
+  {L10N_MARK("Guest pass"), nullptr, "set guest.password", SF::Text, 0, 0},
 };
 static const SF VERSION[] = {
-  {"Version", "ver", nullptr, SF::ReadOnly, 0, 0},
+  {L10N_MARK("Version"), "ver", nullptr, SF::ReadOnly, 0, 0},
 };
 
 // Catalog: a panel (defs+n+title), the actions applet, or a coming-soon placeholder.
 struct Entry { const char* label; const SF* defs; int n; const char* title; uint8_t kind; };
 enum { K_PANEL = 0, K_ACTIONS = 1, K_SOON = 2, K_RADIO = 3, K_TELEM = 4, K_NEIGH = 5, K_REGIONS = 6, K_ACL = 7, K_IDENTITY = 8 };
 static const Entry CATALOG[] = {
-  {"Public info",   PUBLIC_INFO, 3, "Public info", K_PANEL},
-  {"Radio",         nullptr,     0, nullptr,        K_RADIO},
-  {"Owner info",    OWNER,       1, "Owner",       K_PANEL},
-  {"Position",      POSITION,    2, "Position",    K_PANEL},
-  {"Advert",        ADVERT,      2, "Advert",      K_PANEL},
-  {"Repeat mode",   REPEAT,      1, "Repeat",      K_PANEL},
-  {"Passwords",     PASSWORDS,   2, "Passwords",   K_PANEL},
-  {"Access control",nullptr,     0, nullptr,        K_ACL},
-  {"Change identity",nullptr,    0, nullptr,        K_IDENTITY},
-  {"Regions",       nullptr,     0, nullptr,        K_REGIONS},
-  {"Telemetry",     nullptr,     0, nullptr,        K_TELEM},
-  {"Neighbors",     nullptr,     0, nullptr,        K_NEIGH},
-  {"Version",       VERSION,     1, "Version",     K_PANEL},
-  {"Actions",       nullptr,     0, nullptr,        K_ACTIONS},
+  {L10N_MARK("Public info"),   PUBLIC_INFO, 3, L10N_MARK("Public info"), K_PANEL},
+  {L10N_MARK("Radio"),         nullptr,     0, nullptr,        K_RADIO},
+  {L10N_MARK("Owner info"),    OWNER,       1, L10N_MARK("Owner"),       K_PANEL},
+  {L10N_MARK("Position"),      POSITION,    2, L10N_MARK("Position"),    K_PANEL},
+  {L10N_MARK("Advert"),        ADVERT,      2, L10N_MARK("Advert"),      K_PANEL},
+  {L10N_MARK("Repeat mode"),   REPEAT,      1, L10N_MARK("Repeat"),      K_PANEL},
+  {L10N_MARK("Passwords"),     PASSWORDS,   2, L10N_MARK("Passwords"),   K_PANEL},
+  {L10N_MARK("Access control"),nullptr,     0, nullptr,        K_ACL},
+  {L10N_MARK("Change identity"),nullptr,    0, nullptr,        K_IDENTITY},
+  {L10N_MARK("Regions"),       nullptr,     0, nullptr,        K_REGIONS},
+  {L10N_MARK("Telemetry"),     nullptr,     0, nullptr,        K_TELEM},
+  {L10N_MARK("Neighbors"),     nullptr,     0, nullptr,        K_NEIGH},
+  {L10N_MARK("Version"),       VERSION,     1, L10N_MARK("Version"),     K_PANEL},
+  {L10N_MARK("Actions"),       nullptr,     0, nullptr,        K_ACTIONS},
 };
 static const int CATALOG_N = (int)(sizeof(CATALOG) / sizeof(CATALOG[0]));
 
 namespace {
 struct SettingsHubModel : ListModel {
   int count() const override { return CATALOG_N; }
-  const char* label(int i) const override { return CATALOG[i].label; }
+  const char* label(int i) const override { return translate(CATALOG[i].label); }
 };
 static SettingsHubModel s_hubModel;
 }  // namespace
@@ -107,7 +108,7 @@ bool RepeaterSettingsApplet::onInput(InputEvent ev) {
     const Entry& e = CATALOG[_menu.selected()];
     if (e.kind == K_PANEL) {
       repeaterSettingsPanel().setTarget(_pub, _name);
-      repeaterSettingsPanel().setModel(e.defs, e.n, e.title);
+      repeaterSettingsPanel().setModel(e.defs, e.n, translate(e.title));
       if (_host) _host->push(&repeaterSettingsPanel());
     } else if (e.kind == K_ACTIONS) {
       repeaterActionsPanel().setTarget(_pub, _name);
@@ -131,7 +132,7 @@ bool RepeaterSettingsApplet::onInput(InputEvent ev) {
       repeaterIdentityApplet().setTarget(_pub, _name);
       if (_host) _host->push(&repeaterIdentityApplet());
     } else {
-      if (_host) _host->postToast("Coming soon");
+      if (_host) _host->postToast(L10N("Coming soon"));
     }
     return true;
   }

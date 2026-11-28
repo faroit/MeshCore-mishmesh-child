@@ -1,3 +1,4 @@
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/applets/AdvertApplet.h>
 #include <mishmesh/applets/settings/AdvertSettingsPanel.h>
 #include <mishmesh/applets/ContactDetailApplet.h>   // contactDetailApplet()
@@ -11,10 +12,10 @@
 
 namespace mishmesh {
 
-static const char* const kSendLabel[2] = { "Zero hop", "Flood routed" };
+static const char* const kSendLabel[2] = { L10N_MARK("Zero hop"), L10N_MARK("Flood routed") };
 
 const char* AdvertApplet::SendModel::label(int index) const {
-  return (index >= 0 && index < 2) ? kSendLabel[index] : "";
+  return (index >= 0 && index < 2) ? translate(kSendLabel[index]) : "";
 }
 uint16_t AdvertApplet::SendModel::icon(int index) const {
   return (uint16_t)(index == 1 ? Icon::Radio : Icon::Wifi);   // 0 = local/zero-hop, 1 = network/flood
@@ -48,9 +49,9 @@ void AdvertApplet::onStart(AppletContext& ctx) {
   _recent.bind(_svc, _app);
   advertSettings().begin(ctx);
   _tabs.clear();
-  _tabs.addTab("Advert", (uint16_t)Icon::Radio);
-  _tabs.addTab("Recent", (uint16_t)Icon::Search);
-  _tabs.addTab("Settings", (uint16_t)Icon::Settings);
+  _tabs.addTab(L10N("Advert"), (uint16_t)Icon::Radio);
+  _tabs.addTab(L10N("Recent"), (uint16_t)Icon::Search);
+  _tabs.addTab(L10N("Settings"), (uint16_t)Icon::Settings);
   _list.setRowHeight(14);
   syncListToTab();
   _list.resetSelection();
@@ -59,7 +60,7 @@ void AdvertApplet::onStart(AppletContext& ctx) {
 void AdvertApplet::syncListToTab() {
   switch (_tabs.selected()) {
     case 0:  _list.setModel(&_send);     _list.setEmptyText(nullptr);            break;
-    case 1:  _list.setModel(&_recent);   _list.setEmptyText("No adverts yet");   break;
+    case 1:  _list.setModel(&_recent);   _list.setEmptyText(L10N("No adverts yet"));   break;
     default: break;   // Settings tab: rendered by advertSettings(), not _list
   }
 }
@@ -90,8 +91,8 @@ bool AdvertApplet::onInput(InputEvent ev) {
       bool flood = (_list.selected() == 1);
       bool ok = _app && _app->sendAdvert(flood);
       if (_host) {
-        _host->postToast(ok ? (flood ? "Flood advert sent" : "Zero-hop advert sent")
-                            : "Advert failed");
+        _host->postToast(ok ? (flood ? L10N("Flood advert sent") : L10N("Zero-hop advert sent"))
+                            : L10N("Advert failed"));
       }
       return true;
     }
@@ -115,6 +116,6 @@ bool AdvertApplet::onInput(InputEvent ev) {
 
 static AdvertApplet s_advert;
 MISHMESH_REGISTER_APPLET_ICON(&s_advert, ::mishmesh::Placement::AppMenu,
-                              "Advert", 3, (uint16_t)::mishmesh::Icon::Radio);
+                              L10N_MARK("Advert"), 3, (uint16_t)::mishmesh::Icon::Radio);
 
 }  // namespace mishmesh

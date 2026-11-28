@@ -3,13 +3,17 @@
 #include <mishmesh/core/CallBell.h>
 #include <mishmesh/applets/QuestionApplet.h>
 #include <mishmesh/applets/CallBellApplet.h>
+#include <mishmesh/applets/HomeApplet.h>
 #include <mishmesh/applets/TimerRequestApplet.h>
 #include <mishmesh/applets/MessageThreadApplet.h>
 #include <mishmesh/applets/NotificationApplet.h>
+#include <mishmesh/applets/NavigationApplet.h>
 #include <mishmesh/core/AppletHost.h>
 #include <mishmesh/core/Canvas.h>
+#include <mishmesh/core/LocationSharing.h>
 #include "FakeMessagesService.h"
 #include "FakeDisplayDriver.h"
+#include <array>
 #include <map>
 #include <vector>
 using namespace mishmesh;
@@ -31,8 +35,38 @@ struct TestRoot : Applet {
 };
 struct Messages : FakeMessagesService {
   bool fail = false;
+  bool room = false;
+  bool getMessage(const ConvoKey& k, int index, MessageView& message) const override {
+    if (!FakeMessagesService::getMessage(k, index, message)) return false;
+    message.isRoom = room;
+    return true;
+  }
   bool sendText(const ConvoKey& k, const char* text) override {
     return !fail && FakeMessagesService::sendText(k, text);
+  }
+};
+struct NavigationDevice : AppServices {
+  bool supported = true;
+  bool enabled = true;
+  bool fixed = true;
+  mutable int positionReads = 0;
+  mutable int detailReads = 0;
+  GpsDetails gpsDetails{};
+  const char* nodeName() const override { return "Pager"; }
+  uint16_t batteryMillivolts() const override { return 3900; }
+  uint32_t epochSeconds() const override { return 1234; }
+  bool gpsSupported() const override { return supported; }
+  bool gpsEnabled() const override { return enabled; }
+  bool currentGpsPosition(int32_t& lat, int32_t& lon) const override {
+    ++positionReads;
+    if (!fixed) return false;
+    lat = 52345000;
+    lon = 13001000;
+    return true;
+  }
+  GpsDetails currentGpsDetails() const override {
+    ++detailReads;
+    return gpsDetails;
   }
 };
 const ConvoKey dad = directKey((const uint8_t*)"DAD123");
@@ -40,6 +74,250 @@ const ConvoKey mom = directKey((const uint8_t*)"MOM123");
 void receive(Messages& s, const ConvoKey& k, const char* text, uint32_t time = 123) {
   s.store.appendInbound(k, text, strlen(text), time, time, 0, nullptr, 0);
 }
+}
+
+TEST(LocationSharing, AdvertCadencePersistsAcrossRestart) {
+  Storage storage;
+  LocationSharing sharing;
+  sharing.begin(storage, 1000);
+  EXPECT_FALSE(sharing.advertDue(61000));
+  ASSERT_TRUE(sharing.cycle(LocationSharing::Advert, 1, 61000));
+  EXPECT_FALSE(sharing.advertDue(90999));
+  EXPECT_TRUE(sharing.advertDue(91000));
+  EXPECT_FALSE(sharing.advertDue(91000));
+  ASSERT_TRUE(sharing.cycle(LocationSharing::Advert, -1, 92000));
+  EXPECT_FALSE(sharing.advertDue(800000));
+  ASSERT_TRUE(sharing.cycle(LocationSharing::Advert, -1, 800000));
+  EXPECT_EQ(3600, sharing.setting(LocationSharing::Advert));
+
+  LocationSharing rebooted;
+  rebooted.begin(storage, 100);
+  EXPECT_FALSE(rebooted.advertDue(3600099));
+  EXPECT_TRUE(rebooted.advertDue(3600100));
+}
+
+TEST(LocationSharing, LiveSessionUsesFreshCandidatesMovementAndHeartbeat) {
+  Storage storage;
+  LocationSharing sharing;
+  sharing.begin(storage, 0);
+  ASSERT_TRUE(sharing.cycle(LocationSharing::Heartbeat, 1, 0));
+  const GpsPosition first{52100000, 13100000};
+  const GpsPosition nearby{52100010, 13100000};
+  const GpsPosition moved{52100600, 13100000};
+  const uint32_t start = UINT32_MAX - 1000;
+  sharing.start(start);
+  EXPECT_TRUE(sharing.checkLiveShare(start));
+  EXPECT_FALSE(sharing.checkLiveShare(start + 1999));
+  EXPECT_TRUE(sharing.checkLiveShare(start + 2000));
+  EXPECT_FALSE(sharing.shouldSend({91000000, 13100000}, start));
+  EXPECT_TRUE(sharing.shouldSend(first, start));
+  sharing.sent(first, start);
+  EXPECT_FALSE(sharing.shouldSend(moved, start + 29999));
+  EXPECT_FALSE(sharing.shouldSend(nearby, start + 30000));
+  EXPECT_TRUE(sharing.shouldSend(moved, start + 30000));
+  sharing.sent(moved, start + 30000);
+  EXPECT_FALSE(sharing.shouldSend(moved, start + 329999));
+  EXPECT_TRUE(sharing.shouldSend(moved, start + 330000));
+  EXPECT_FALSE(sharing.checkLiveShare(start + 3600000));
+  EXPECT_FALSE(sharing.active());
+}
+
+TEST(LocationSharing, ChangingRecipientStopsSessionAndRebootStaysOff) {
+  Storage storage;
+  LocationSharing sharing;
+  sharing.begin(storage, 0);
+  uint8_t parent[32] = {1}, other[32] = {1};
+  other[31] = 2;
+  ASSERT_TRUE(sharing.selectRecipient(parent));
+  sharing.start(5);
+  ASSERT_TRUE(sharing.selectRecipient(parent));
+  EXPECT_TRUE(sharing.active());
+  ASSERT_TRUE(sharing.selectRecipient(other));
+  EXPECT_FALSE(sharing.active());
+  sharing.start(5);
+  LocationSharing rebooted;
+  rebooted.begin(storage, 0);
+  EXPECT_EQ(0, memcmp(other, rebooted.recipient(), 32));
+  EXPECT_FALSE(rebooted.active());
+}
+
+TEST(ContactNavigation, ParsesSoloSharesAndRejectsInvalidCoordinates) {
+  GpsPosition position{};
+  ASSERT_TRUE(parseLocationShare("Here: [LOC]-52.123456, 13.00100 Dad", position));
+  EXPECT_EQ(-52123456, position.lat);
+  EXPECT_EQ(13001000, position.lon);
+  char text[28];
+  formatLocationShare(text, sizeof(text), position);
+  EXPECT_STREQ("[LOC]-52.12346,13.00100", text);
+  EXPECT_TRUE(parseLocationShare("[LOC]0.0,0", position));
+  bool waypoint = false;
+  ASSERT_TRUE(parseLocationShare("[WAY]52.52000,13.40500 Gate", position, &waypoint));
+  EXPECT_TRUE(waypoint);
+  EXPECT_EQ(52520000, position.lat);
+  EXPECT_EQ(13405000, position.lon);
+  for (const char* invalid : {"[WAY]91.0,13.0", "[LOC]", "[LOC]5,6",
+                              "[LOC]91.0,13.0", "[LOC]52.0,181.0", "[LOC]52.0,nan",
+                              "[LOC]52.0,13.0x", "[LOC]91.0,13.0 then 52.0,13.0"})
+    EXPECT_FALSE(parseLocationShare(invalid, position)) << invalid;
+}
+
+TEST(ContactNavigation, ParsesPlainDecimalCoordinatesAsTheEntireMessage) {
+  GpsPosition position{};
+  ASSERT_TRUE(parseLocationShare("50.203786, 8.576806", position));
+  EXPECT_EQ(50203786, position.lat);
+  EXPECT_EQ(8576806, position.lon);
+  ASSERT_TRUE(parseLocationShare("\n -90.000000, +180.000000 \r\n", position));
+  EXPECT_EQ(-90000000, position.lat);
+  EXPECT_EQ(180000000, position.lon);
+  for (const char* invalid : {"5, 6", "5, 6.0", "50.2, 8", "Here: 50.2, 8.5",
+                              "50.2, 8.5 Dad", "50.2, 8.5, 3.0", "90.1, 8.5", "50.2, 180.1"})
+    EXPECT_FALSE(parseLocationShare(invalid, position)) << invalid;
+}
+
+TEST(ContactNavigation, EstablishesCourseAfterMovementAndClearsItAfterAFixGap) {
+  NavigationCourse course;
+  for (unsigned second = 0; second < 6; ++second)
+    course.sample({52000000, 13000000}, second * 1000);
+  EXPECT_EQ(-1, course.bearing());
+  for (unsigned second = 6; second <= 20; ++second)
+    course.sample({52000000 + static_cast<int>(second - 5) * 9, 13000000}, second * 1000);
+  EXPECT_EQ(0, course.bearing());
+  EXPECT_EQ(90, navigationBearing({52000000, 13000000}, {52000000, 13001000}));
+  course.sample({52000200, 13000000}, 50000);
+  EXPECT_EQ(-1, course.bearing());
+}
+
+TEST(ContactNavigation, EstimatesArrivalOnlyWhileClosingTheGap) {
+  NavigationApproach approach;
+  EXPECT_EQ(0u, approach.sample(90, 0));
+  EXPECT_EQ(0u, approach.sample(85, 5000));
+  EXPECT_EQ(2u, approach.sample(80, 10000));
+  EXPECT_EQ(0u, approach.sample(90, 15000));
+  EXPECT_EQ(0u, approach.sample(60, 35000));  // GPS gap discards the old window.
+  approach.reset();
+  EXPECT_EQ(0u, approach.sample(89, 40000));
+  EXPECT_EQ(0u, approach.sample(86, 55000));  // Slow drift gives no ETA.
+}
+
+TEST(ContactNavigation, NearbyCueDoesNotFlickerAroundThreshold) {
+  NavigationApproach approach;
+  approach.sample(28, 1000);
+  EXPECT_FALSE(approach.nearby());
+  approach.sample(25, 2000);
+  EXPECT_TRUE(approach.nearby());
+  approach.sample(30, 3000);
+  EXPECT_TRUE(approach.nearby());
+  approach.sample(41, 4000);
+  EXPECT_FALSE(approach.nearby());
+}
+
+TEST(ContactNavigation, FollowsNewerLiveSharesFromTheSameChatButKeepsWaypointsFixed) {
+  Messages messages;
+  receive(messages, dad, "[LOC]52.35000,13.00100", 123);
+  NavigationDevice device;
+  FakeDisplayDriver display;
+  Canvas canvas(&display);
+  NavigationApplet applet;
+  AppletContext ctx; ctx.app = &device; ctx.messages = &messages;
+  applet.onStart(ctx);
+  auto frame = [&]() {
+    display.litPixels.clear();
+    applet.onRender(canvas);
+    return display.litPixels;
+  };
+  const char* close = "[LOC]52.34500,13.00100";
+  applet.setTarget(dad, "Dad", {{52350000, 13001000}, 123, 123, false});
+  const auto original = frame();
+  EXPECT_FALSE(applet.updateLiveTarget(mom, close, 124, 124));
+  EXPECT_FALSE(applet.updateLiveTarget(dad, "Meet at [LOC]52.34500,13.00100", 124, 124));
+  EXPECT_FALSE(applet.updateLiveTarget(dad, "[LOC]91.0,13.0", 124, 124));
+  EXPECT_TRUE(applet.updateLiveTarget(dad, close, 122, 124));
+  EXPECT_EQ(original, frame());
+  EXPECT_TRUE(applet.updateLiveTarget(dad, close, 124, 124));
+  EXPECT_NE(original, frame());
+  applet.setTarget(dad, "Dad", {{52350000, 13001000}, 123, 123, true});
+  EXPECT_FALSE(applet.updateLiveTarget(dad, close, 125, 125));
+  EXPECT_EQ(original, frame());
+  applet.onStop();
+  EXPECT_FALSE(applet.updateLiveTarget(dad, close, 126, 126));
+}
+
+TEST(ContactNavigation, LocationMenuUsesVisibleInboundDirectMessages) {
+  for (int scenario = 0; scenario < 4; ++scenario) {
+    Messages svc;
+    NavigationDevice device;
+    FakeDisplayDriver display;
+    const ConvoKey key = scenario == 2 ? channelKey(0) : dad;
+    svc.room = scenario == 1;
+    if (scenario == 3) svc.sendText(key, "50.203786, 8.576806");
+    else receive(svc, key, "50.203786, 8.576806");
+    AppletContext ctx; ctx.messages = &svc; ctx.app = &device;
+    AppletHost host(&display, ctx);
+    MessageThreadApplet thread;
+    thread.setTarget(key, "Dad");
+    host.setRoot(&thread);
+    host.loop(1);
+    host.dispatch(InputEvent::Select);
+    host.dispatch(InputEvent::Select);
+    EXPECT_EQ(scenario == 0, host.foreground() == &navigationApplet()) << scenario;
+    if (scenario == 0) {
+      host.loop(1001);
+      ASSERT_EQ(1, device.positionReads);
+      svc.store.setVisibilityFilter([](const ConvoKey&, void*) { return false; }, nullptr);
+      host.loop(2001);
+      EXPECT_EQ(1, device.positionReads);
+      host.dispatch(InputEvent::Back);
+      ASSERT_EQ(&thread, host.foreground());
+      svc.store.setVisibilityFilter(nullptr, nullptr);
+      host.dispatch(InputEvent::Select);
+      svc.store.setVisibilityFilter([](const ConvoKey&, void*) { return false; }, nullptr);
+      host.dispatch(InputEvent::Select);
+      EXPECT_EQ(&thread, host.foreground());
+    }
+  }
+}
+
+TEST(ContactNavigation, DisplaysLiveLocationOnlyWithGpsEnabled) {
+  NavigationDevice device;
+  FakeDisplayDriver display;
+  AppletContext ctx; ctx.app = &device;
+  NavigationApplet location;
+  location.onStart(ctx);
+  Canvas canvas(&display);
+  device.enabled = false;
+  location.onRender(canvas);
+  EXPECT_EQ(0, device.positionReads);
+  EXPECT_EQ(0, device.detailReads);
+  device.enabled = true;
+  device.fixed = false;
+  display.fills.clear();
+  location.onRender(canvas);
+  const auto searching = display.fills.size();
+  EXPECT_EQ(0, device.detailReads);
+  device.fixed = true;
+  display.fills.clear();
+  location.onRender(canvas);
+  EXPECT_EQ(2, device.positionReads);
+  EXPECT_EQ(1, device.detailReads);
+  EXPECT_NE(searching, display.fills.size());
+  EXPECT_LE(canvas.textWidth(fontCaption(), "-90.000000, -180.000000"), canvas.width());
+
+  const auto positionOnly = display.fills.size();
+  device.gpsDetails = {0, 300, 45000};   // Sea level; speed below the motion threshold.
+  display.fills.clear();
+  location.onRender(canvas);
+  const auto withAltitude = display.fills.size();
+  EXPECT_GT(withAltitude, positionOnly);
+  device.gpsDetails.speedMilliKnots = 2600;
+  display.fills.clear();
+  location.onRender(canvas);
+  const auto withCourse = display.fills.size();
+  EXPECT_GT(withCourse, withAltitude);
+  device.gpsDetails.courseMilliDegrees = -1;
+  display.fills.clear();
+  location.onRender(canvas);
+  EXPECT_GT(display.fills.size(), withAltitude);
+  EXPECT_LT(display.fills.size(), withCourse);
 }
 
 TEST(Questions, ParseTrimsAndPreservesUtf8) {
@@ -87,7 +365,7 @@ TEST(Questions, DoesNotInterpretChannelOrOutboundMessages) {
   EXPECT_FALSE(q.setQuestion(channelKey(0), m, "Dad"));
   m.outbound = true; EXPECT_FALSE(q.setQuestion(dad, m, "Dad"));
 }
-TEST(Questions, OpeningThreadShowsChoicesAndBackReturnsToConversation) {
+TEST(Questions, ReplyFromThreadReturnsAfterBriefConfirmation) {
   Messages svc; receive(svc, dad, "?Dinner|Pizza|Pasta");
   FakeDisplayDriver display; AppletContext ctx; ctx.messages = &svc;
   AppletHost host(&display, ctx); MessageThreadApplet thread;
@@ -96,8 +374,62 @@ TEST(Questions, OpeningThreadShowsChoicesAndBackReturnsToConversation) {
   host.loop(1);
   host.dispatch(InputEvent::NavDown); host.dispatch(InputEvent::Select);
   EXPECT_STREQ("Pasta", svc.lastSent.c_str());
-  host.dispatch(InputEvent::Back); EXPECT_EQ(&thread, host.foreground());
   host.loop(2);
+  ASSERT_EQ(&questionApplet(), host.foreground());
+  host.loop(1502);
+  EXPECT_EQ(&thread, host.foreground());
+  EXPECT_EQ(1, svc.sends);
+}
+
+TEST(Questions, ReplyFromBannerReturnsToSenderWithoutDuplicatingThread) {
+  Messages svc; receive(svc, dad, "?Dinner|Pizza|Pasta");
+  receive(svc, mom, "Hi", 124);
+  FakeDisplayDriver display; AppletContext ctx; ctx.messages = &svc;
+  TestRoot root; AppletHost host(&display, ctx);
+  host.setRoot(&root);
+  auto& thread = messageThreadApplet();
+  thread.setTarget(mom);
+  host.push(&thread);
+  NotificationApplet notification;
+  notification.raise(&svc, dad);
+  host.push(&notification);
+  host.dispatch(InputEvent::NavRight);
+  ASSERT_EQ(&questionApplet(), host.foreground());
+  host.loop(1000);
+  host.dispatch(InputEvent::Select);
+  EXPECT_STREQ("Pizza", svc.lastSent.c_str());
+  host.loop(1100);
+  ASSERT_EQ(&questionApplet(), host.foreground());
+  host.loop(2500);
+  EXPECT_EQ(&thread, host.foreground());
+  EXPECT_TRUE(thread.shows(dad));
+  EXPECT_EQ(1, thread.focusedIndexForTest());
+  EXPECT_EQ(2, host.depth());
+  host.dispatch(InputEvent::Back);
+  EXPECT_EQ(&root, host.foreground());
+}
+
+TEST(Questions, FailedReplyStaysOpenUntilRetryIsQueued) {
+  Messages svc; receive(svc, dad, "?Dinner|Pizza|Pasta");
+  FakeDisplayDriver display; AppletContext ctx; ctx.messages = &svc;
+  TestRoot root; AppletHost host(&display, ctx);
+  host.setRoot(&root);
+  NotificationApplet notification;
+  notification.raise(&svc, dad);
+  host.push(&notification);
+  host.dispatch(InputEvent::Select);
+  host.loop(1000);
+  svc.fail = true;
+  host.dispatch(InputEvent::Select);
+  host.loop(3000);
+  ASSERT_EQ(&questionApplet(), host.foreground());
+  EXPECT_EQ(0, svc.sends);
+  svc.fail = false;
+  host.dispatch(InputEvent::Select);
+  host.loop(3100);
+  host.loop(4500);
+  EXPECT_EQ(&messageThreadApplet(), host.foreground());
+  EXPECT_EQ(1, svc.sends);
 }
 TEST(CallBell, OnlySingleBellIsSpecial) {
   EXPECT_TRUE(isCallBell("🔔")); EXPECT_TRUE(isCallBell(" \t🔔️\n"));
@@ -157,6 +489,68 @@ TEST(NotificationPreview, FitsTwoLinesAndOpensWithRightOnThePager) {
   EXPECT_EQ(8000, notification.onRender(canvas));
   host.dispatch(InputEvent::NavRight);
   EXPECT_EQ(&messageThreadApplet(), host.foreground());
+}
+
+TEST(NotificationPreview, TaggedAndPlainLocationsOpenNavigationDirectly) {
+  Messages svc;
+  NavigationDevice device;
+  FakeDisplayDriver display;
+  AppletContext ctx; ctx.messages = &svc; ctx.app = &device;
+  TestRoot root;
+  AppletHost host(&display, ctx);
+  host.setRoot(&root);
+  NotificationApplet notification;
+  uint32_t received = 123;
+  for (const char* body : {"[LOC]52.52000,13.40500", "50.203786, 8.576806", "[WAY]52.52,13.405 Gate"}) {
+    receive(svc, dad, body, received++);
+    notification.raise(&svc, dad);
+    host.push(&notification);
+    host.dispatch(received == 124 ? InputEvent::Select : InputEvent::NavRight);
+    ASSERT_EQ(&navigationApplet(), host.foreground());
+    host.dispatch(InputEvent::Back);
+    EXPECT_EQ(&root, host.foreground());
+  }
+}
+
+TEST(NotificationPreview, OnlySupportedDirectLocationsOpenNavigation) {
+  for (int scenario = 0; scenario < 5; ++scenario) {
+    Messages svc;
+    NavigationDevice device;
+    FakeDisplayDriver display;
+    AppletContext ctx; ctx.messages = &svc; ctx.app = &device;
+    TestRoot root;
+    AppletHost host(&display, ctx);
+    host.setRoot(&root);
+    const ConvoKey key = scenario == 0 ? channelKey(0) : dad;
+    svc.room = scenario == 1;
+    device.supported = scenario != 2;
+    const char* body = scenario == 3 ? "[LOC]91.0,13.0" : "[LOC]52.52000,13.40500";
+    if (scenario == 4) svc.sendText(key, body);
+    else receive(svc, key, body);
+    NotificationApplet notification;
+    notification.raise(&svc, key);
+    host.push(&notification);
+    host.dispatch(InputEvent::Select);
+    EXPECT_EQ(&messageThreadApplet(), host.foreground()) << scenario;
+    host.dispatch(InputEvent::Back);
+  }
+}
+
+TEST(NotificationPreview, RechecksLocationAccessBeforeOpeningNavigation) {
+  Messages svc;
+  NavigationDevice device;
+  FakeDisplayDriver display;
+  AppletContext ctx; ctx.messages = &svc; ctx.app = &device;
+  TestRoot root;
+  AppletHost host(&display, ctx);
+  host.setRoot(&root);
+  NotificationApplet notification;
+  receive(svc, dad, "50.203786, 8.576806");
+  notification.raise(&svc, dad);
+  host.push(&notification);
+  svc.store.setVisibilityFilter([](const ConvoKey&, void*) { return false; }, nullptr);
+  host.dispatch(InputEvent::Select);
+  EXPECT_EQ(&root, host.foreground());
 }
 
 TEST(NotificationPreview, ScrollsNormalMessagesAndQuestionPromptsOnThePager) {
@@ -281,6 +675,156 @@ TEST(TimerRequests, RepliesToOriginalSenderOnStartAndFinishAfterHiding) {
   EXPECT_TRUE(svc.lastSentKey.equals(mom));
   EXPECT_EQ("Timer dismissed: Dinner", svc.lastSent);
   EXPECT_FALSE(timer.pending());
+}
+
+TEST(TimerRequests, HomeShowsAndReopensTheRunningCountdown) {
+  Messages svc;
+  FakeDisplayDriver display;
+  AppletContext ctx; ctx.messages = &svc;
+  AppletHost host(&display, ctx);
+  TimerRequestApplet timer;
+  HomeApplet home;
+  home.setRemoteTimer(&timer);
+  host.setRoot(&home);
+  const char* request = "%Please come in | 5s";
+  receive(svc, dad, request);
+  ASSERT_TRUE(timer.enqueue(dad, 123, request));
+  EXPECT_FALSE(home.onInput(InputEvent::NavUp)); // pending requests use the alert
+
+  const auto renderHome = [&](uint32_t now) {
+    display.fills.clear();
+    Canvas c(&display, now);
+    home.onRender(c);
+    std::vector<std::array<int, 4>> frame;
+    for (const auto& r : display.fills) frame.push_back({r.x, r.y, r.w, r.h});
+    return frame;
+  };
+  const auto clockFace = renderHome(1000);
+  host.push(&timer);
+  host.loop(1000);
+  host.dispatch(InputEvent::Select);
+  host.dispatch(InputEvent::Back);
+  ASSERT_EQ(&home, host.foreground());
+  ASSERT_STREQ("Please come in", timer.runningName());
+  EXPECT_EQ(5u, timer.remainingSeconds(1000));
+  EXPECT_EQ(4u, timer.remainingSeconds(2000));
+
+  const auto first = renderHome(1000);
+  EXPECT_NE(clockFace, first);
+  EXPECT_NE(first, renderHome(2000));
+  host.dispatch(InputEvent::NavUp);
+  ASSERT_EQ(&timer, host.foreground());
+  EXPECT_EQ(1, svc.sends); // reopening doesn't start a new timer
+  host.dispatch(InputEvent::Back);
+
+  ASSERT_TRUE(timer.tick(6000));
+  EXPECT_EQ(nullptr, timer.runningName());
+  EXPECT_FALSE(home.onInput(InputEvent::NavUp));
+  EXPECT_EQ(clockFace, renderHome(6000));
+  EXPECT_STREQ("Timer finished: Please come in", svc.lastSent.c_str());
+}
+
+TEST(TimerRequests, DoublePercentRequiresAcceptance) {
+  Messages svc;
+  FakeDisplayDriver display;
+  AppletContext ctx; ctx.messages = &svc;
+  TestRoot root;
+  AppletHost host(&display, ctx);
+  host.setRoot(&root);
+  TimerRequestApplet timer;
+  const char* request = "%%Please come in | 5s | chime | low";
+  receive(svc, dad, request);
+  ASSERT_TRUE(timer.enqueue(dad, 123, request));
+  host.push(&timer);
+  host.loop(1000);
+
+  for (InputEvent ev : {InputEvent::Back, InputEvent::Cancel, InputEvent::NavLeft}) {
+    host.dispatch(ev);
+    EXPECT_EQ(&timer, host.foreground());
+    EXPECT_TRUE(timer.pending());
+  }
+  EXPECT_EQ(0, svc.sends);
+
+  host.dispatch(InputEvent::Select);
+  EXPECT_TRUE(timer.blocksSleep());
+  EXPECT_EQ("Timer started: Please come in", svc.lastSent);
+  EXPECT_FALSE(timer.tick(5999));
+  EXPECT_TRUE(timer.tick(6000));
+  EXPECT_EQ("Timer finished: Please come in", svc.lastSent);
+}
+
+TEST(TimerRequests, TriplePercentStartsImmediatelyAndReplacesTheRunningTimer) {
+  Messages svc;
+  FakeDisplayDriver display;
+  AppletContext ctx; ctx.messages = &svc;
+  TestRoot root;
+  AppletHost host(&display, ctx);
+  ctx.host = &host;
+  host.setRoot(&root);
+  TimerRequestApplet timer;
+  timer.bind(ctx);
+  const char* request = "%%%Please come in | 5s | chime | low";
+  EXPECT_FALSE(timer.enqueue(dad, 123, request));  // Allowed contact without Admin access.
+  EXPECT_FALSE(timer.enqueue(dad, 123, "%%%%Please come in | 5s", true));
+  ASSERT_TRUE(timer.enqueue(dad, 123, request, true));
+  ASSERT_TRUE(timer.tick(1000));
+  EXPECT_TRUE(timer.pending());
+  EXPECT_FALSE(timer.isOpen());
+  EXPECT_STREQ("Please come in", timer.runningName());
+  EXPECT_EQ(5u, timer.remainingSeconds(1000));
+  EXPECT_EQ("Timer started: Please come in", svc.lastSent);
+  host.push(&timer);
+  EXPECT_FALSE(timer.pending());
+  host.dispatch(InputEvent::Back);
+
+  ASSERT_TRUE(timer.enqueue(mom, 124, "%%%Dinner | 10s", true));
+  ASSERT_TRUE(timer.tick(2000));
+  EXPECT_STREQ("Dinner", timer.runningName());
+  EXPECT_EQ(10u, timer.remainingSeconds(2000));
+  EXPECT_EQ("Timer started: Dinner", svc.lastSent);
+  MessageView oldTimerStatus;
+  ASSERT_TRUE(svc.getMessage(dad, 1, oldTimerStatus));
+  EXPECT_STREQ("Timer stopped: Please come in", oldTimerStatus.text);
+  EXPECT_FALSE(timer.tick(6000));  // The old deadline has no effect.
+  EXPECT_TRUE(timer.tick(12000));
+  EXPECT_EQ("Timer finished: Dinner", svc.lastSent);
+}
+
+TEST(TimerRequests, AdminCanWithdrawRequiredRequestsAndStopTheHiddenCountdown) {
+  Messages svc;
+  FakeDisplayDriver display;
+  AppletContext ctx; ctx.messages = &svc;
+  TestRoot root;
+  AppletHost host(&display, ctx);
+  ctx.host = &host;
+  host.setRoot(&root);
+  TimerRequestApplet timer;
+  timer.bind(ctx);
+  const char* waiting = "%%Mandatory | 5s";
+  receive(svc, dad, waiting);
+  ASSERT_TRUE(timer.enqueue(dad, 123, waiting));
+  ASSERT_TRUE(timer.stopRemote(mom, 1000));
+  EXPECT_FALSE(timer.pending());
+  EXPECT_EQ(2, svc.sends);
+  MessageView reply;
+  ASSERT_TRUE(svc.getMessage(mom, 0, reply));
+  EXPECT_STREQ("Timer stopped: Mandatory", reply.text);
+
+  const char* running = "%Optional | 5s";
+  receive(svc, dad, running, 124);
+  ASSERT_TRUE(timer.enqueue(dad, 124, running));
+  host.push(&timer);
+  host.loop(2000);
+  host.dispatch(InputEvent::Select);
+  host.dispatch(InputEvent::Back);
+  ASSERT_STREQ("Optional", timer.runningName());
+  ASSERT_TRUE(timer.stopRemote(dad, 3000));
+  EXPECT_FALSE(timer.runningName());
+  EXPECT_FALSE(timer.pending());
+  EXPECT_FALSE(timer.tick(7000));
+  EXPECT_FALSE(timer.stopRemote(dad, 7000));
+  EXPECT_EQ(4, svc.sends);  // Same Admin and sender receives one stopped reply.
+  EXPECT_EQ("Timer stopped: Optional", svc.lastSent);
 }
 
 TEST(TimerRequests, RetriesTemporarySendFailureWithoutDelayingCountdown) {

@@ -1,11 +1,12 @@
 #pragma once
 
+#include <mishmesh/locale/Locale.h>
 #include <stdint.h>
 
 namespace mishmesh {
 
 // Screen auto-off options, in stepper order. Each index maps 1:1 to a label and
-// a millisecond timeout; the last option ("Never") maps to 0 = auto-off
+// a millisecond timeout; the last option (L10N_MARK("Never")) maps to 0 = auto-off
 // disabled (AppletHost::setAutoOffMillis treats 0 as "stay on").
 static const int SCREEN_SLEEP_COUNT = 6;
 
@@ -17,8 +18,8 @@ inline uint32_t screenSleepMillis(int idx) {
 
 inline const char* screenSleepLabel(int idx) {
   static const char* const L[SCREEN_SLEEP_COUNT] =
-      { "15s", "30s", "1m", "2m", "5m", "Never" };
-  return (idx >= 0 && idx < SCREEN_SLEEP_COUNT) ? L[idx] : "30s";
+      { "15s", "30s", "1m", "2m", "5m", L10N_MARK("Never") };
+  return (idx >= 0 && idx < SCREEN_SLEEP_COUNT) ? translate(L[idx]) : "30s";
 }
 
 // NodePrefs stores index+1 so a zeroed/legacy prefs byte (0) resolves to the

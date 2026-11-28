@@ -1,5 +1,6 @@
 // mishmesh/applets/RepeaterRadioPanel.h
 #pragma once
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/core/Applet.h>
 #include <mishmesh/core/PendingRequest.h>
 #include <mishmesh/applets/settings/RadioStaging.h>
@@ -43,13 +44,13 @@ public:
   // ListModel (6 radio field rows + Save button at 6)
   int count() const override { return 7; }
   const char* label(int i) const override {
-    static const char* L[7] = { "Preset", "Frequency", "Bandwidth", "Spread factor",
-                                "Coding rate", "TX power", "Save" };
-    return (i >= 0 && i < 7) ? L[i] : "";
+    static const char* L[7] = { L10N_MARK("Preset"), L10N_MARK("Frequency"), L10N_MARK("Bandwidth"), L10N_MARK("Spread factor"),
+                                L10N_MARK("Coding rate"), L10N_MARK("TX power"), L10N_MARK("Save") };
+    return (i >= 0 && i < 7) ? translate(L[i]) : "";
   }
   const char* value(int i) const override {
     if (i == 0) { int m = matchPreset(_cfg.freqMhz, _cfg.bwKhz, _cfg.sf, _cfg.cr);
-                  return m >= 0 ? PRESETS[m].name : "Custom"; }
+                  return m >= 0 ? translate(PRESETS[m].name) : L10N("Custom"); }
     if (i >= 1 && i <= 5) return formatRadioField(_vbuf, sizeof(_vbuf), i, _cfg);
     return nullptr;   // Save row
   }

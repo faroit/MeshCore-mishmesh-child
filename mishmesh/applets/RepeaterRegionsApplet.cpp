@@ -1,4 +1,5 @@
 // mishmesh/applets/RepeaterRegionsApplet.cpp
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/applets/RepeaterRegionsApplet.h>
 #include <mishmesh/core/StrUtil.h>
 #include <mishmesh/applets/AppletChrome.h>
@@ -15,7 +16,7 @@ namespace mishmesh {
 const char* RepeaterRegionsApplet::Model::label(int i) const {
   if (i < p->_count) return p->_reg[i].name;
   int a = i - p->_count;
-  return a == 0 ? "Add region" : a == 1 ? "Delete region" : "Save";
+  return a == 0 ? L10N_MARK("Add region") : a == 1 ? L10N_MARK("Delete region") : L10N_MARK("Save");
 }
 
 void RepeaterRegionsApplet::setTarget(const uint8_t* pubKey, const char* name) {
@@ -97,24 +98,24 @@ int RepeaterRegionsApplet::onRender(Canvas& c) {
             else { copyStr(_status, sizeof(_status), r); _op = Op::None; _phase = Phase::List; }
             break;
           case Op::Save:
-            if (_host) _host->postToast(okReply ? "Saved" : "Save failed");
+            if (_host) _host->postToast(okReply ? L10N("Saved") : L10N("Save failed"));
             _op = Op::None; _phase = Phase::List; break;
           default: _op = Op::None; _phase = Phase::List; break;
         }
       }
     } else if (st == CliPoll::TimedOut) {
-      strncpy(_status, "[no response]", sizeof(_status) - 1);
+      strncpy(_status, L10N("[no response]"), sizeof(_status) - 1);
       _op = Op::None; _phase = Phase::List;
     }
   }
 
-  int bh = drawTopBar(c, _bar, _name[0] ? _name : "Regions", _app, w);
+  int bh = drawTopBar(c, _bar, _name[0] ? _name : L10N("Regions"), _app, w);
   int top = bh + 1, bottom = h - caph - 1;
   if (_phase == Phase::Loading) {
-    c.drawTextCentered(fontBody(), 0, top, w, bottom - top, "Loading...", DisplayDriver::LIGHT);
+    c.drawTextCentered(fontBody(), 0, top, w, bottom - top, L10N("Loading..."), DisplayDriver::LIGHT);
   } else {
     _menu.draw(c, 0, top, w, bottom - top);
-    const char* status = _phase == Phase::Busy ? "Working..." : _status;
+    const char* status = _phase == Phase::Busy ? L10N("Working...") : _status;
     c.drawText(cap, 2, bottom, status, DisplayDriver::LIGHT, TextAlign::Left);
   }
 
@@ -138,7 +139,7 @@ bool RepeaterRegionsApplet::onInput(InputEvent ev) {
       _kpDelete = (a == 1);
       _scratch[0] = 0;
       _phase = Phase::Editing;
-      keypadApplet().configure(_scratch, NAME_CAP - 1, _kpDelete ? "Delete region" : "Region name",
+      keypadApplet().configure(_scratch, NAME_CAP - 1, _kpDelete ? L10N("Delete region") : L10N("Region name"),
                                &RepeaterRegionsApplet::onKeypadDone, this);
       if (_host) _host->push(&keypadApplet());
     }

@@ -72,9 +72,27 @@ class MicroNMEALocationProvider : public LocationProvider {
     unsigned long _last_uart_ms = 0;
     unsigned long _last_nmea_ms = 0;
     unsigned long _last_fix_ms = 0;
+    unsigned long _last_altitude_ms = 0;
+    unsigned long _last_motion_ms = 0;
     bool _uart_seen = false;
     bool _nmea_seen = false;
     bool _fix_seen = false;
+    bool _altitude_seen = false, _speed_seen = false, _course_seen = false;
+
+    static const char* fieldAt(const char* sentence, int index) {
+        const char* field = sentence;
+        while (index-- > 0) {
+            field = strchr(field, ',');
+            if (!field) return "";
+            ++field;
+        }
+        return field;
+    }
+
+    static bool hasNumericField(const char* field) {
+        if (*field == '+' || *field == '-') ++field;
+        return *field >= '0' && *field <= '9';
+    }
 
     static uint32_t ageMs(unsigned long timestamp) {
         return (uint32_t)(millis() - timestamp);
@@ -114,6 +132,8 @@ public :
 
     void begin() override {
         _begin_calls++;
+        _fix_seen = false;
+        _altitude_seen = _speed_seen = _course_seen = false;
         claim();
         if (_pin_en != -1) {
             digitalWrite(_pin_en, GPS_EN_ACTIVE);
@@ -157,7 +177,11 @@ public :
         }
     }
 
-    void syncTime() override { nmea.clear(); LocationProvider::syncTime(); }
+    void syncTime() override {
+        nmea.clear();
+        _altitude_seen = _speed_seen = _course_seen = false;
+        LocationProvider::syncTime();
+    }
     long getLatitude() override { return nmea.getLatitude(); }
     long getLongitude() override { return nmea.getLongitude(); }
     long getAltitude() override { 
@@ -167,6 +191,19 @@ public :
     }
     long satellitesCount() override { return nmea.getNumSatellites(); }
     bool isValid() override { return nmea.isValid(); }
+    bool hasRecentFix(uint32_t maxAgeMs) override {
+        return _fix_seen && isValid() && ageMs(_last_fix_ms) <= maxAgeMs;
+    }
+    bool getRecentAltitude(long& altitude, uint32_t maxAgeMs) override {
+        return _altitude_seen && ageMs(_last_altitude_ms) <= maxAgeMs &&
+               nmea.getAltitude(altitude);
+    }
+    bool getRecentMotion(long& speed, long& course, uint32_t maxAgeMs) override {
+        if (!_speed_seen || ageMs(_last_motion_ms) > maxAgeMs) return false;
+        speed = nmea.getSpeed();
+        course = _course_seen ? nmea.getCourse() : -1;
+        return speed >= 0;
+    }
 
     long getTimestamp() override { 
         DateTime dt(nmea.getYear(), nmea.getMonth(),nmea.getDay(),nmea.getHour(),nmea.getMinute(),nmea.getSecond());
@@ -223,10 +260,23 @@ public :
                     // carries a valid fix. Other valid NMEA sentences must not
                     // make an old position look fresh.
                     const char* message_id = nmea.getMessageID();
-                    if (parsed && isValid() &&
-                        (strcmp(message_id, "GGA") == 0 || strcmp(message_id, "RMC") == 0)) {
+                    const bool gga = strcmp(message_id, "GGA") == 0;
+                    const bool rmc = strcmp(message_id, "RMC") == 0;
+                    const bool fixed = parsed && isValid();
+                    if (fixed && (gga || rmc)) {
                         _last_fix_ms = millis();
                         _fix_seen = true;
+                    }
+                    // MicroNMEA parses an empty numeric field as zero. Treat
+                    // it as missing, while allowing real zero altitude/course.
+                    if (gga) {
+                        _altitude_seen = fixed && hasNumericField(fieldAt(nmea.getSentence(), 9));
+                        if (_altitude_seen) _last_altitude_ms = _last_nmea_ms;
+                    } else if (rmc) {
+                        const char* sentence = nmea.getSentence();
+                        _speed_seen = fixed && hasNumericField(fieldAt(sentence, 7));
+                        _course_seen = _speed_seen && hasNumericField(fieldAt(sentence, 8));
+                        if (_speed_seen) _last_motion_ms = _last_nmea_ms;
                     }
                 } else {
                     _nmea_checksum_bad++;

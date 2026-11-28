@@ -1,3 +1,4 @@
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/core/ClockService.h>
 #include <mishmesh/core/AppletStorage.h>
 #include <mishmesh/core/WorldClock.h>
@@ -206,17 +207,19 @@ void ClockService::persistPomodoro() {
 
 const char* const ALARM_DAY_NAMES[7] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
 
-void formatAlarmDays(char* out, uint16_t cap, uint8_t days) {
+void formatAlarmDays(char* out, uint16_t cap, uint8_t days, bool localized) {
   if (!cap) return;
-  if (days == ClockService::ALARM_DAILY) { snprintf(out, cap, "Daily"); return; }
-  if (days == ClockService::ALARM_WEEKDAYS) { snprintf(out, cap, "Weekdays"); return; }
-  if (days == ClockService::ALARM_WEEKENDS) { snprintf(out, cap, "Weekends"); return; }
+  if (days == ClockService::ALARM_DAILY) { snprintf(out, cap, "%s", localized ? L10N("Daily") : "Daily"); return; }
+  if (days == ClockService::ALARM_WEEKDAYS) { snprintf(out, cap, "%s", localized ? L10N("Weekdays") : "Weekdays"); return; }
+  if (days == ClockService::ALARM_WEEKENDS) { snprintf(out, cap, "%s", localized ? L10N("Weekends") : "Weekends"); return; }
   out[0] = 0;
   size_t used = 0;
   for (int i = 1; i <= 7; ++i) {
     const int day = i % 7;
     if (!(days & (1u << day))) continue;
-    const int written = snprintf(out + used, cap - used, "%s%s", used ? "," : "", ALARM_DAY_NAMES[day]);
+    const char* name = ALARM_DAY_NAMES[day];
+    const int written = snprintf(out + used, cap - used, "%s%s", used ? "," : "",
+                                 localized ? translate(name) : name);
     if (written < 0 || static_cast<size_t>(written) >= cap - used) break;
     used += written;
   }

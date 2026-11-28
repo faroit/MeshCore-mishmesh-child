@@ -1,3 +1,4 @@
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/applets/settings/HomeSettingsPanel.h>
 #include <mishmesh/applets/SettingsDetailApplet.h>
 #include <mishmesh/core/AppletHost.h>
@@ -55,13 +56,13 @@ QuickActionPickerPanel& quickActionPicker() {
 // --- HomeSettingsPanel ---
 
 const char* HomeSettingsPanel::Model::label(int i) const {
-  static const char* const LABELS[ROW_COUNT] = { "Left shortcut", "Right shortcut" };
-  return (i >= 0 && i < ROW_COUNT) ? LABELS[i] : "";
+  static const char* const LABELS[ROW_COUNT] = { L10N_MARK("Left shortcut"), L10N_MARK("Right shortcut") };
+  return (i >= 0 && i < ROW_COUNT) ? translate(LABELS[i]) : "";
 }
 
 const char* HomeSettingsPanel::Model::value(int i) const {
-  if (i == LeftAction)  return uiPrefs().quickActionLabel(UiPrefs::SLOT_LEFT);
-  if (i == RightAction) return uiPrefs().quickActionLabel(UiPrefs::SLOT_RIGHT);
+  if (i == LeftAction)  return translate(uiPrefs().quickActionLabel(UiPrefs::SLOT_LEFT));
+  if (i == RightAction) return translate(uiPrefs().quickActionLabel(UiPrefs::SLOT_RIGHT));
   return nullptr;
 }
 

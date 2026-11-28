@@ -1,3 +1,4 @@
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/applets/DiscoverApplet.h>
 #include <mishmesh/applets/DiscoverDetailApplet.h>
 #include <mishmesh/applets/ContactDetailApplet.h>
@@ -10,8 +11,8 @@
 namespace mishmesh {
 
 const char* DiscoverApplet::Model::label(int i) const {
-  if (i == 0) return "Discover Repeaters";
-  if (i == 1) return "Discover Sensors";
+  if (i == 0) return L10N("Discover Repeaters");
+  if (i == 1) return L10N("Discover Sensors");
   static char buf[16];
   ContactsService::DiscoverResultView r;
   if (!_svc || !_svc->getDiscoverResult(i - 2, r)) return "";
@@ -54,9 +55,9 @@ int DiscoverApplet::onRender(Canvas& c) {
   // the service reports new results.
   if (_svc && _svc->discoverSeq() != _seenSeq) _seenSeq = _svc->discoverSeq();
 
-  const char* status = scanning() ? "Scanning..."
+  const char* status = scanning() ? L10N("Scanning...")
                      : (_svc && _svc->discoverResultCount() > 0 ? nullptr
-                        : "No nodes found - press to scan");
+                        : L10N("No nodes found - press to scan"));
   int top = 0;
   if (status) {
     c.drawText(fontBody(), 2, 2, status, DisplayDriver::LIGHT);
@@ -70,7 +71,7 @@ void DiscoverApplet::startScan(uint8_t advTypeMask) {
   if (scanning() || !_svc) return;                 // one request per window
   if (_svc->startNodeDiscover(advTypeMask)) {
     _seenSeq = _svc->discoverSeq();
-    if (_host) _host->postToast("Discovery sent");
+    if (_host) _host->postToast(L10N("Discovery sent"));
   }
 }
 

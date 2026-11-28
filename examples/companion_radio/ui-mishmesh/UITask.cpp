@@ -9,6 +9,7 @@
 #include <mishmesh/Version.h>
 #include <mishmesh/ChildVersion.h>
 #include <mishmesh/applets/NotificationApplet.h>
+#include <mishmesh/applets/NavigationApplet.h>
 #include <mishmesh/applets/onboarding_logo.h>   // MeshCore + mishmesh wordmarks
 #include <mishmesh/applets/ClockAlertApplet.h>
 #include <mishmesh/core/ClockService.h>
@@ -104,13 +105,13 @@ uint32_t UITask::epochSeconds() const {
   return rtc_clock.getCurrentTime();
 }
 
-void UITask::setScreenBrightnessIndex(uint8_t idx) {
+bool UITask::applyScreenBrightness(uint8_t idx) {
   NodePrefs* p = the_mesh.getNodePrefs();
-  if (!p) return;
   if (idx > 2) idx = 2;
+  previewScreenBrightnessIndex(idx);
+  if (!p) return false;
   p->screen_brightness = idx + 1;   // stored index+1; 0 stays reserved for "unset"
-  the_mesh.savePrefs();
-  if (_display) _display->setBrightness(brightnessValue(idx));
+  return the_mesh.savePrefs();
 }
 
 void UITask::previewScreenBrightnessIndex(uint8_t idx) {
@@ -277,6 +278,7 @@ void UITask::begin(DisplayDriver* display, SensorManager* sensors, NodePrefs* no
   _retryGlue.messages = &_msgSvc;
   _retryGlue.store = &_msgStore;      // auto-retry acts on the same store
   _theStorage.ds = the_mesh.getStore();
+  _locationSharing.begin(_theStorage, millis());
   _msgSvc.storage = &_theStorage;     // per-chat region persistence
   if (_display && _display->supportsBrightness())
     _display->setBrightness(brightnessValue(screenBrightnessIndex()));   // apply persisted level on boot
@@ -335,6 +337,8 @@ void UITask::begin(DisplayDriver* display, SensorManager* sensors, NodePrefs* no
   mishmesh::clockService().begin(&_theStorage);   // alarm / world cities / timer duration
   ctx.sound = &_sound;
   _host = new mishmesh::AppletHost(_display, ctx);
+  ctx.host = _host;
+  mishmesh::timerRequestApplet().bind(ctx);
   // A panel flush blocks this loop for hundreds of ms, and the sequencer only
   // ends a note when it is ticked - so without this a note that falls due mid
   // flush plays until the flush finishes, and the one after it starts late.
@@ -352,6 +356,7 @@ void UITask::begin(DisplayDriver* display, SensorManager* sensors, NodePrefs* no
   _home = new mishmesh::HomeApplet();
   _home->setMenu(_menu);
   _home->setLock(_lock);
+  _home->setRemoteTimer(&mishmesh::timerRequestApplet());
   // first-boot onboarding gate
   uint8_t obState = _node_prefs ? _node_prefs->onboarding_state : 2;
   if (mishmesh::shouldShowOnboarding(obState, the_mesh.identityFresh())) {
@@ -403,10 +408,44 @@ void UITask::onMessageRecv(mesh::Packet* /*pkt*/, const ContactInfo& from, uint8
   if (!(txt_type == TXT_TYPE_PLAIN || txt_type == TXT_TYPE_SIGNED_PLAIN)) return;
   _msgFlushAt = millis() + 8000;
   if (_host && txt_type == TXT_TYPE_PLAIN && mishmesh::isCallBell(text)) return;
-  if (_host && txt_type == TXT_TYPE_PLAIN && from.type == ADV_TYPE_CHAT &&
-      the_mesh.isContactAllowed(from) &&
-      mishmesh::timerRequestApplet().enqueue(mishmesh::directKey(from.id.pub_key),
-                                             sender_timestamp, text)) return;
+  if (_host && txt_type == TXT_TYPE_PLAIN && from.type == ADV_TYPE_CHAT && text[0] == '%' &&
+      the_mesh.isContactAllowed(from)) {
+    const auto key = mishmesh::directKey(from.id.pub_key);
+    auto& timer = mishmesh::timerRequestApplet();
+    if (strncmp(text, "%%%", 3) != 0) {
+      if (timer.enqueue(key, sender_timestamp, text)) return;
+    } else if (the_mesh.lookupContactByPubKey(from.id.pub_key, 6) == &from) {
+      auto& policy = the_mesh.messageAccess();
+      char prompt[161];
+      uint32_t seconds;
+      if (policy.isRemoteParent(from.id.pub_key) && mishmesh::parseTimerRequest(text, prompt, seconds)) {
+        using Result = MessageAccessPolicy::RemoteResult;
+        switch (policy.claimRemoteCommand(from.id.pub_key, sender_timestamp)) {
+          case Result::Accepted:
+            if (timer.enqueue(key, sender_timestamp, text, true)) return;
+            break;
+          case Result::Stale:
+            replyToParent(from, "Timer ignored. Sync the sender's clock and send a new message.");
+            return;
+          case Result::SaveFailed:
+            replyToParent(from, "Timer could not start. The pager could not save its command history.");
+            return;
+          case Result::Duplicate:
+          case Result::Denied:
+            return;
+        }
+      }
+    }
+  }
+  if (_host && txt_type == TXT_TYPE_PLAIN && from.type == ADV_TYPE_CHAT && text[0] == '[' &&
+      the_mesh.isContactAllowed(from) && the_mesh.lookupContactByPubKey(from.id.pub_key, 6) == &from) {
+    auto& navigator = mishmesh::navigationApplet();
+    if (navigator.updateLiveTarget(mishmesh::directKey(from.id.pub_key), text, sender_timestamp, epochSeconds()) &&
+        _host->foreground() == &navigator && _host->isDisplayOn()) {
+      _host->requestRender();
+      return;  // The navigation screen surfaces the update. MyMesh still stores it.
+    }
+  }
   mishmesh::Question question;
   const bool questionReceived = txt_type == TXT_TYPE_PLAIN && from.type == ADV_TYPE_CHAT &&
                                 mishmesh::parseQuestion(text, question);
@@ -438,6 +477,7 @@ bool UITask::applyGpsEnabled(bool on) {
   if (gpsEnabled() != on && !_sensors->setSettingValue("gps", on ? "1" : "0")) return false;
   NodePrefs* prefs = the_mesh.getNodePrefs();
   if (!prefs) return false;
+  if (!on) _locationSharing.stop();
   prefs->gps_enabled = on ? 1 : 0;
   return the_mesh.savePrefs();
 }
@@ -497,7 +537,7 @@ bool UITask::onParentCommand(const ContactInfo& from, uint32_t timestamp, const 
   const char* newPinStart = nullptr;
   char* end = nullptr;
   long number = 0;
-  unsigned volume = 0;
+  unsigned level = 0;
   uint8_t alarmHour = 0, alarmMinute = 0;
   uint8_t alarmDays = 0;
   const bool alarmDaysOnly = command == Alarm && wordLength == 4 && strncasecmp(args, "days", 4) == 0;
@@ -539,8 +579,10 @@ bool UITask::onParentCommand(const ContactInfo& from, uint32_t timestamp, const 
       valid = enabled || wordIs("off");
       break;
     case Sound:
-      while (volume < sizeof(levels) / sizeof(levels[0]) && !wordIs(levels[volume])) ++volume;
-      valid = volume < sizeof(levels) / sizeof(levels[0]);
+    case Brightness:
+      level = command == Brightness ? 1 : 0;  // Brightness uses only low, mid and high.
+      while (level < sizeof(levels) / sizeof(levels[0]) && !wordIs(levels[level])) ++level;
+      valid = level < sizeof(levels) / sizeof(levels[0]);
       break;
     case Alarm: {
       const char* digits = "0123456789";
@@ -565,6 +607,9 @@ bool UITask::onParentCommand(const ContactInfo& from, uint32_t timestamp, const 
       }
       break;
     }
+    case Timer:
+      valid = wordIs("stop");
+      break;
     case Time:
       valid = wordLength == 0;
       break;
@@ -660,10 +705,18 @@ bool UITask::onParentCommand(const ContactInfo& from, uint32_t timestamp, const 
         snprintf(reply, sizeof(reply), "GPS setting could not be applied or saved.");
       break;
     case Sound:
-      if (applySoundVolume(volume))
-        snprintf(reply, sizeof(reply), "Sound set to %s.", levels[volume]);
+      if (applySoundVolume(level))
+        snprintf(reply, sizeof(reply), "Sound set to %s.", levels[level]);
       else
-        snprintf(reply, sizeof(reply), "Sound set to %s for now. Save failed.", levels[volume]);
+        snprintf(reply, sizeof(reply), "Sound set to %s for now. Save failed.", levels[level]);
+      break;
+    case Brightness:
+      if (!screenBrightnessSupported())
+        snprintf(reply, sizeof(reply), "Brightness control unavailable.");
+      else if (applyScreenBrightness(level - 1))
+        snprintf(reply, sizeof(reply), "Brightness set to %s.", levels[level]);
+      else
+        snprintf(reply, sizeof(reply), "Brightness set to %s for now. Save failed.", levels[level]);
       break;
     case Alarm: {
       auto& clock = mishmesh::clockService();
@@ -685,6 +738,12 @@ bool UITask::onParentCommand(const ContactInfo& from, uint32_t timestamp, const 
                unsigned(clock.alarmHour()), unsigned(clock.alarmMinute()), days);
       break;
     }
+    case Timer:
+      if (the_mesh.lookupContactByPubKey(from.id.pub_key, 6) == &from &&
+          mishmesh::timerRequestApplet().stopRemote(mishmesh::directKey(from.id.pub_key), millis()))
+        return true;  // The timer queues the named reply through the normal conversation.
+      snprintf(reply, sizeof(reply), "No remote timer to stop.");
+      break;
     case Time: {
       const uint32_t epoch = epochSeconds();
       if (!epoch) {
@@ -889,6 +948,7 @@ void UITask::tickUnreadReminder() {
 }
 
 void UITask::loop() {
+  tickLocationSharing(millis());
   // debounced message-store persistence. Each change pushes the quiet
   // window out, but _msgDirtySince caps total deferral so a continuously-active
   // convo can't starve the write forever (which would lose mark-as-read across a
@@ -1142,6 +1202,29 @@ bool UITask::selfLocation(int32_t& lat, int32_t& lon) const {
   lat = (int32_t)(_sensors->node_lat * 1e6);
   lon = (int32_t)(_sensors->node_lon * 1e6);
   return lat != 0 || lon != 0;
+}
+
+static constexpr uint32_t GPS_FIX_MAX_AGE_MS = 10000;
+
+bool UITask::currentGpsPosition(int32_t& lat, int32_t& lon) const {
+  LocationProvider* provider = _sensors ? _sensors->getLocationProvider() : nullptr;
+  if (!provider || !gpsEnabled() || !provider->hasRecentFix(GPS_FIX_MAX_AGE_MS)) return false;
+  lat = provider->getLatitude();
+  lon = provider->getLongitude();
+  return true;
+}
+
+mishmesh::GpsDetails UITask::currentGpsDetails() const {
+  mishmesh::GpsDetails details;
+  LocationProvider* provider = _sensors ? _sensors->getLocationProvider() : nullptr;
+  if (!provider || !gpsEnabled() || !provider->hasRecentFix(GPS_FIX_MAX_AGE_MS)) return details;
+  long altitude, speed, course;
+  if (provider->getRecentAltitude(altitude, GPS_FIX_MAX_AGE_MS)) details.altitudeMm = altitude;
+  if (provider->getRecentMotion(speed, course, GPS_FIX_MAX_AGE_MS)) {
+    details.speedMilliKnots = speed;
+    details.courseMilliDegrees = course;
+  }
+  return details;
 }
 
 bool UITask::requestTelemetry(const uint8_t* pk) { return the_mesh.uiRequestTelemetry(pk); }
@@ -1460,8 +1543,9 @@ void UITask::MsgSvc::buildView(const mishmesh::MsgRecord& r, const mishmesh::Con
   // (rooms are stored that way in MyMesh::queueMessage). Split so the thread can
   // caption each inbound post. isChannel stays false for rooms so their outbound
   // posts keep DM-style ACK/retry status.
-  bool splitSender = r.kind == mishmesh::KIND_INBOUND &&
-                     (k.type == 1 || the_mesh.mishmeshIsRoomConvo(k));
+  out.isRoom = r.kind == mishmesh::KIND_INBOUND && !out.isChannel &&
+               the_mesh.mishmeshIsRoomConvo(k);
+  bool splitSender = r.kind == mishmesh::KIND_INBOUND && (out.isChannel || out.isRoom);
   if (splitSender) {
     char* sep = strstr(textBuf, ": ");
     if (sep) {
@@ -1717,6 +1801,37 @@ static bool resolveRegionScope(const mishmesh::MessagesService& svc,
   snprintf(named, sizeof(named), "#%s", name);
   mesh::Utils::sha256(out16, 16, (const uint8_t*)named, (int)strlen(named));
   return true;
+}
+
+const char* UITask::liveShareRecipientName(const uint8_t* key) const {
+  const ContactInfo* contact = the_mesh.lookupContactByPubKey(key, PUB_KEY_SIZE);
+  return contact && contact->type == ADV_TYPE_CHAT && the_mesh.isContactAllowed(*contact)
+      ? contact->name : nullptr;
+}
+
+void UITask::tickLocationSharing(uint32_t now) {
+  const bool advert = _locationSharing.advertDue(now);
+  bool live = _locationSharing.checkLiveShare(now);
+  if (live && (!gpsEnabled() || !liveShareRecipientName(_locationSharing.recipient()))) {
+    _locationSharing.stop();
+    live = false;
+  }
+  if (!advert && !live) return;
+
+  mishmesh::GpsPosition fix{};
+  const bool publicGps = advert && shareLocationInAdvert();
+  const bool hasFix = (publicGps || live) && currentGpsPosition(fix.lat, fix.lon) &&
+                      mishmesh::validGpsPosition(fix);
+  if (advert) the_mesh.sendTimedAdvert(publicGps && hasFix, fix.lat / 1e6, fix.lon / 1e6);
+  if (live && hasFix && _locationSharing.shouldSend(fix, now)) {
+    char text[32];
+    mishmesh::formatLocationShare(text, sizeof(text), fix);
+    const auto* key = _locationSharing.recipient();
+    uint8_t scope[16];
+    const bool scoped = resolveRegionScope(_msgSvc, mishmesh::directKey(key), scope);
+    if (the_mesh.sendLiveLocation(key, text, scoped ? scope : nullptr))
+      _locationSharing.sent(fix, now);
+  }
 }
 
 bool UITask::MsgSvc::sendText(const mishmesh::ConvoKey& k, const char* text) {

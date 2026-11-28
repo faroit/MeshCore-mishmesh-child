@@ -1,3 +1,4 @@
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/applets/ClockAlertApplet.h>
 #include <mishmesh/core/AppletHost.h>
 #include <mishmesh/core/Canvas.h>
@@ -49,11 +50,11 @@ int ClockAlertApplet::onRender(Canvas& c) {
   const char* title;
   Icon icon;
   switch (_kind) {
-    case ClockEvent::PomodoroBreak:   title = "Break time";    icon = Icon::Coffee; break;
-    case ClockEvent::PomodoroFocus:   title = "Back to focus"; icon = Icon::Tomato; break;
-    case ClockEvent::PomodoroSetDone: title = "Set complete!"; icon = Icon::Tomato; break;
-    case ClockEvent::AlarmDue:        title = "Alarm";         icon = Icon::Bell;   break;
-    default:                          title = "Timer done";    icon = Icon::Clock;  break;
+    case ClockEvent::PomodoroBreak:   title = L10N("Break time");    icon = Icon::Coffee; break;
+    case ClockEvent::PomodoroFocus:   title = L10N("Back to focus"); icon = Icon::Tomato; break;
+    case ClockEvent::PomodoroSetDone: title = L10N("Set complete!"); icon = Icon::Tomato; break;
+    case ClockEvent::AlarmDue:        title = L10N("Alarm");         icon = Icon::Bell;   break;
+    default:                          title = L10N("Timer done");    icon = Icon::Clock;  break;
   }
   c.drawGlyph(iconFont(), w / 2 - 6, 4, (uint16_t)icon, DisplayDriver::LIGHT);
   c.drawText(fontSubtitle(), w / 2, 19, title, DisplayDriver::LIGHT, TextAlign::Center);
@@ -66,13 +67,13 @@ int ClockAlertApplet::onRender(Canvas& c) {
     for (int i = 0; i < n; i++)
       c.drawArc(cx, cy, r, 3, i * seg + gap / 2, (i + 1) * seg - gap / 2,
                 DisplayDriver::LIGHT);
-    c.drawText(fontCaption(), w / 2, h - 7, "Press any key to dismiss",
+    c.drawText(fontCaption(), w / 2, h - 7, L10N("Press any key to dismiss"),
                DisplayDriver::LIGHT, TextAlign::Center);
     return 250;
   }
   if (pomo) {
     // Break / resume: no numeric readout, just the wording + dismiss hint.
-    c.drawText(fontCaption(), w / 2, h - 7, "Press any key to dismiss",
+    c.drawText(fontCaption(), w / 2, h - 7, L10N("Press any key to dismiss"),
                DisplayDriver::LIGHT, TextAlign::Center);
     return 250;
   }
@@ -93,7 +94,7 @@ int ClockAlertApplet::onRender(Canvas& c) {
   // fontNum has digits/':' only; a 12h "7:30 PM" needs a face with letters.
   c.drawText((alarm && fmt12) ? fontSubtitle() : fontNum(), w / 2, 33, buf,
              DisplayDriver::LIGHT, TextAlign::Center);
-  c.drawText(fontCaption(), w / 2, h - 7, "Press any key to dismiss",
+  c.drawText(fontCaption(), w / 2, h - 7, L10N("Press any key to dismiss"),
              DisplayDriver::LIGHT, TextAlign::Center);
   return 250;
 }

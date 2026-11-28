@@ -1,5 +1,6 @@
 #pragma once
 
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/core/SettingsPanel.h>
 #include <mishmesh/core/MessagesService.h>
 #include <mishmesh/widgets/ListMenu.h>
@@ -13,7 +14,7 @@ namespace mishmesh {
 // integer. Shared singleton (see repeatAlertSettings()).
 class RepeatAlertPanel : public SettingsPanel {
 public:
-  const char* title() const override { return "Repeat alert"; }
+  const char* title() const override { return L10N("Repeat alert"); }
   void begin(AppletContext& ctx) override;
   int  renderBody(Canvas& c, int x, int y, int w, int h) override;
   bool onInput(InputEvent ev) override;

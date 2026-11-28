@@ -1,3 +1,4 @@
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/applets/RadioValuePickerApplet.h>
 #include <mishmesh/applets/AppletChrome.h>
 #include <mishmesh/core/StrUtil.h>
@@ -21,7 +22,7 @@ RadioValuePickerApplet::RadioValuePickerApplet() : Applet("Radio") {}
 
 void RadioValuePickerApplet::configure(RadioStagingTarget* tgt, RadioField field, const char* title) {
   _tgt = tgt; _field = field;
-  copyStr(_title, sizeof(_title), title ? title : "Value");
+  copyStr(_title, sizeof(_title), title ? title : L10N("Value"));
 }
 
 const float* RadioValuePickerApplet::options() const {

@@ -1,3 +1,4 @@
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/applets/settings/ExperimentalSettingsPanel.h>
 #include <mishmesh/applets/PathHashApplet.h>
 #include <mishmesh/core/AppletHost.h>
@@ -6,16 +7,16 @@
 namespace mishmesh {
 
 const char* ExperimentalSettingsPanel::Model::label(int i) const {
-  return i == PathHash ? "Path hash size" : "";
+  return i == PathHash ? L10N("Path hash size") : "";
 }
 
 const char* ExperimentalSettingsPanel::Model::value(int i) const {
   if (i != PathHash || !app) return nullptr;
   switch (app->pathHashMode()) {
-    case 0:  return "1 byte";
-    case 1:  return "2 byte";
-    case 2:  return "3 byte";
-    default: return "1 byte";
+    case 0:  return L10N("1 byte");
+    case 1:  return L10N("2 byte");
+    case 2:  return L10N("3 byte");
+    default: return L10N("1 byte");
   }
 }
 

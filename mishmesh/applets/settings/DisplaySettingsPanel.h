@@ -1,5 +1,6 @@
 #pragma once
 
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/core/SettingsPanel.h>
 #include <mishmesh/core/UiPrefs.h>
 #include <mishmesh/widgets/ListMenu.h>
@@ -14,17 +15,17 @@ class AppletHost;
 // labels and the commit are handed in rather than baked in.
 class ChoicePickerPanel : public SettingsPanel, public ListModel {
 public:
-  typedef void (*Commit)(int choice);
+  typedef bool (*Commit)(int choice);
   void configure(const char* title, const char* const* labels, int count,
                  int current, Commit commit);
 
-  const char* title() const override { return _title; }
+  const char* title() const override { return translate(_title); }
   void begin(AppletContext& ctx) override;
   int  renderBody(Canvas& c, int x, int y, int w, int h) override;
   bool onInput(InputEvent ev) override;
 
   int count() const override { return _count; }
-  const char* label(int i) const override { return _labels[i]; }
+  const char* label(int i) const override { return translate(_labels[i]); }
   bool isRadio(int) const override { return true; }
   bool radioOn(int i) const override { return i == _current; }
 
@@ -34,6 +35,7 @@ private:
   int _count = 0;
   int _current = 0;
   Commit _commit = nullptr;
+  AppletHost* _host = nullptr;
   ListMenu _list;
 };
 
@@ -44,7 +46,7 @@ ChoicePickerPanel& choicePicker();
 // none of them are about the home face.
 class DisplaySettingsPanel : public SettingsPanel {
 public:
-  const char* title() const override { return "Display"; }
+  const char* title() const override { return L10N("Display"); }
   void begin(AppletContext& ctx) override;
   int  renderBody(Canvas& c, int x, int y, int w, int h) override;
   bool onInput(InputEvent ev) override;
@@ -67,19 +69,21 @@ private:
     // single way gets it applied for it, so the row would be a dead control.
     bool sleepOrientChoosable() const;
     enum Row : int { InterfaceSize, Orientation, InputRotation, ScreenSleep,
-                     WakeHome, SleepFace, SleepOrientation, ScreenBrightness, ROW_COUNT };
+                     WakeHome, SleepFace, SleepOrientation, ScreenBrightness, Language };
     int rowAt(int visible) const;    // visible index -> Row, skipping hidden ones
     int count() const override;
     const char* label(int i) const override;
+    uint16_t icon(int i) const override;
     const char* value(int i) const override;
   } _model;
 
-  static void commitRotation(int choice);
-  static void commitInputRotation(int choice);
-  static void commitSleepFace(int choice);
-  static void commitSleepOrientation(int choice);
+  static bool commitRotation(int choice);
+  static bool commitInputRotation(int choice);
+  static bool commitSleepFace(int choice);
+  static bool commitSleepOrientation(int choice);
+  static bool commitLanguage(int choice);
   void pushPicker(const char* title, const char* const* labels, int count,
-                  int current, void (*commit)(int));
+                  int current, ChoicePickerPanel::Commit commit);
 
   AppletHost* _host = nullptr;
   ListMenu _list;
@@ -87,7 +91,6 @@ private:
   bool _editingSleep = false;
   bool _editingBrightness = false;
   bool _editingWakeHome = false;
-  uint8_t _brightnessRestore = 4;   // index to revert to if the stepper is cancelled
 };
 
 DisplaySettingsPanel& displaySettings();

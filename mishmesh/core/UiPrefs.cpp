@@ -5,6 +5,36 @@
 
 namespace mishmesh {
 
+const char* const DISPLAY_LANGUAGE_NAMES[] = {
+  "English", "Deutsch", "Français", "Español", "Português"
+};
+
+const char* languageName(DisplayLanguage language) {
+  const auto index = static_cast<uint8_t>(language);
+  return index < static_cast<uint8_t>(DisplayLanguage::Count)
+      ? DISPLAY_LANGUAGE_NAMES[index] : DISPLAY_LANGUAGE_NAMES[0];
+}
+
+#if MISHMESH_LANG_SELECTED != MISHMESH_LANG_en
+#include <mishmesh/locale/Tables.inc>
+
+const char* locale::byIndex(unsigned index) {
+  if constexpr (RuntimeLanguage) {
+    const auto language = static_cast<uint8_t>(uiPrefs().displayLanguage());
+    return TEXT + BASES[index] + (language ? OFFSETS[index][language - 1] : 0);
+  }
+  return TEXT + BASES[index] + OFFSETS[index][0];
+}
+
+const char* translate(const char* english) {
+  if (!english || uiPrefs().displayLanguage() == DisplayLanguage::English) return english;
+  // Check for exact matches: unknown labels can collide with a 16-bit key.
+  const unsigned index = locale::indexFor(locale::key(locale::hash(english)));
+  return index < locale::keyCount && strcmp(english, TEXT + BASES[index]) == 0
+      ? locale::byIndex(index) : english;
+}
+#endif
+
 static const char* const QA_KEY[2] = { "qa_l", "qa_r" };
 static const char* const QA_DEFAULT[2] = { "Contacts", "Messages" };
 
@@ -12,6 +42,7 @@ static int clampCal(int pct) { return pct < 50 ? 50 : pct > 150 ? 150 : pct; }
 
 void UiPrefs::begin(AppletStorage* s, bool defaultDark) {
   _st = s;
+  _language = DisplayLanguage::English;
   _battMode = BattMode::Gauge;
   _battCal = 100;
   _dark = defaultDark;
@@ -21,6 +52,9 @@ void UiPrefs::begin(AppletStorage* s, bool defaultDark) {
   _qa[0][0] = _qa[1][0] = 0;
   if (!_st) return;
   uint8_t b = 0;
+  if (locale::RuntimeLanguage && _st->load("uilang", &b, 1) &&
+      b < static_cast<uint8_t>(DisplayLanguage::Count))
+    _language = static_cast<DisplayLanguage>(b);
   if (_st->load("uibatt", &b, 1)) _battMode = b <= 2 ? (BattMode)b : BattMode::Gauge;
   if (_st->load("battcal", &b, 1)) _battCal = clampCal(b);
   if (_st->load("uithm", &b, 1)) _dark = b != 0;
@@ -102,7 +136,17 @@ const AppletRegistration* UiPrefs::quickAction(int slot) const {
   return findMenuApplet(QA_DEFAULT[slot]);
 }
 
+bool UiPrefs::setDisplayLanguage(DisplayLanguage language) {
+  if (!locale::RuntimeLanguage) return language == locale::FixedLanguage;
+  const uint8_t value = static_cast<uint8_t>(language);
+  if (value >= static_cast<uint8_t>(DisplayLanguage::Count)) return false;
+  if (_st && !_st->save("uilang", &value, 1)) return false;
+  _language = language;
+  return true;
+}
+
 void UiPrefs::resetForTest() {
+  _language = DisplayLanguage::English;
   _st = nullptr;
   _battMode = BattMode::Gauge;
   _battCal = 100;

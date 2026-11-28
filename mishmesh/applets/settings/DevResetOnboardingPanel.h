@@ -1,5 +1,6 @@
 #pragma once
 
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/core/SettingsPanel.h>
 #include <mishmesh/widgets/ConfirmDialog.h>
 
@@ -10,9 +11,9 @@ namespace mishmesh {
 // the settings detail pops back to the list.
 class DevResetOnboardingPanel : public SettingsPanel {
 public:
-  const char* title() const override { return "Reset onboarding"; }
+  const char* title() const override { return L10N("Reset onboarding"); }
   void begin(AppletContext& ctx) override { _app = ctx.app; }
-  void onShow() override { _confirm.configure("Reset onboarding & reboot?"); }
+  void onShow() override { _confirm.configure(L10N("Reset onboarding & reboot?")); }
   int  renderBody(Canvas& c, int x, int y, int w, int h) override;
   bool onInput(InputEvent ev) override;
 

@@ -1,3 +1,4 @@
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/core/Actions.h>
 #include <mishmesh/core/Applet.h>
 #include <mishmesh/core/AppletHost.h>
@@ -10,13 +11,18 @@ bool toggleBle(AppServices* app, AppletHost* host) {
   if (!app) return false;
   bool now = !app->bleEnabled();
   app->setBleEnabled(now);
-  if (host) host->postToast(now ? "Bluetooth on" : "Bluetooth off");
+  if (host) host->postToast(now ? L10N("Bluetooth on") : L10N("Bluetooth off"));
   return now;
 }
 
 const char* volumeLevelName(uint8_t level) {
-  static const char* const NAMES[4] = { "Mute", "Low", "Mid", "High" };
-  return NAMES[level & 3];
+  static const char* const NAMES[4] = { L10N_MARK("Mute"), L10N_MARK("Low"), L10N_MARK("Mid"), L10N_MARK("High") };
+  return translate(NAMES[level & 3]);
+}
+
+const char* brightnessLevelName(uint8_t level) {
+  static const char* const NAMES[] = { L10N_MARK("Dim"), L10N_MARK("Medium"), L10N_MARK("Bright") };
+  return translate(NAMES[level < 3 ? level : 2]);
 }
 
 uint8_t cycleSoundVolume(AppServices* app, sound::SoundEngine* snd, AppletHost* host) {

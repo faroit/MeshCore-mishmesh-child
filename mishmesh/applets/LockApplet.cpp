@@ -1,3 +1,4 @@
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/applets/LockApplet.h>
 #include <mishmesh/core/Anim.h>
 #include <mishmesh/core/AppletHost.h>
@@ -186,9 +187,9 @@ int LockApplet::onRender(Canvas& c) {
     }
   }
 
-  const char* hint = (_mode == Unlocking) ? "Unlocked"
-                   : (_mode == Locking)   ? "Locked"
-                                          : "Back x3 to unlock";
+  const char* hint = (_mode == Unlocking) ? L10N("Unlocked")
+                   : (_mode == Locking)   ? L10N("Locked")
+                                          : L10N("Back x3 to unlock");
   c.drawText(f, w / 2, textY, hint, DisplayDriver::LIGHT, TextAlign::Center);
 
   if (_flash) _flash--;

@@ -1,3 +1,4 @@
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/applets/settings/MessagesSettingsPanel.h>
 #include <mishmesh/applets/settings/QuickRepliesPanel.h>
 #include <mishmesh/applets/settings/RepeatAlertPanel.h>
@@ -16,11 +17,11 @@ static void acksLabel(int v, char* out, uint16_t cap) {
 }
 
 const char* MessagesSettingsPanel::Model::label(int i) const {
-  static const char* LABELS[ROW_COUNT] = { "Auto retry DMs", "Auto reset DM paths",
-                                           "Direct msg acks", "Wake screen on message",
-                                           "Open at unread", "Repeat alert",
-                                           "Channel sound", "Direct sound", "Quick replies" };
-  return (i >= 0 && i < ROW_COUNT) ? LABELS[i] : "";
+  static const char* LABELS[ROW_COUNT] = { L10N_MARK("Auto retry DMs"), L10N_MARK("Auto reset DM paths"),
+                                           L10N_MARK("Direct msg acks"), L10N_MARK("Wake screen on message"),
+                                           L10N_MARK("Open at unread"), L10N_MARK("Repeat alert"),
+                                           L10N_MARK("Channel sound"), L10N_MARK("Direct sound"), L10N_MARK("Quick replies") };
+  return (i >= 0 && i < ROW_COUNT) ? translate(LABELS[i]) : "";
 }
 
 bool MessagesSettingsPanel::Model::toggleState(int i) const {
@@ -101,11 +102,11 @@ bool MessagesSettingsPanel::onInput(InputEvent ev) {
       else if (i == Model::OpenAtUnread)  cfg.openAtUnread = !cfg.openAtUnread;
       _svc->setMessagesConfig(cfg);
     } else if (i == Model::DirectAcks && _svc) {
-      _acks.configure("DM acks", cfg.directAcks, 1, 2, acksLabel);
+      _acks.configure(L10N("DM acks"), cfg.directAcks, 1, 2, acksLabel);
       _editingAcks = true;
     } else if ((i == Model::ChannelSound || i == Model::DirectSound) && _host) {
       bool channel = i == Model::ChannelSound;
-      soundPickerApplet().setGlobal(channel, channel ? "Channel msgs" : "Direct msgs");
+      soundPickerApplet().setGlobal(channel, channel ? L10N("Channel msgs") : L10N("Direct msgs"));
       _host->push(&soundPickerApplet());
     } else if (i == Model::RepeatAlert && _host) {
       static SettingsDetailApplet detail;

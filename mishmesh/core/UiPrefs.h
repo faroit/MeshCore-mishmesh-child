@@ -1,5 +1,6 @@
 #pragma once
 
+#include <mishmesh/locale/Locale.h>
 #include <stdint.h>
 
 namespace mishmesh {
@@ -65,9 +66,15 @@ public:
     return _inputRot == INPUT_AUTO ? _rotation : _inputRot;
   }
 
+  DisplayLanguage displayLanguage() const {
+    return locale::RuntimeLanguage ? _language : locale::FixedLanguage;
+  }
+  bool setDisplayLanguage(DisplayLanguage language);
+
   void resetForTest();
 
 private:
+  DisplayLanguage _language = DisplayLanguage::English;
   AppletStorage* _st = nullptr;
   BattMode _battMode = BattMode::Gauge;
   int      _battCal = 100;

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <mishmesh/locale/Locale.h>
 #include <mishmesh/core/SettingsPanel.h>
 #include <mishmesh/widgets/ListMenu.h>
 
@@ -11,7 +12,7 @@ class AppletHost;
 // today - "Path hash size" - which drills into PathHashApplet. Shared singleton.
 class ExperimentalSettingsPanel : public SettingsPanel {
 public:
-  const char* title() const override { return "Experimental"; }
+  const char* title() const override { return L10N("Experimental"); }
   void begin(AppletContext& ctx) override;
   int  renderBody(Canvas& c, int x, int y, int w, int h) override;
   bool onInput(InputEvent ev) override;

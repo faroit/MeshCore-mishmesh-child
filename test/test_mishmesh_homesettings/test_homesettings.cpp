@@ -3,8 +3,10 @@
 #include <mishmesh/core/Canvas.h>
 #include <mishmesh/core/UiPrefs.h>
 #include <mishmesh/core/Applet.h>
+#include <mishmesh/core/Actions.h>
 #include <mishmesh/applets/settings/HomeSettingsPanel.h>
 #include <mishmesh/applets/settings/DisplaySettingsPanel.h>
+#include <mishmesh/applets/SettingsDetailApplet.h>
 #include <mishmesh/core/AppletHost.h>
 #include "FakeDisplayDriver.h"
 
@@ -94,7 +96,7 @@ TEST(DisplaySettingsPanel, ScreenBrightnessStepperAppliesSelection) {
   AppletContext ctx; ctx.app = &app;
   DisplaySettingsPanel& p = displaySettings();
   p.begin(ctx);
-  // Rows here are Screen sleep, Return to home, Screen brightness.
+  // Screen brightness follows Screen sleep and Return to home.
   EXPECT_TRUE(p.onInput(InputEvent::NavDown));
   EXPECT_TRUE(p.onInput(InputEvent::NavDown));
   EXPECT_TRUE(p.onInput(InputEvent::Select));         // open at High (idx 2)
@@ -103,6 +105,41 @@ TEST(DisplaySettingsPanel, ScreenBrightnessStepperAppliesSelection) {
   EXPECT_TRUE(p.onInput(InputEvent::Select));
   EXPECT_FALSE(p.modalActive());
   EXPECT_EQ(1, app.brightness);
+}
+
+TEST(DisplaySettingsPanel, GermanBrightnessUsesBrightnessLabels) {
+  prime();
+  ASSERT_TRUE(uiPrefs().setDisplayLanguage(DisplayLanguage::German));
+  FakeSleepApp app;
+  app.brightness = 0;
+  AppletContext ctx; ctx.app = &app;
+  DisplaySettingsPanel& panel = displaySettings();
+  panel.begin(ctx);
+  EXPECT_STREQ("Niedrig", panel.rowValueForTest(2));
+  EXPECT_STREQ("Leise", volumeLevelName(1));
+  uiPrefs().resetForTest();
+}
+
+TEST(DisplaySettingsPanel, LanguagePickerUpdatesTheDisplaySettings) {
+  prime();
+  FakeDisplayDriver display;
+  AppletHost host(&display, AppletContext{});
+  SettingsDetailApplet detail;
+  detail.setPanel(&displaySettings());
+  host.setRoot(&detail);
+  EXPECT_STREQ("Display language", displaySettings().rowLabelForTest(2));
+  EXPECT_STREQ("English", displaySettings().rowValueForTest(2));
+  host.dispatch(InputEvent::NavDown);
+  host.dispatch(InputEvent::NavDown);
+  host.dispatch(InputEvent::Select);
+  ASSERT_EQ(2, host.depth());
+  host.dispatch(InputEvent::NavDown);
+  host.dispatch(InputEvent::Select);
+  EXPECT_EQ(DisplayLanguage::German, uiPrefs().displayLanguage());
+  EXPECT_STREQ("Anzeigesprache", choicePicker().title());
+  host.dispatch(InputEvent::Back);
+  EXPECT_STREQ("Deutsch", displaySettings().rowValueForTest(2));
+  uiPrefs().resetForTest();
 }
 
 TEST(DisplaySettingsPanel, ScreenBrightnessPreviewsWhileStepping) {
@@ -123,6 +160,14 @@ TEST(DisplaySettingsPanel, ScreenBrightnessPreviewsWhileStepping) {
   EXPECT_FALSE(p.modalActive());
   EXPECT_EQ(2, app.brightness);                       // still the saved value
   EXPECT_EQ(2, app.previewed);                        // display reverted to saved
+
+  EXPECT_TRUE(p.onInput(InputEvent::Select));         // open again at High
+  app.setScreenBrightnessIndex(1);                   // remote update while open
+  EXPECT_TRUE(p.onInput(InputEvent::NavLeft));
+  EXPECT_TRUE(p.onInput(InputEvent::NavLeft));
+  EXPECT_EQ(0, app.previewed);
+  EXPECT_TRUE(p.onInput(InputEvent::Cancel));
+  EXPECT_EQ(1, app.previewed);                        // restore the latest saved value
 }
 
 

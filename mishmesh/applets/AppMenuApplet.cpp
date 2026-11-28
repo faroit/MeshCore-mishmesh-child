@@ -4,6 +4,7 @@
 #include <mishmesh/text/Fonts.h>
 #include <mishmesh/core/MessagesService.h>
 #include <mishmesh/applets/MessagesApplet.h>
+#include <mishmesh/applets/NavigationApplet.h>
 #include <helpers/MessageAccessPolicy.h>
 #include <stdio.h>
 #include <string.h>
@@ -20,9 +21,11 @@ void AppMenuApplet::onStart(AppletContext& ctx) {
 
 void AppMenuApplet::onForeground() {
   const auto* access = _app ? _app->messageAccess() : nullptr;
+  _gpsEnabled = _app && _app->gpsEnabled();
   _count = 0;
   for (const AppletRegistration* r = registeredApplets(); r; r = r->next) {
     if (r->placement != Placement::AppMenu || _count >= MAX_ENTRIES) continue;
+    if (r->applet == &navigationApplet() && !_gpsEnabled) continue;
     if (access && access->restricted() &&
         (strcmp(r->label, "2048") == 0 || strcmp(r->label, "Settings") == 0)) continue;
     int i = _count++;
@@ -39,6 +42,7 @@ void AppMenuApplet::onForeground() {
 }
 
 int AppMenuApplet::onRender(Canvas& c) {
+  if ((_app && _app->gpsEnabled()) != _gpsEnabled) onForeground();
   _grid.draw(c, 0, 0, c.width(), c.height());
   return _grid.needsAnimation() ? IconGrid::TICK_MS : 1000;
 }

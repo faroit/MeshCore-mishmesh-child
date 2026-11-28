@@ -117,9 +117,11 @@ namespace {
 class FakeShareApp : public mishmesh::AppServices {
 public:
   bool share = false;
+  bool hasGps = false;
   const char* nodeName() const override { return "n"; }
   uint16_t batteryMillivolts() const override { return 4000; }
   uint32_t epochSeconds() const override { return 0; }
+  bool gpsSupported() const override { return hasGps; }
   bool shareLocationInAdvert() const override { return share; }
   void setShareLocationInAdvert(bool v) override { share = v; }
 };
@@ -145,6 +147,27 @@ TEST(AdvertSettingsPanel, SelectTogglesShareLocation) {
 
 TEST(AdvertSettingsPanel, SingletonIsStable) {
   EXPECT_EQ(&mishmesh::advertSettings(), &mishmesh::advertSettings());
+}
+
+TEST(AdvertSettingsPanel, WarnsBeforeEnablingPublicSharingWithGpsOff) {
+  FakeShareApp app;
+  app.hasGps = true;
+  mishmesh::AppletContext ctx; ctx.app = &app;
+  mishmesh::AdvertSettingsPanel panel;
+  panel.begin(ctx);
+  panel.onInput(mishmesh::InputEvent::NavDown);
+  panel.onInput(mishmesh::InputEvent::Select);
+  EXPECT_TRUE(panel.modalActive());
+  EXPECT_FALSE(app.share);
+  panel.onInput(mishmesh::InputEvent::Select);
+  EXPECT_FALSE(panel.modalActive());
+  EXPECT_FALSE(app.share);
+
+  panel.onInput(mishmesh::InputEvent::Select);
+  panel.onInput(mishmesh::InputEvent::NavRight);
+  panel.onInput(mishmesh::InputEvent::Select);
+  EXPECT_TRUE(app.share);
+  EXPECT_FALSE(panel.modalActive());
 }
 
 #include <mishmesh/applets/settings/MessagesSettingsPanel.h>

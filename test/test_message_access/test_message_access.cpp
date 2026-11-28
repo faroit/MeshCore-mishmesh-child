@@ -3,6 +3,7 @@
 #include <Utils.h>
 #include <string.h>
 #include <mishmesh/applets/ParentControlsApplet.h>
+#include <mishmesh/applets/settings/LocationSharingPanel.h>
 #include <mishmesh/core/AppletHost.h>
 #include <mishmesh/core/Canvas.h>
 #include <mishmesh/text/Fonts.h>
@@ -110,11 +111,14 @@ TEST_F(PolicyTest, ListLimitAndRemovalPreserveOtherKeys) {
     key[0] = i;
     ASSERT_TRUE(policy.setAllowed(key, true, 1));
   }
+  ASSERT_TRUE(policy.toggleRemoteParent(MessageAccessPolicy::MAX_ALLOWED - 1, 1));
+  EXPECT_TRUE(policy.isRemoteParent(key));
   key[0] = 99; EXPECT_FALSE(policy.setAllowed(key, true, 1));
   key[0] = 0; ASSERT_TRUE(policy.setAllowed(key, false, 1));
   EXPECT_FALSE(policy.contains(key));
   for (int i = 1; i < MessageAccessPolicy::MAX_ALLOWED; ++i) {
     key[0] = i; EXPECT_TRUE(policy.contains(key));
+    EXPECT_EQ(i == MessageAccessPolicy::MAX_ALLOWED - 1, policy.isRemoteParent(key));
   }
 }
 TEST_F(PolicyTest, DelayAndSessionHandleMillisWraparound) {
@@ -128,7 +132,7 @@ TEST_F(PolicyTest, DelayAndSessionHandleMillisWraparound) {
 }
 
 
-TEST_F(PolicyTest, OnlyDesignatedParentCanClaimCommandsAndFreshnessSurvivesReboot) {
+TEST_F(PolicyTest, OnlyAdminsCanClaimCommandsAndFreshnessSurvivesReboot) {
   using Result = MessageAccessPolicy::RemoteResult;
   setup();
   ASSERT_TRUE(policy.setAllowed(alice, true, 1));
@@ -146,6 +150,76 @@ TEST_F(PolicyTest, OnlyDesignatedParentCanClaimCommandsAndFreshnessSurvivesReboo
   policy.begin(&storage, &rng, 0);
   EXPECT_FALSE(policy.restricted());
   EXPECT_EQ(Result::Duplicate, policy.claimRemoteCommand(alice, 101));
+}
+
+TEST_F(PolicyTest, MultipleAdminsTrackIndependentTimestampsAndPermissions) {
+  using Result = MessageAccessPolicy::RemoteResult;
+  const uint8_t bob[32] = {2}, carol[32] = {3};
+  setup();
+  ASSERT_TRUE(policy.setAllowed(alice, true, 1));
+  ASSERT_TRUE(policy.setAllowed(bob, true, 1));
+  ASSERT_TRUE(policy.setAllowed(carol, true, 1));
+  ASSERT_TRUE(policy.toggleRemoteParent(0, 1));
+  ASSERT_TRUE(policy.toggleRemoteParent(2, 1));
+  EXPECT_TRUE(policy.allows(bob));
+  EXPECT_EQ(Result::Denied, policy.claimRemoteCommand(bob, 100));
+  EXPECT_EQ(Result::Accepted, policy.claimRemoteCommand(alice, 100));
+  EXPECT_EQ(Result::Accepted, policy.claimRemoteCommand(carol, 99));
+  EXPECT_EQ(Result::Accepted, policy.claimRemoteCommand(carol, 100));
+  EXPECT_EQ(Result::Accepted, policy.claimRemoteCommand(alice, 101));
+  ASSERT_TRUE(policy.toggleRemoteParent(0, 2));
+  EXPECT_EQ(Result::Denied, policy.claimRemoteCommand(alice, 102));
+  EXPECT_TRUE(policy.allows(alice));
+  ASSERT_TRUE(policy.toggleRemoteParent(0, 2));
+  EXPECT_EQ(Result::Duplicate, policy.claimRemoteCommand(alice, 101));
+  ASSERT_TRUE(policy.setAllowed(alice, false, 2));
+  ASSERT_TRUE(policy.setAllowed(alice, true, 2));
+  EXPECT_FALSE(policy.isRemoteParent(alice));
+
+  policy.begin(&storage, &rng, 0);
+  EXPECT_FALSE(policy.isRemoteParent(bob));
+  EXPECT_TRUE(policy.isRemoteParent(carol));
+  EXPECT_EQ(Result::Duplicate, policy.claimRemoteCommand(carol, 100));
+  EXPECT_EQ(Result::Accepted, policy.applyRemote(carol, false, 101));
+  EXPECT_FALSE(policy.restricted());
+}
+
+TEST_F(PolicyTest, LegacyPolicyPreservesPinAllowlistAndAdminHistory) {
+  using Record = MessageAccessPolicy::Record;
+  using Result = MessageAccessPolicy::RemoteResult;
+  const uint8_t bob[32] = {2};
+  setup();
+  ASSERT_TRUE(policy.setAllowed(alice, true, 1));
+  ASSERT_TRUE(policy.setAllowed(bob, true, 1));
+  const Record current = storage.saved;
+  for (uint8_t version : {1, 2}) {
+    storage.saved = current;
+    storage.saved.magic[3] = version;
+    if (version == 2) {
+      storage.saved.reserved[0] = 2;  // Bob is the legacy Admin in the second row.
+      storage.saved.remoteTimestamps[0] = 100;
+    }
+    const size_t prefix = offsetof(Record, remoteTimestamps) + (version == 2 ? sizeof(uint32_t) : 0);
+    mesh::Utils::sha256(storage.saved.checksum, sizeof(storage.saved.checksum),
+                       reinterpret_cast<const uint8_t*>(&storage.saved), prefix);
+    policy.begin(&storage, &rng, 0);
+    ASSERT_FALSE(policy.fault());
+    EXPECT_TRUE(policy.restricted());
+    EXPECT_TRUE(policy.allows(alice));
+    EXPECT_TRUE(policy.allows(bob));
+    EXPECT_FALSE(policy.isRemoteParent(alice));
+    EXPECT_EQ(version == 2, policy.isRemoteParent(bob));
+    EXPECT_EQ(version == 2 ? Result::Duplicate : Result::Denied,
+              policy.claimRemoteCommand(bob, 100));
+    ASSERT_TRUE(policy.unlock("123456", 30000));
+    ASSERT_TRUE(policy.toggleRemoteParent(0, 30000));
+    EXPECT_EQ(MessageAccessPolicy::FORMAT_VERSION, storage.saved.magic[3]);
+    policy.begin(&storage, &rng, 0);
+    EXPECT_TRUE(policy.isRemoteParent(alice));
+    EXPECT_EQ(version == 2, policy.isRemoteParent(bob));
+    EXPECT_EQ(version == 2 ? Result::Duplicate : Result::Denied,
+              policy.claimRemoteCommand(bob, 100));
+  }
 }
 
 TEST_F(PolicyTest, SuccessfulLocalUnlockDoesNotDelayRemotePinChange) {
@@ -234,6 +308,104 @@ TEST_F(PolicyTest, ParentScreenWrongConfirmationDoesNotConfigurePin) {
   enterPin(ui, "000000");
   EXPECT_FALSE(policy.unlocked(0));
   EXPECT_TRUE(policy.restricted());
+}
+
+TEST_F(PolicyTest, LocationSharingRequiresParentPinAndFiltersRecipientsInChildMode) {
+  using namespace mishmesh;
+  struct App : ParentApp {
+    LocationSharing sharing;
+    bool publicGps = false;
+    bool gpsOn = false;
+    explicit App(MessageAccessPolicy* policy) : ParentApp(policy) {}
+    LocationSharing* locationSharing() override { return &sharing; }
+    bool gpsSupported() const override { return true; }
+    bool gpsEnabled() const override { return gpsOn; }
+    void setGpsEnabled(bool on) override { gpsOn = on; }
+    bool shareLocationInAdvert() const override { return publicGps; }
+    void setShareLocationInAdvert(bool on) override { publicGps = on; }
+    const char* liveShareRecipientName(const uint8_t* key) const override {
+      return key[0] ? "Approved" : nullptr;
+    }
+  } app(&policy);
+  struct Preferences : AppletStorage {
+    uint8_t load(const char*, uint8_t*, uint8_t) override { return 0; }
+    bool save(const char*, const uint8_t*, uint8_t) override { return true; }
+  } preferences;
+  app.sharing.begin(preferences, 0);
+  FakeContactsService contacts;
+  FakeContactsService::Row unapproved, approved;
+  unapproved.name = "Unapproved";
+  unapproved.pubkey[0] = 2;
+  approved.name = "Approved";
+  memcpy(approved.pubkey, alice, 32);
+  contacts.chats.push_back(unapproved);
+  contacts.chats.push_back(approved);
+  FakeDisplayDriver display;
+  AppletContext ctx;
+  ctx.app = &app;
+  ctx.contacts = &contacts;
+  AppletHost host(&display, ctx);
+  ctx.host = &host;
+  ParentControlsApplet parent;
+  parent.onStart(ctx);
+  enterPin(parent, "123456");
+  enterPin(parent, "123456");
+  ASSERT_TRUE(policy.setAllowed(alice, true, 0));
+  ASSERT_STREQ("Location sharing", parent.label(4));
+  ASSERT_STREQ("GPS", parent.label(5));
+  EXPECT_FALSE(parent.toggleState(5));
+  for (int i = 0; i < 4; ++i) parent.onInput(InputEvent::NavDown);
+  parent.onInput(InputEvent::Select);  // location settings
+
+  parent.onInput(InputEvent::NavDown);  // Public GPS
+  parent.onInput(InputEvent::Select);
+  parent.onInput(InputEvent::Select);   // Cancel by default
+  EXPECT_FALSE(app.publicGps);
+  parent.onInput(InputEvent::Select);
+  parent.onInput(InputEvent::NavRight);
+  parent.onInput(InputEvent::Select);   // Explicit confirmation
+  EXPECT_TRUE(app.publicGps);
+  EXPECT_FALSE(app.gpsOn);
+  parent.onInput(InputEvent::NavUp);    // Auto-advert with Public GPS enabled
+  parent.onInput(InputEvent::Select);
+  parent.onInput(InputEvent::Select);   // Cancel warning by default
+  EXPECT_EQ(0, app.sharing.setting(LocationSharing::Advert));
+  parent.onInput(InputEvent::NavDown);  // Public GPS
+  parent.onInput(InputEvent::NavDown);  // Live Share
+  parent.onInput(InputEvent::NavDown);  // Recipient
+  parent.onInput(InputEvent::Select);   // choose a recipient
+  parent.onInput(InputEvent::Select);   // first eligible contact
+  EXPECT_EQ(0, memcmp(alice, app.sharing.recipient(), 32));
+  parent.onInput(InputEvent::NavUp);    // Live Share
+  parent.onInput(InputEvent::Select);
+  EXPECT_FALSE(app.sharing.active());
+  EXPECT_FALSE(app.gpsOn);
+
+  parent.onInput(InputEvent::Back);     // Parent controls
+  parent.onInput(InputEvent::NavDown);  // GPS power
+  parent.onInput(InputEvent::Select);
+  EXPECT_TRUE(parent.toggleState(5));
+  parent.onInput(InputEvent::NavUp);    // Location sharing
+  parent.onInput(InputEvent::Select);
+  parent.onInput(InputEvent::NavDown);  // Public GPS
+  parent.onInput(InputEvent::NavDown);  // Live Share
+  parent.onInput(InputEvent::Select);
+  EXPECT_TRUE(app.sharing.active());
+
+  parent.onSleep();
+  EXPECT_FALSE(policy.unlocked(0));
+  LocationSharingPanel general;
+  general.begin(ctx);
+  EXPECT_FALSE(general.onInput(InputEvent::Select));
+  EXPECT_EQ(0, app.sharing.setting(LocationSharing::Advert));
+
+  ASSERT_TRUE(policy.unlock("123456", 0));
+  ASSERT_TRUE(policy.setRestricted(false, 0));
+  general.begin(ctx);
+  general.onInput(InputEvent::NavDown); // Live Share follows Auto-advert in Settings
+  general.onInput(InputEvent::Select);
+  EXPECT_FALSE(app.sharing.active());
+  EXPECT_TRUE(app.publicGps);
 }
 
 int main(int argc, char** argv) {
