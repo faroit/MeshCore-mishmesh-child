@@ -10,13 +10,14 @@
   <a href='https://ko-fi.com/W3V222VPDT' target='_blank'><img height='36' style='border:0px;height:36px;' src='https://storage.ko-fi.com/cdn/kofi6.png?v=6' border='0' alt='Buy Me a Coffee at ko-fi.com' /></a>
 </p>
 
-This project combines [MeshCore mishmesh](https://github.com/burakcan/MeshCore-mishmesh)
-with ideas and features from
-[MeshCore-child-companion](https://github.com/burakcan/MeshCore-child-companion)
-to make a child-friendly pager that can still be used as a standalone MeshCore
-device. mishmesh provides the on-device messaging interface, contacts, keypad,
-and settings; the child-companion inspired additions focus on simple
-parent-to-child communication.
+MishmeshChild combines
+[MeshCore mishmesh](https://github.com/burakcan/MeshCore-mishmesh),
+[MeshCore-child-companion](https://github.com/burakcan/MeshCore-child-companion),
+and [MeshCore Solo](https://github.com/MarekZegare4/MeshCore-Solo) into a
+standalone MeshCore pager for kids. Mishmesh provides the on-device messaging,
+contacts, keypad, and settings. Child Companion inspired the parent controls,
+questions, and call bell. Solo inspired GPS navigation, timed adverts, and
+private Live Share.
 
 ### Child pager features
 
