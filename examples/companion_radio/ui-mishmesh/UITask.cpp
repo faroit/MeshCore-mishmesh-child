@@ -63,6 +63,9 @@ static uint32_t sharedFileSize(DataStore* ds, const char* path) {
 
 static void contactsSaveHook(void* ctx) { ((UITask*)ctx)->makeRoomForContacts(); }
 
+static bool resolveRegionScope(const mishmesh::MessagesService& svc,
+                               const mishmesh::ConvoKey& k, uint8_t out16[16]);
+
 // onboarding finished: hand off to the home screen.
 static void onboardingDone(void* ctx) {
   UITask* self = (UITask*)ctx;
@@ -483,11 +486,10 @@ bool UITask::applyGpsEnabled(bool on) {
 }
 
 void UITask::replyToParent(const ContactInfo& from, const char* text) {
-  // The chat send API uses a six-byte conversation key. Check that it resolves
-  // to the same authenticated sender before giving it a command reply.
-  if (the_mesh.lookupContactByPubKey(from.id.pub_key, 6) != &from) return;
-  if (_msgSvc.sendText(mishmesh::directKey(from.id.pub_key), text))
-    _msgFlushAt = millis() + 8000;
+  // Keep Admin command results out of local inbox previews and history.
+  uint8_t scope[16];
+  const bool scoped = resolveRegionScope(_msgSvc, mishmesh::directKey(from.id.pub_key), scope);
+  the_mesh.sendUnloggedDirectMessage(from.id.pub_key, text, scoped ? scope : nullptr);
 }
 
 static uint8_t parseAlarmDays(const char* text) {
@@ -1776,9 +1778,6 @@ void UITask::MsgSvc::setMessagesConfig(const mishmesh::MessagesConfig& c) {
   }
 }
 
-static bool resolveRegionScope(const mishmesh::MessagesService& svc,
-                               const mishmesh::ConvoKey& k, uint8_t out16[16]);
-
 // --- auto-retry glue: the engine's decisions executed against the radio/store ---
 bool UITask::RetryGlue::retransmit(const mishmesh::ConvoKey& k, uint32_t senderTime,
                                    uint8_t attempt, bool resetPath) {
@@ -1829,7 +1828,7 @@ void UITask::tickLocationSharing(uint32_t now) {
     const auto* key = _locationSharing.recipient();
     uint8_t scope[16];
     const bool scoped = resolveRegionScope(_msgSvc, mishmesh::directKey(key), scope);
-    if (the_mesh.sendLiveLocation(key, text, scoped ? scope : nullptr))
+    if (the_mesh.sendUnloggedDirectMessage(key, text, scoped ? scope : nullptr))
       _locationSharing.sent(fix, now);
   }
 }

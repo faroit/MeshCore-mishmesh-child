@@ -3193,11 +3193,11 @@ void MyMesh::sendTimedAdvert(bool withPosition, double latitude, double longitud
   if (pkt) sendZeroHop(pkt);
 }
 
-bool MyMesh::sendLiveLocation(const uint8_t* key, const char* text, const uint8_t* scopeKey) {
+bool MyMesh::sendUnloggedDirectMessage(const uint8_t* key, const char* text, const uint8_t* scopeKey) {
   ContactInfo* recipient = lookupContactByPubKey(key, PUB_KEY_SIZE);
   if (!recipient || recipient->type != ADV_TYPE_CHAT || !isContactAllowed(*recipient)) return false;
-  // Background fixes use the chat's region. A phone session's temporary scope
-  // can change independently. Do not register automatic DM retransmissions.
+  // Use the chat's region independently from the phone session's scope.
+  // Without a stored message there is no entry for chat retries.
   const TransportKey previousScope = send_scope;
   const bool previousUnscoped = send_unscoped;
   send_unscoped = false;

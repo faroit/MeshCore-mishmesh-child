@@ -45,6 +45,7 @@ parent-to-child communication.
 - **Admin access:** give one allowed contact permission to change settings by
   direct message. Use `!child on` or `!child off` to switch modes. Admin commands
   also cover GPS, volume, retries, quick replies, the PIN, and the time zone.
+  Setting confirmations go to the sender and stay out of the pager's inbox.
 - **Call bell:** send one `🔔` to ring the pager and show that Dad is calling.
   The child can reply with `👋 here` from a key press. Add
   `| chime | low` to choose a tone and volume for a bell or timer.

@@ -101,7 +101,11 @@ On the pager, **Apps → Help** shows the command syntax.
 | `!sound low\|mid\|high\|mute` | Sets system volume, including call bells and message timers. Send one level, for example `!sound low`. The child can also adjust volume locally. |
 | `!brightness low\|mid\|high` | Sets and saves the display brightness. On the Wio Tracker L1 OLED, open the top settings panel from Home and select the sun tile to cycle Low, Medium, and High. The tile shows one, two, or three marks beneath the sun. |
 
-The pager replies by direct message with the result of each setting command.
+The pager sends setting confirmations, status replies, and command errors
+privately to the sender. These replies stay out of the pager's inbox and chat
+history. Named timer updates such as `Timer started: Please come in` still
+appear in the conversation.
+
 Use `daily`, `weekdays` (Monday to Friday), `weekends`, or a comma-separated
 list such as `mon,wed,fri` with no spaces. On the pager, open **Clock → Alarm →
 Days**. Each toggle saves immediately, and Back returns to the alarm.
